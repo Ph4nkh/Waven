@@ -84,7 +84,7 @@ use your own server or turn those features off, and respect the server's rules.
 
 ## Trademarks
 
-"Waven" and the Waven logo are the name and marks of DAPZ.DEV. The GPL-3.0 licence covers the code; it does not give
+"Waven" and the Waven logo are the name and marks of Ph4nkh. The GPL-3.0 licence covers the code; it does not give
 permission to use the Waven name or logo for another app. If you publish a modified version, give it your own name and
 icon.
 
