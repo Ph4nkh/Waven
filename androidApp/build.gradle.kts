@@ -1,4 +1,11 @@
 import java.util.Properties
+import java.io.FileInputStream
+
+val signingProperties = Properties()
+val signingFile = rootProject.file("key.properties")
+if (signingFile.exists()) {
+    FileInputStream(signingFile).use(signingProperties::load)
+}
 
 val isFullBuild: Boolean =
     try {
@@ -87,18 +94,24 @@ android {
 
     buildTypes {
         release {
+            if (signingFile.exists()) {
+                signingConfig = signingConfigs.create("wavenRelease") {
+                    storeFile = rootProject.file(signingProperties.getProperty("storeFile"))
+                    storePassword = signingProperties.getProperty("storePassword")
+                    keyAlias = signingProperties.getProperty("keyAlias")
+                    keyPassword = signingProperties.getProperty("keyPassword")
+                }
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            // A single universal APK also lets AGP build the AAB from one shrunk resource set.
             splits {
                 abi {
-                    isEnable = true
-                    reset()
-                    isUniversalApk = true
-                    include(*abis)
+                    isEnable = false
                 }
             }
         }

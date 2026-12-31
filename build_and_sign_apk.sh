@@ -9,7 +9,7 @@ BUILD_VARIANT="full"
 # --vivo builds vivoAndroidApp: the same app under a package vivo's Origin Island follows
 MODULE="androidApp"
 NAME_SUFFIX=""
-KEYSTORE_PATH="./simpmusic.jks"
+KEYSTORE_PATH="./waven-release.jks"
 # Read passwords from environment variables or use default (for backward compatibility)
 KEYSTORE_PASSWORD="${KEYSTORE_PASSWORD}"
 KEY_ALIAS="${KEY_ALIAS}"

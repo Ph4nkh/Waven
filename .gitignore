@@ -43,3 +43,8 @@ sentry.properties
 /.openidea/
 # What Xcode keeps for one user
 xcuserdata/
+
+# Waven release signing credentials
+/key.properties
+/*.jks
+/*.keystore
