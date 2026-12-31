@@ -17,6 +17,8 @@
  * hosting service or app store.
  */
 
+// Modified for Waven, maintained by ph4nkh.
+
 package com.maxrave.simpmusic.ui.screen.home.wrapped.cards
 
 import androidx.compose.foundation.background
@@ -395,7 +397,7 @@ private fun PosterSignature(wrapped: WrappedYear) {
             Text(
                 // A brand name, not copy — it is spelled this way in every language, exactly as
                 // the lyrics share card spells it, and set in the same muted weight it uses there.
-                text = "SimpMusic",
+                text = "Waven",
                 style = MaterialTheme.typography.bodySmall,
             )
         }

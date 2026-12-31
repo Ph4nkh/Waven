@@ -19,15 +19,6 @@
 
 package com.maxrave.simpmusic.viewModel
 
-import com.maxrave.domain.mediaservice.player.CastFailure
-import com.maxrave.domain.data.player.AppOnScreen
-import com.maxrave.domain.mediaservice.player.RemoteOutputs
-import simpmusic.composeapp.generated.resources.cast_ended_in_background
-import simpmusic.composeapp.generated.resources.cast_incompatible
-import simpmusic.composeapp.generated.resources.cast_no_compatible_stream
-import simpmusic.composeapp.generated.resources.cast_unreachable
-import com.maxrave.simpmusic.ui.tips.FeatureTipKeys
-import com.maxrave.domain.data.model.genre.SongGenre
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.viewModelScope
 import com.maxrave.common.AppIdentity
@@ -53,14 +44,19 @@ import com.maxrave.domain.data.entities.SongEntity
 import com.maxrave.domain.data.entities.SongInfoEntity
 import com.maxrave.domain.data.entities.TranslatedLyricsEntity
 import com.maxrave.domain.data.model.browse.album.Track
-import com.maxrave.domain.data.model.mediaService.QueueSource
 import com.maxrave.domain.data.model.canvas.CanvasResult
 import com.maxrave.domain.data.model.download.DownloadProgress
+import com.maxrave.domain.data.model.genre.SongGenre
 import com.maxrave.domain.data.model.intent.GenericIntent
+import com.maxrave.domain.data.model.lyrics.LyricsCandidate
+import com.maxrave.domain.data.model.lyrics.LyricsSource
+import com.maxrave.domain.data.model.lyrics.RomanizationLanguage
+import com.maxrave.domain.data.model.mediaService.QueueSource
 import com.maxrave.domain.data.model.metadata.Lyrics
 import com.maxrave.domain.data.model.promo.Promo
 import com.maxrave.domain.data.model.streams.TimeLine
 import com.maxrave.domain.data.model.update.UpdateData
+import com.maxrave.domain.data.player.AppOnScreen
 import com.maxrave.domain.data.player.GenericCastState
 import com.maxrave.domain.data.player.LiveStreamRegistry
 import com.maxrave.domain.extension.decodeHtmlEntities
@@ -68,12 +64,9 @@ import com.maxrave.domain.extension.isSong
 import com.maxrave.domain.extension.isVideo
 import com.maxrave.domain.extension.toGenericMediaItem
 import com.maxrave.domain.manager.DataStoreManager
-import com.maxrave.domain.manager.NetworkPrefs
-import com.maxrave.domain.data.model.lyrics.LyricsCandidate
-import com.maxrave.domain.data.model.lyrics.LyricsSource
-import com.maxrave.domain.data.model.lyrics.RomanizationLanguage
 import com.maxrave.domain.manager.DataStoreManager.Values.FALSE
 import com.maxrave.domain.manager.DataStoreManager.Values.TRUE
+import com.maxrave.domain.manager.NetworkPrefs
 import com.maxrave.domain.mediaservice.handler.ControlState
 import com.maxrave.domain.mediaservice.handler.DownloadHandler
 import com.maxrave.domain.mediaservice.handler.NowPlayingTrackState
@@ -83,26 +76,30 @@ import com.maxrave.domain.mediaservice.handler.QueueData
 import com.maxrave.domain.mediaservice.handler.RepeatState
 import com.maxrave.domain.mediaservice.handler.SimpleMediaState
 import com.maxrave.domain.mediaservice.handler.SleepTimerState
+import com.maxrave.domain.mediaservice.player.CastFailure
+import com.maxrave.domain.mediaservice.player.RemoteOutputs
 import com.maxrave.domain.repository.AccountRepository
 import com.maxrave.domain.repository.AiToolsRepository
 import com.maxrave.domain.repository.AlbumRepository
 import com.maxrave.domain.repository.CacheRepository
 import com.maxrave.domain.repository.DiscordRepository
 import com.maxrave.domain.repository.LibrarySyncRepository
-import com.maxrave.domain.repository.UsageStatisticsRepository
 import com.maxrave.domain.repository.LocalPlaylistRepository
 import com.maxrave.domain.repository.LyricsCanvasRepository
 import com.maxrave.domain.repository.PlaylistRepository
 import com.maxrave.domain.repository.SongRepository
 import com.maxrave.domain.repository.StreamRepository
 import com.maxrave.domain.repository.UpdateRepository
+import com.maxrave.domain.repository.UsageStatisticsRepository
 import com.maxrave.domain.utils.Resource
+import com.maxrave.domain.utils.Telemetry
 import com.maxrave.domain.utils.YouTubeLikeStatus
 import com.maxrave.domain.utils.toLyrics
 import com.maxrave.domain.utils.toLyricsEntity
 import com.maxrave.domain.utils.toSongEntity
 import com.maxrave.domain.utils.toSyncedLyrics
 import com.maxrave.domain.utils.toTrack
+import com.maxrave.ktorext.network.AppNetwork
 import com.maxrave.logger.LogLevel
 import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.Platform
@@ -114,7 +111,9 @@ import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.theme.TEXT_SIZE_KEY
 import com.maxrave.simpmusic.ui.theme.TextSize
 import com.maxrave.simpmusic.ui.theme.toTextSize
+import com.maxrave.simpmusic.ui.tips.FeatureTipKeys
 import com.maxrave.simpmusic.utils.LyricsPromo
+import com.maxrave.simpmusic.utils.SmallerArtwork
 import com.maxrave.simpmusic.utils.VersionManager
 import com.maxrave.simpmusic.utils.decodeLyricsPromos
 import com.maxrave.simpmusic.utils.decodePromos
@@ -125,6 +124,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -157,10 +157,14 @@ import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.added_local_playlist
 import simpmusic.composeapp.generated.resources.added_to_queue
 import simpmusic.composeapp.generated.resources.added_to_youtube_liked
+import simpmusic.composeapp.generated.resources.cast_ended_in_background
+import simpmusic.composeapp.generated.resources.cast_incompatible
+import simpmusic.composeapp.generated.resources.cast_no_compatible_stream
+import simpmusic.composeapp.generated.resources.cast_unreachable
+import simpmusic.composeapp.generated.resources.discord_login_failed
 import simpmusic.composeapp.generated.resources.dislike_removed
 import simpmusic.composeapp.generated.resources.disliked
 import simpmusic.composeapp.generated.resources.error
-import simpmusic.composeapp.generated.resources.discord_login_failed
 import simpmusic.composeapp.generated.resources.lastfm_login_failed
 import simpmusic.composeapp.generated.resources.librefm_login_failed
 import simpmusic.composeapp.generated.resources.login_success
@@ -173,14 +177,10 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.reflect.KClass
 import kotlin.time.Clock
-import com.maxrave.domain.utils.Telemetry
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
-import com.maxrave.ktorext.network.AppNetwork
-import com.maxrave.simpmusic.utils.SmallerArtwork
-import kotlin.time.Duration.Companion.hours
-import kotlinx.coroutines.delay
 
 // DataStore key for the kotlin-footguns star prompt. Cleared on every version bump,
 // so the ask comes back after an update - same policy as OPEN_APP_TIME.
@@ -303,19 +303,6 @@ class SharedViewModel(
     private val _isOfficialBuild = MutableStateFlow(true)
     val isOfficialBuild: StateFlow<Boolean> = _isOfficialBuild
 
-    // One-shot: the Desktop capsule asks the Now Playing panel, which hosts the page, to open
-    // full-screen lyrics. The panel consumes it once shown.
-    private val _fullscreenLyricsRequest = MutableStateFlow(false)
-    val fullscreenLyricsRequest: StateFlow<Boolean> = _fullscreenLyricsRequest
-
-    fun requestFullscreenLyrics() {
-        _fullscreenLyricsRequest.value = true
-    }
-
-    fun consumeFullscreenLyricsRequest() {
-        _fullscreenLyricsRequest.value = false
-    }
-
     private var getFormatFlowJob: Job? = null
 
     var playlistId: MutableStateFlow<String?> = MutableStateFlow(null)
@@ -379,18 +366,18 @@ class SharedViewModel(
 
     // The track whose dislike request is still waiting for YouTube. An id rather than a flag, so the
     // pending state belongs to that track only and the next one starts out dislikeable.
-    private val _dislikingVideoId = MutableStateFlow<String?>(null)
+    private val dislikingVideoId = MutableStateFlow<String?>(null)
     val isDislikePending: StateFlow<Boolean> =
-        combine(_dislikingVideoId, mediaPlayerHandler.nowPlaying) { pending, now ->
+        combine(dislikingVideoId, mediaPlayerHandler.nowPlaying) { pending, now ->
             pending != null && pending == now?.mediaId
         }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     // The tracks whose add-to/remove-from YouTube Liked request is still out. A set, not one id:
     // skipping away and tapping + on the next track must not forget the first request, or coming
     // back to that track would show no ring and let a second request go out for it.
-    private val _youTubeLikingVideoIds = MutableStateFlow<Set<String>>(emptySet())
+    private val youTubeLikingVideoIds = MutableStateFlow<Set<String>>(emptySet())
     val isYouTubeLikePending: StateFlow<Boolean> =
-        combine(_youTubeLikingVideoIds, mediaPlayerHandler.nowPlaying) { pending, now ->
+        combine(youTubeLikingVideoIds, mediaPlayerHandler.nowPlaying) { pending, now ->
             now?.mediaId in pending
         }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
@@ -488,7 +475,13 @@ class SharedViewModel(
                         "liquid_glass_tint" to ((d.getString(LIQUID_GLASS_TINT_KEY).first().toLiquidGlassTint() * 10).roundToInt() / 10f).toString(),
                         "marquee" to (d.getString(TITLE_MARQUEE_KEY).first() != FALSE).toString(),
                         "system_font" to key(SYSTEM_FONT_KEY),
-                        "text_size" to d.getString(TEXT_SIZE_KEY).first().toTextSize().name.lowercase(),
+                        "text_size" to
+                            d
+                                .getString(TEXT_SIZE_KEY)
+                                .first()
+                                .toTextSize()
+                                .name
+                                .lowercase(),
                         "romanization" to d.romanizationLanguages.first().ifEmpty { "none" },
                         *listOfNotNull(currentAppIcon()?.let { "app_icon" to it.name.lowercase() }).toTypedArray(),
                     ),
@@ -509,12 +502,36 @@ class SharedViewModel(
                         "explicit" to d.explicitContentEnabled.on(),
                         "keep_yt_playlist_offline" to d.keepYouTubePlaylistOffline.on(),
                         "combine_liked" to d.combineLocalAndYouTubeLiked.on(),
-                        "proxy" to if (d.usingProxy.first() == TRUE) d.proxyType.first().name.removePrefix("PROXY_TYPE_").lowercase() else "off",
+                        "proxy" to
+                            if (d.usingProxy.first() == TRUE) {
+                                d.proxyType
+                                    .first()
+                                    .name
+                                    .removePrefix("PROXY_TYPE_")
+                                    .lowercase()
+                            } else {
+                                "off"
+                            },
                         // The provider's id only; a custom URL is reported as "custom", never the URL.
-                        "secure_dns" to d.getString(NetworkPrefs.DOH_PROVIDER).first().orEmpty().ifEmpty { "off" },
+                        "secure_dns" to
+                            d
+                                .getString(NetworkPrefs.DOH_PROVIDER)
+                                .first()
+                                .orEmpty()
+                                .ifEmpty { "off" },
                         "offline_only" to key(NetworkPrefs.OFFLINE_ONLY),
-                        "audio_quality_mobile" to d.getString(NetworkPrefs.MOBILE_QUALITY).first().orEmpty().ifEmpty { "same" },
-                        "video_quality_mobile" to d.getString(NetworkPrefs.MOBILE_VIDEO_QUALITY).first().orEmpty().ifEmpty { "same" },
+                        "audio_quality_mobile" to
+                            d
+                                .getString(NetworkPrefs.MOBILE_QUALITY)
+                                .first()
+                                .orEmpty()
+                                .ifEmpty { "same" },
+                        "video_quality_mobile" to
+                            d
+                                .getString(NetworkPrefs.MOBILE_VIDEO_QUALITY)
+                                .first()
+                                .orEmpty()
+                                .ifEmpty { "same" },
                         "smaller_artwork_mobile" to key(NetworkPrefs.SMALLER_ARTWORK_MOBILE),
                     ),
                 "settings_playback" to
@@ -577,7 +594,11 @@ class SharedViewModel(
                     Telemetry.attributes(
                         "ai_provider" to d.aiProvider.first(),
                         // A model name, not personal data; capped because it is typed by hand.
-                        "ai_model" to d.customModelId.first().take(64).ifEmpty { "default" },
+                        "ai_model" to
+                            d.customModelId
+                                .first()
+                                .take(64)
+                                .ifEmpty { "default" },
                         "ai_key_set" to d.aiApiKey.isSet(),
                         "ai_base_url_set" to d.customOpenAIBaseUrl.isSet(),
                         "ai_headers_set" to d.customOpenAIHeaders.isSet(),
@@ -604,13 +625,14 @@ class SharedViewModel(
                     ),
                 "settings_other" to
                     Telemetry.attributes(
-                        *listOfNotNull(("cache_limit" to d.maxSongCacheSize.first().toString()).takeIf { getPlatform() == Platform.Android }).toTypedArray(),
+                        *listOfNotNull(
+                            ("cache_limit" to d.maxSongCacheSize.first().toString()).takeIf { getPlatform() == Platform.Android },
+                        ).toTypedArray(),
                         "auto_backup" to if (d.autoBackupEnabled.first() == TRUE) d.autoBackupFrequency.first() else "off",
                         "keep_backups" to d.autoBackupMaxFiles.first().toString(),
                         "backup_downloaded" to d.backupDownloaded.on(),
                         "auto_check_update" to d.autoCheckForUpdates.on(),
                         "update_channel" to d.updateChannel.first(),
-                        "blog_notification" to d.blogNotificationEnabled.on(),
                         "library_sync_paired" to syncPaired.toString(),
                     ),
             )
@@ -636,14 +658,7 @@ class SharedViewModel(
                 )
             }
         }
-        if (getPlatform() == Platform.Desktop) {
-            viewModelScope.launch {
-                while (true) {
-                    runPlaylistUpdatesIfDue()
-                    delay(PLAYLIST_UPDATES_EVERY)
-                }
-            }
-        }
+
         viewModelScope.launch {
             dataStoreManager.getString(NetworkPrefs.SMALLER_ARTWORK_MOBILE).collect { SmallerArtwork.enabled = it == TRUE }
         }
@@ -1361,12 +1376,13 @@ class SharedViewModel(
         }
     }
 
-    /**
+    /*
      * Delete lyrics in the song menu, for [shown], the lyrics on screen when it was tapped, with the song and
      * the ids they carry. They go from this device with their saved translation, and from the screen if it
      * still shows them. SimpMusic lyrics, and a SimpMusic translation shown with them, are also taken off the
      * server on their own, with nothing waiting for it; see [removeFromSimpMusic].
      */
+
     /** The genres stored for [videoId] as they change (null until looked up), for the Info sheet. */
     fun songGenres(videoId: String): Flow<List<SongGenre>?> = songRepository.getSongGenres(videoId)
 
@@ -1385,7 +1401,12 @@ class SharedViewModel(
             resetLyricsVoteState()
             _nowPlayingScreenData.update { it.copy(lyricsData = null, lyricsNotFound = true) }
         }
-        val translatedId = shown.translatedLyrics?.takeIf { it.second == LyricsProvider.SIMPMUSIC }?.first?.simpMusicLyrics?.id
+        val translatedId =
+            shown.translatedLyrics
+                ?.takeIf { it.second == LyricsProvider.SIMPMUSIC }
+                ?.first
+                ?.simpMusicLyrics
+                ?.id
         viewModelScope.launch {
             // A provider's copy is remembered by its id, and so is a SimpMusic translation, which would otherwise
             // come back under other lyrics; the offline copy only has to go from the cache.
@@ -1686,7 +1707,6 @@ class SharedViewModel(
      * before it starts), and never twice at once. iOS asks from IosBackgroundWork.onForeground.
      */
     fun runSmartDownloadsIfDue() {
-        if (getPlatform() != Platform.Android && getPlatform() != Platform.iOS) return
         if (smartDownloadsJob?.isActive == true) return
         smartDownloadsJob =
             viewModelScope.launch {
@@ -1708,12 +1728,13 @@ class SharedViewModel(
 
     private var playlistUpdatesJob: Job? = null
 
-    /**
+    /*
      * Downloaded playlists pick up their new songs without being opened: at most every 6 hours, on
      * Wi-Fi (any network on Desktop, which has no mobile data), never while Downloaded music only is
      * on. Android and iOS ask when the app comes to the front, the only time Android lets a download
      * service start; Desktop asks at launch and every 6 hours while it runs.
      */
+
     /** Returns the pass (or the one already running), so a background task can wait for it to end. */
     fun runPlaylistUpdatesIfDue(): Job {
         playlistUpdatesJob?.takeIf { it.isActive }?.let { return it }
@@ -1724,7 +1745,7 @@ class SharedViewModel(
                 val lastRun = dataStoreManager.getString(PLAYLIST_UPDATES_LAST_RUN_KEY).first()?.toLongOrNull() ?: 0L
                 // A run stamped in the future (the clock was moved back) does not block the pass.
                 if (nowMillis - lastRun in 0 until PLAYLIST_UPDATES_EVERY.inWholeMilliseconds) return@launch
-                if (getPlatform() != Platform.Desktop && !isOnUnmeteredNetwork()) return@launch
+                if (!isOnUnmeteredNetwork()) return@launch
                 // Stamped first, as Smart downloads does: a failing pass is not retried at every launch.
                 dataStoreManager.putString(PLAYLIST_UPDATES_LAST_RUN_KEY, nowMillis.toString())
                 playlistRepository.updateDownloadedPlaylists()
@@ -1778,48 +1799,51 @@ class SharedViewModel(
         // Raised before the coroutine starts, so Home's launch banner, which reads it right after
         // startup, can never miss a check that is already under way but not yet marked.
         _isCheckingUpdate.value = true
-        viewModelScope.launch {
-            val updateChannel = dataStoreManager.updateChannel.first()
-            dataStoreManager.putString(
-                "CheckForUpdateAt",
-                com.maxrave.simpmusic.extension.currentTimeMillisNow().toString(),
-            )
-            if (updateChannel == DataStoreManager.GITHUB) {
-                updateRepository.checkForGithubReleaseUpdate().collectLatest { response ->
-                    val data = response.data
-                    when (response) {
-                        is Resource.Success if (data != null) -> {
-                            _updateResponse.value = data
-                            showedUpdateDialog = true
-                        }
+        viewModelScope
+            .launch {
+                val updateChannel = dataStoreManager.updateChannel.first()
+                dataStoreManager.putString(
+                    "CheckForUpdateAt",
+                    com.maxrave.simpmusic.extension
+                        .currentTimeMillisNow()
+                        .toString(),
+                )
+                if (updateChannel == DataStoreManager.GITHUB) {
+                    updateRepository.checkForGithubReleaseUpdate().collectLatest { response ->
+                        val data = response.data
+                        when (response) {
+                            is Resource.Success if (data != null) -> {
+                                _updateResponse.value = data
+                                showedUpdateDialog = true
+                            }
 
-                        else -> {
-                            log("Check for update error: ${response.message}", LogLevel.WARN)
+                            else -> {
+                                log("Check for update error: ${response.message}", LogLevel.WARN)
+                            }
                         }
+                        _isCheckingUpdate.value = false
                     }
-                    _isCheckingUpdate.value = false
-                }
-            } else if (updateChannel == DataStoreManager.FDROID) {
-                updateRepository.checkForFdroidUpdate().collectLatest { response ->
-                    val data = response.data
-                    when (response) {
-                        is Resource.Success if (data != null) -> {
-                            _updateResponse.value = data
-                            showedUpdateDialog = true
-                        }
+                } else if (updateChannel == DataStoreManager.FDROID) {
+                    updateRepository.checkForFdroidUpdate().collectLatest { response ->
+                        val data = response.data
+                        when (response) {
+                            is Resource.Success if (data != null) -> {
+                                _updateResponse.value = data
+                                showedUpdateDialog = true
+                            }
 
-                        else -> {
-                            log("Check for update error: ${response.message}", LogLevel.WARN)
+                            else -> {
+                                log("Check for update error: ${response.message}", LogLevel.WARN)
+                            }
                         }
+                        _isCheckingUpdate.value = false
                     }
-                    _isCheckingUpdate.value = false
                 }
+            }.invokeOnCompletion {
+                // Also for a channel neither branch handles, and for a check that throws: the launch
+                // banner waits for this flag, so it must never stay raised.
+                _isCheckingUpdate.value = false
             }
-        }.invokeOnCompletion {
-            // Also for a channel neither branch handles, and for a check that throws: the launch
-            // banner waits for this flag, so it must never stay raised.
-            _isCheckingUpdate.value = false
-        }
     }
 
     /**
@@ -1964,34 +1988,35 @@ class SharedViewModel(
                         )
                     }
 
-                    val fallback = viewModelScope.launch {
-                        lyricsCanvasRepository.removeTranslatedLyrics(
-                            videoId,
-                            dataStoreManager.translationLanguage.first(),
-                        )
-                        log("Removed out-of-sync translated lyrics for $videoId")
-                        val simpMusicLyricsId = lyrics.simpMusicLyrics?.id
-                        if (lyricsProvider == LyricsProvider.SIMPMUSIC && !simpMusicLyricsId.isNullOrEmpty()) {
-                            viewModelScope.launch {
-                                lyricsCanvasRepository
-                                    .voteSimpMusicTranslatedLyrics(
-                                        translatedLyricsId = simpMusicLyricsId,
-                                        false,
-                                    ).collectLatest {
-                                        when (it) {
-                                            is Resource.Error -> {
-                                                Logger.w(tag, "Vote SimpMusic Translated Lyrics Error ${it.message}")
-                                            }
+                    val fallback =
+                        viewModelScope.launch {
+                            lyricsCanvasRepository.removeTranslatedLyrics(
+                                videoId,
+                                dataStoreManager.translationLanguage.first(),
+                            )
+                            log("Removed out-of-sync translated lyrics for $videoId")
+                            val simpMusicLyricsId = lyrics.simpMusicLyrics?.id
+                            if (lyricsProvider == LyricsProvider.SIMPMUSIC && !simpMusicLyricsId.isNullOrEmpty()) {
+                                viewModelScope.launch {
+                                    lyricsCanvasRepository
+                                        .voteSimpMusicTranslatedLyrics(
+                                            translatedLyricsId = simpMusicLyricsId,
+                                            false,
+                                        ).collectLatest {
+                                            when (it) {
+                                                is Resource.Error -> {
+                                                    Logger.w(tag, "Vote SimpMusic Translated Lyrics Error ${it.message}")
+                                                }
 
-                                            is Resource.Success -> {
-                                                Logger.d(tag, "Vote SimpMusic Translated Lyrics Success")
+                                                is Resource.Success -> {
+                                                    Logger.d(tag, "Vote SimpMusic Translated Lyrics Success")
+                                                }
                                             }
                                         }
-                                    }
+                                }
                             }
+                            getAITranslationLyrics(videoId, originalLyrics)
                         }
-                        getAITranslationLyrics(videoId, originalLyrics)
-                    }
                     lyricsTranslations.put(videoId, fallback)?.cancel()
                     return
                 }
@@ -2214,8 +2239,7 @@ class SharedViewModel(
                                     song.videoId,
                                     // Captions YouTube generated itself only with "Allow auto-generated captions".
                                     dataStoreManager.youtubeAutoCaptions.first(),
-                                )
-                                .firstOrNull()
+                                ).firstOrNull()
                                 ?.data
                         translated = captions?.second
                         captions?.first
@@ -2262,7 +2286,14 @@ class SharedViewModel(
     ) {
         val isWordSynced: Boolean get() = lyrics.syncType == "RICH_SYNCED"
 
-        val syncRank: Int get() = if (isWordSynced) 2 else if (lyrics.syncType == "LINE_SYNCED") 1 else 0
+        val syncRank: Int get() =
+            if (isWordSynced) {
+                2
+            } else if (lyrics.syncType == "LINE_SYNCED") {
+                1
+            } else {
+                0
+            }
     }
 
     /** A pick or a return to automatic lyrics settles the lyrics of this song: nothing on its way may replace them. */
@@ -2453,8 +2484,8 @@ class SharedViewModel(
 
     fun addToYouTubeLiked() {
         val videoId = mediaPlayerHandler.nowPlaying.value?.mediaId
-        if (videoId.isNullOrEmpty() || videoId in _youTubeLikingVideoIds.value) return
-        _youTubeLikingVideoIds.update { it + videoId }
+        if (videoId.isNullOrEmpty() || videoId in youTubeLikingVideoIds.value) return
+        youTubeLikingVideoIds.update { it + videoId }
         viewModelScope.launch {
             try {
                 val like = likeStatus.value == YouTubeLikeStatus.LIKE
@@ -2473,7 +2504,7 @@ class SharedViewModel(
                     }
                 }
             } finally {
-                _youTubeLikingVideoIds.update { it - videoId }
+                youTubeLikingVideoIds.update { it - videoId }
             }
         }
     }
@@ -2500,9 +2531,9 @@ class SharedViewModel(
      * back as it was.
      */
     fun toggleYouTubeDislike(videoId: String) {
-        if (videoId.isEmpty() || _dislikingVideoId.value == videoId) return
+        if (videoId.isEmpty() || dislikingVideoId.value == videoId) return
         val dislike = likeStatus.value != YouTubeLikeStatus.DISLIKE
-        _dislikingVideoId.value = videoId
+        dislikingVideoId.value = videoId
         // "Skip disliked songs" keeps a song the user picked; one they dislike now may go.
         if (dislike) mediaPlayerHandler.onSongDisliked(videoId)
         viewModelScope.launch {
@@ -2520,7 +2551,7 @@ class SharedViewModel(
                     }
                 }
             } finally {
-                _dislikingVideoId.compareAndSet(videoId, null)
+                dislikingVideoId.compareAndSet(videoId, null)
             }
         }
     }
@@ -2630,7 +2661,8 @@ class SharedViewModel(
             nowPlayingState.value?.track?.let { track ->
                 val bytesArray = bitmap.toByteArray()
                 try {
-                    com.maxrave.simpmusic.extension.writeBytesToFile("$path.jpg", bytesArray)
+                    com.maxrave.simpmusic.extension
+                        .writeBytesToFile("$path.jpg", bytesArray)
                     Logger.d(tag, "Thumbnail saved to $path.jpg")
                 } catch (e: Exception) {
                     throw RuntimeException(e)
@@ -2951,4 +2983,3 @@ private fun String.isCanvasVideoUrl(): Boolean = contains(".mp4") || contains(".
 /** When downloaded playlists were last checked for new songs (epoch millis), a single value. */
 private const val PLAYLIST_UPDATES_LAST_RUN_KEY = "downloaded_playlists_last_check"
 private val PLAYLIST_UPDATES_EVERY = 6.hours
-

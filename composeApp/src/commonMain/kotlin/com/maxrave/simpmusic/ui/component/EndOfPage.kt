@@ -53,7 +53,7 @@ fun EndOfPage(withoutCredit: Boolean = false) {
                     stringResource(
                         Res.string.version_format,
                         VersionManager.getVersionName(),
-                    ) + "\nmaxrave-dev",
+                    ) + "\nph4nkh",
                 style = typo().bodySmall,
                 textAlign = TextAlign.Center,
                 modifier =

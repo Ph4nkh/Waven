@@ -1,0 +1,2812 @@
+diff --git a/common/build.gradle.kts b/common/build.gradle.kts
+index 76cdfab..5409b15 100644
+--- a/common/build.gradle.kts
++++ b/common/build.gradle.kts
+@@ -40,8 +40,6 @@ kotlin {
+         }
+     }
+ 
+-    jvm {
+-    }
+ 
+     // Source set declarations.
+     // Declaring a target automatically creates a source set with the same name. By default, the
+@@ -85,10 +83,6 @@ kotlin {
+             }
+         }
+ 
+-        jvmMain {
+-            dependencies {
+-            }
+-        }
+     }
+ }
+ 
+diff --git a/common/src/commonMain/kotlin/com/maxrave/common/Config.kt b/common/src/commonMain/kotlin/com/maxrave/common/Config.kt
+index 8c11c53..62c0009 100644
+--- a/common/src/commonMain/kotlin/com/maxrave/common/Config.kt
++++ b/common/src/commonMain/kotlin/com/maxrave/common/Config.kt
+@@ -19,6 +19,8 @@
+ 
+ @file:Suppress("ktlint:standard:class-naming")
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package com.maxrave.common
+ 
+ import com.maxrave.logger.Logger
+@@ -697,7 +699,7 @@ object MEDIA_CUSTOM_COMMAND {
+ 
+ object MEDIA_NOTIFICATION {
+     const val NOTIFICATION_ID = 200
+-    const val NOTIFICATION_CHANNEL_NAME = "SimpMusic Playback Notification"
++    const val NOTIFICATION_CHANNEL_NAME = "Waven Playback Notification"
+     const val NOTIFICATION_CHANNEL_ID = "SimpMusic Playback Notification ID"
+ }
+ 
+diff --git a/data/build.gradle.kts b/data/build.gradle.kts
+index c6d1cac..6308489 100644
+--- a/data/build.gradle.kts
++++ b/data/build.gradle.kts
+@@ -29,6 +29,7 @@ kotlin {
+     // which platforms this KMP module supports.
+     // See: https://kotlinlang.org/docs/multiplatform-discover-project.html#targets
+     android {
++        withHostTest {}
+         namespace = "com.maxrave.data"
+         compileSdk {
+             version = release(37) { minorApiLevel = 2 }
+@@ -61,8 +62,6 @@ kotlin {
+         }
+     }
+ 
+-    jvm {
+-    }
+ 
+     dependencies {
+         implementation(platform(libs.koin.bom))
+@@ -153,16 +152,6 @@ kotlin {
+             }
+         }
+ 
+-        jvmMain {
+-            dependencies {
+-                implementation(projects.mediaJvm)
+-                implementation(libs.nowplaying)
+-                implementation(libs.jna)
+-                implementation(libs.jna.platform)
+-                // Login sync: the Desktop receives sign-ins from the phone
+-                implementation(projects.loginSync)
+-            }
+-        }
+     }
+ }
+ 
+@@ -170,7 +159,6 @@ dependencies {
+     add("kspAndroid", libs.room.compiler)
+     add("kspIosSimulatorArm64", libs.room.compiler)
+     add("kspIosArm64", libs.room.compiler)
+-    add("kspJvm", libs.room.compiler)
+ }
+ 
+ tasks.withType<CompileArtProfileTask> {
+diff --git a/data/src/commonMain/kotlin/com/maxrave/data/aitools/AiToolsRepositoryImpl.kt b/data/src/commonMain/kotlin/com/maxrave/data/aitools/AiToolsRepositoryImpl.kt
+index 31d29e5..ee28cbc 100644
+--- a/data/src/commonMain/kotlin/com/maxrave/data/aitools/AiToolsRepositoryImpl.kt
++++ b/data/src/commonMain/kotlin/com/maxrave/data/aitools/AiToolsRepositoryImpl.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package com.maxrave.data.aitools
+ 
+ import androidx.datastore.core.DataStore
+@@ -54,7 +56,6 @@ import com.maxrave.domain.repository.SearchRepository
+ import com.maxrave.domain.repository.SongRepository
+ import com.maxrave.domain.repository.StreamRepository
+ import com.maxrave.logger.Logger
+-import kotlin.time.TimeSource
+ import kotlinx.coroutines.CancellationException
+ import kotlinx.coroutines.CoroutineScope
+ import kotlinx.coroutines.Dispatchers
+@@ -69,6 +70,7 @@ import kotlinx.coroutines.flow.asSharedFlow
+ import kotlinx.coroutines.flow.distinctUntilChanged
+ import kotlinx.coroutines.flow.map
+ import kotlinx.serialization.json.JsonObject
++import kotlin.time.TimeSource
+ 
+ private const val TAG = "AiTools"
+ private const val LONGEST_NAME = 40
+@@ -136,12 +138,31 @@ internal class AiToolsRepositoryImpl(
+             val playing = Turn(scope)
+             val listen =
+                 ListenTools(
+-                    catalog, playing, handler, queueStarter, songs, home, lyrics, sourceLyrics, listenTogether, dataStoreManager,
++                    catalog,
++                    playing,
++                    handler,
++                    queueStarter,
++                    songs,
++                    home,
++                    lyrics,
++                    sourceLyrics,
++                    listenTogether,
++                    dataStoreManager,
+                 )
+             val sound = SoundTools(playing, handler, equalizer, autoEq, outputChoice, switcher, listenTogether, dataStoreManager)
+             val library =
+                 LibraryTools(
+-                    catalog, Turn(scope), libraryEdits, songs, albums, artists, playlists, localPlaylists, podcasts, common, dataStoreManager,
++                    catalog,
++                    Turn(scope),
++                    libraryEdits,
++                    songs,
++                    albums,
++                    artists,
++                    playlists,
++                    localPlaylists,
++                    podcasts,
++                    common,
++                    dataStoreManager,
+                     reordered = { _reordered.tryEmit(it) },
+                 )
+             val history = HistoryTools(analytics, songs, artists, albums, dataStoreManager)
+@@ -168,8 +189,13 @@ internal class AiToolsRepositoryImpl(
+         stillOpen: () -> Boolean,
+         granted: Set<AiToolAccess>,
+     ): AiToolAnswer {
+-        val entry = entries[name] ?: return AiToolAnswer("SimpMusic has no tool of that name", isError = true)
+-        val label = caller.filterNot { it.isISOControl() }.trim().take(LONGEST_NAME).ifEmpty { "An AI app" }
++        val entry = entries[name] ?: return AiToolAnswer("Waven has no tool of that name", isError = true)
++        val label =
++            caller
++                .filterNot { it.isISOControl() }
++                .trim()
++                .take(LONGEST_NAME)
++                .ifEmpty { "An AI app" }
+         val start = TimeSource.Monotonic.markNow()
+         var end = "done"
+         return try {
+@@ -209,6 +235,6 @@ internal class AiToolsRepositoryImpl(
+     }
+ 
+     private companion object {
+-        const val FAILED = "SimpMusic could not do that"
++        const val FAILED = "Waven could not do that"
+     }
+-}
++}
+\ No newline at end of file
+diff --git a/data/src/commonMain/kotlin/com/maxrave/data/aitools/Catalog.kt b/data/src/commonMain/kotlin/com/maxrave/data/aitools/Catalog.kt
+index dc28128..080c11f 100644
+--- a/data/src/commonMain/kotlin/com/maxrave/data/aitools/Catalog.kt
++++ b/data/src/commonMain/kotlin/com/maxrave/data/aitools/Catalog.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package com.maxrave.data.aitools
+ 
+ import com.maxrave.common.Config
+@@ -68,7 +70,7 @@ internal class Listed(
+     val continuation: String? = null,
+ )
+ 
+-internal const val DOWNLOADED_ONLY = "Downloaded music only is on in SimpMusic, so nothing can be looked up online"
++internal const val DOWNLOADED_ONLY = "Downloaded music only is on in Waven, so nothing can be looked up online"
+ internal const val NO_ANSWER = "YouTube Music did not give an answer. It may not have this, or there is no network"
+ 
+ internal fun unreachable(): Nothing = fail(if (AppNetwork.current.offlineOnly) DOWNLOADED_ONLY else NO_ANSWER)
+@@ -109,7 +111,10 @@ internal class Catalog(
+      * Asks for the library where [id] is not public: an own playlist, or one nobody was told of. What is played most says what
+      * was listened to, so those lists need the history too.
+      */
+-    suspend fun admit(call: ToolCall, id: AiItemId) {
++    suspend fun admit(
++        call: ToolCall,
++        id: AiItemId,
++    ) {
+         val public =
+             when (id.kind) {
+                 AiItemId.Kind.MY_PLAYLIST, AiItemId.Kind.LIBRARY -> false
+@@ -124,12 +129,21 @@ internal class Catalog(
+      * What [id] is kept under here. A share link names an album by the list of its songs, and a podcast by one that looks
+      * like any playlist.
+      */
+-    suspend fun settled(call: ToolCall, id: AiItemId): AiItemId {
++    suspend fun settled(
++        call: ToolCall,
++        id: AiItemId,
++    ): AiItemId {
+         if (id.kind != AiItemId.Kind.PLAYLIST) return id
+         val page = playlists.getLinkedPage(id.value)
+         when (page.kind) {
+-            LinkedPage.Kind.ALBUM -> AiItemId.Kind.ALBUM.of(page.id)?.let { return it }
+-            LinkedPage.Kind.PODCAST -> AiItemId.Kind.PODCAST.of(page.id)?.let { return it }
++            LinkedPage.Kind.ALBUM ->
++                AiItemId.Kind.ALBUM
++                    .of(page.id)
++                    ?.let { return it }
++            LinkedPage.Kind.PODCAST ->
++                AiItemId.Kind.PODCAST
++                    .of(page.id)
++                    ?.let { return it }
+             LinkedPage.Kind.PLAYLIST -> Unit
+         }
+         // Without an answer, a podcast opened before is still known by its row.
+@@ -144,18 +158,24 @@ internal class Catalog(
+         val rows = songs.getSongsByListVideoId(ids.filterNot(told::containsKey)).first().associateBy { it.videoId }
+         val limit = Semaphore(LOOKUPS_AT_ONCE)
+         return coroutineScope {
+-            ids.map { id ->
+-                async {
+-                    told[id] ?: rows[id]?.toTrack() ?: limit.withPermit {
+-                        if (AppNetwork.current.offlineOnly) null else streams.getFullMetadata(id).firstOrNull()?.data
++            ids
++                .map { id ->
++                    async {
++                        told[id] ?: rows[id]?.toTrack() ?: limit.withPermit {
++                            if (AppNetwork.current.offlineOnly) null else streams.getFullMetadata(id).firstOrNull()?.data
++                        }
+                     }
+-                }
+-            }.awaitAll()
++                }.awaitAll()
+         }
+     }
+ 
+     suspend fun album(id: String): Listed {
+-        val page = albums.getAlbumData(id).firstOrNull()?.takeIf { it is Resource.Success }?.data
++        val page =
++            albums
++                .getAlbumData(id)
++                .firstOrNull()
++                ?.takeIf { it is Resource.Success }
++                ?.data
+         if (page != null) return Listed(page.title, page.artists.joinToString { it.name }, page.trackCount, page.tracks)
+         val stored = albums.getAlbum(id).firstOrNull() ?: unreachable()
+         return Listed(stored.title, stored.artistName.orEmpty().joinToString(), stored.trackCount, stored(stored.tracks))
+@@ -178,7 +198,11 @@ internal class Catalog(
+     }
+ 
+     /** [list] with the pages after it, until there are [limit] songs. */
+-    suspend fun upTo(limit: Int, id: String, list: Listed): Listed {
++    suspend fun upTo(
++        limit: Int,
++        id: String,
++        list: Listed,
++    ): Listed {
+         var tracks = list.tracks
+         var next = list.continuation
+         while (tracks.size < limit && !next.isNullOrEmpty()) {
+@@ -191,7 +215,12 @@ internal class Catalog(
+     }
+ 
+     suspend fun podcast(id: String): Listed {
+-        val page = podcasts.getPodcastData(id).firstOrNull()?.takeIf { it is Resource.Success }?.data
++        val page =
++            podcasts
++                .getPodcastData(id)
++                .firstOrNull()
++                ?.takeIf { it is Resource.Success }
++                ?.data
+         if (page != null) {
+             // toSongEntity takes the last picture of the list, which must then have one.
+             val episodes = page.listEpisode.map { it.toTrack().copy(thumbnails = it.thumbnail.ifEmpty { null }) }
+@@ -201,8 +230,15 @@ internal class Catalog(
+         val episodes =
+             stored.episodes.map {
+                 PodcastBrowse
+-                    .EpisodeItem(it.title, Artist(it.authorId, it.authorName), it.description, emptyList(), it.createdDay, it.durationString, it.videoId)
+-                    .toTrack()
++                    .EpisodeItem(
++                        it.title,
++                        Artist(it.authorId, it.authorName),
++                        it.description,
++                        emptyList(),
++                        it.createdDay,
++                        it.durationString,
++                        it.videoId,
++                    ).toTrack()
+                     .copy(thumbnails = null)
+             }
+         return Listed(stored.podcast.title, stored.podcast.authorName, episodes.size, episodes)
+@@ -222,7 +258,10 @@ internal class Catalog(
+         return rows.mapNotNull { row -> found[row.songId]?.let { row.id to it.toTrack() } }
+     }
+ 
+-    suspend fun songsOf(playlist: Long, order: FilterState): List<Track> = localPlaylists.getFullPlaylistTracks(playlist, order).map { it.toTrack() }
++    suspend fun songsOf(
++        playlist: Long,
++        order: FilterState,
++    ): List<Track> = localPlaylists.getFullPlaylistTracks(playlist, order).map { it.toTrack() }
+ 
+     fun libraryList(id: AiItemId): AiLibraryList = AiLibraryList.entries.first { it.word == id.value }
+ 
+@@ -230,10 +269,14 @@ internal class Catalog(
+     suspend fun songsOf(list: AiLibraryList): List<Track> =
+         when (list) {
+             AiLibraryList.LIKED_SONGS -> songs.getLikedSongs().first().sortedByDescending { it.favoriteAt ?: Config.REMOVED_SONG_DATE_TIME }
+-            AiLibraryList.DOWNLOADED_SONGS -> songs.getDownloadedSongs().first().orEmpty().sortedByDescending { it.downloadedAt ?: Config.REMOVED_SONG_DATE_TIME }
++            AiLibraryList.DOWNLOADED_SONGS ->
++                songs.getDownloadedSongs().first().orEmpty().sortedByDescending {
++                    it.downloadedAt
++                        ?: Config.REMOVED_SONG_DATE_TIME
++                }
+             AiLibraryList.MOST_PLAYED -> songs.getMostPlayedSongs().first().sortedByDescending { it.totalPlayTime }
+             AiLibraryList.REPLAY_MIX -> loadReplayMixSongs(analytics, songs)
+         }.map { it.toTrack() }
+ 
+     private suspend fun stored(ids: List<String>?): List<Track> = songs.getSongsByListVideoId(ids.orEmpty()).first().map { it.toTrack() }
+-}
++}
+\ No newline at end of file
+diff --git a/data/src/commonMain/kotlin/com/maxrave/data/aitools/HistoryTools.kt b/data/src/commonMain/kotlin/com/maxrave/data/aitools/HistoryTools.kt
+index 2ee679c..01d2d6e 100644
+--- a/data/src/commonMain/kotlin/com/maxrave/data/aitools/HistoryTools.kt
++++ b/data/src/commonMain/kotlin/com/maxrave/data/aitools/HistoryTools.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package com.maxrave.data.aitools
+ 
+ import com.maxrave.domain.data.model.aitools.AiToolAccess
+@@ -91,7 +93,7 @@ internal class HistoryTools(
+         if (offset != null && kind != "plays") fail("offset goes with kind plays")
+         val (first, last) = days(call.arguments)
+         if (dataStore.localTrackingEnabled.first() != DataStoreManager.TRUE) {
+-            fail("SimpMusic keeps no listening history. The user can turn on \"Local tracking listening history\" in its settings")
++            fail("Waven keeps no listening history. The user can turn on \"Local tracking listening history\" in its settings")
+         }
+         val start = first.atTime(0, 0)
+         val end = last.atTime(23, 59, 59, DAY_END_NANOS)
+@@ -116,7 +118,11 @@ internal class HistoryTools(
+             when (kind) {
+                 "songs" ->
+                     analytics.queryTopPlayedSongsInRange(start, end).lastOrNull().orEmpty().upTo(limit) { row ->
+-                        songs.getSongById(row.videoId).firstOrNull()?.toTrack()?.toJson { plays(row.playCount, row.totalListeningTime) }
++                        songs
++                            .getSongById(row.videoId)
++                            .firstOrNull()
++                            ?.toTrack()
++                            ?.toJson { plays(row.playCount, row.totalListeningTime) }
+                     }
+                 "artists" ->
+                     analytics.queryTopArtistsWithTimeInRange(start, end).lastOrNull().orEmpty().upTo(limit) { row ->
+@@ -169,7 +175,11 @@ internal class HistoryTools(
+         }
+     }
+ 
+-    private suspend fun summary(start: LocalDateTime, end: LocalDateTime, head: JsonObjectBuilder.() -> Unit): JsonObject {
++    private suspend fun summary(
++        start: LocalDateTime,
++        end: LocalDateTime,
++        head: JsonObjectBuilder.() -> Unit,
++    ): JsonObject {
+         val stats = analytics.getPeriodStats(start, end)
+         return buildJsonObject {
+             head()
+@@ -187,7 +197,10 @@ internal class HistoryTools(
+     }
+ 
+     /** The first [limit] rows there is something to tell of: a play can outlive the song's row. */
+-    private suspend fun <T> List<T>.upTo(limit: Int, toJson: suspend (T) -> JsonObject?): List<JsonObject> {
++    private suspend fun <T> List<T>.upTo(
++        limit: Int,
++        toJson: suspend (T) -> JsonObject?,
++    ): List<JsonObject> {
+         val items = mutableListOf<JsonObject>()
+         for (row in this) {
+             if (items.size == limit) break
+@@ -196,7 +209,10 @@ internal class HistoryTools(
+         return items
+     }
+ 
+-    private fun JsonObjectBuilder.plays(count: Int, seconds: Long) {
++    private fun JsonObjectBuilder.plays(
++        count: Int,
++        seconds: Long,
++    ) {
+         put("plays", count)
+         put("minutes", seconds / 60)
+     }
+@@ -205,7 +221,12 @@ internal class HistoryTools(
+     private suspend fun artistName(id: String): String? {
+         if (id.isBlank()) return null
+         artists.getArtistById(id).firstOrNull()?.let { return it.name }
+-        return artists.getArtistData(id).firstOrNull()?.takeIf { it is Resource.Success }?.data?.name
++        return artists
++            .getArtistData(id)
++            .firstOrNull()
++            ?.takeIf { it is Resource.Success }
++            ?.data
++            ?.name
+     }
+ 
+     private fun days(arguments: ToolArguments): Pair<LocalDate, LocalDate> {
+@@ -224,4 +245,4 @@ internal class HistoryTools(
+         if (first.daysUntil(last) >= LONGEST_DAYS) fail("from and to can be $LONGEST_DAYS days apart at most")
+         return first to last
+     }
+-}
++}
+\ No newline at end of file
+diff --git a/data/src/commonMain/kotlin/com/maxrave/data/aitools/LibraryTools.kt b/data/src/commonMain/kotlin/com/maxrave/data/aitools/LibraryTools.kt
+index f38d7f7..745181c 100644
+--- a/data/src/commonMain/kotlin/com/maxrave/data/aitools/LibraryTools.kt
++++ b/data/src/commonMain/kotlin/com/maxrave/data/aitools/LibraryTools.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package com.maxrave.data.aitools
+ 
+ import com.maxrave.common.Config
+@@ -69,12 +71,22 @@ import kotlinx.serialization.json.put
+ private const val ANSWER_LIMIT_MS = 5_000L
+ private const val SONGS_AT_ONCE = 100
+ private const val RECENT = 30
+-private const val STILL_BUSY = "SimpMusic is still changing a playlist. Try again in a moment"
++private const val STILL_BUSY = "Waven is still changing a playlist. Try again in a moment"
+ private const val PLAYLIST_CHANGED = "The playlist has changed. Open it again for the rows it has now"
+ 
+ private val LIBRARY_KINDS =
+     listOf(
+-        "liked_songs", "my_playlists", "saved_playlists", "youtube_playlists", "saved_albums", "artists", "podcasts", "downloaded_songs", "most_played", "replay_mix", "recent",
++        "liked_songs",
++        "my_playlists",
++        "saved_playlists",
++        "youtube_playlists",
++        "saved_albums",
++        "artists",
++        "podcasts",
++        "downloaded_songs",
++        "most_played",
++        "replay_mix",
++        "recent",
+     )
+ private val LISTS = AiLibraryList.entries.map { it.word }
+ private val PLAYLIST_EDITS = listOf("create", "add", "remove", "rename", "move", "order", "delete")
+@@ -116,7 +128,7 @@ internal class LibraryTools(
+                             "kind" to
+                                 takesWord(
+                                     LIBRARY_KINDS,
+-                                    "What to list. my_playlists are made in SimpMusic and can be changed with edit_playlist, " +
++                                    "What to list. my_playlists are made in Waven and can be changed with edit_playlist, " +
+                                         "youtube_playlists are the account's, most_played is what was played most of all, replay_mix what was played most lately, " +
+                                         "recent is what was played, opened or added last",
+                                 ),
+@@ -148,7 +160,7 @@ internal class LibraryTools(
+                 aiTool(
+                     "edit_playlist",
+                     "Change a playlist",
+-                    "Make a playlist in SimpMusic, rename or delete it, add, remove and move its songs, or put them all in a new order. " +
++                    "Make a playlist in Waven, rename or delete it, add, remove and move its songs, or put them all in a new order. " +
+                         "Rows come from open_item.",
+                     AiToolAccess.LIBRARY,
+                     readOnly = false,
+@@ -157,14 +169,19 @@ internal class LibraryTools(
+                         mapOf(
+                             "action" to takesWord(PLAYLIST_EDITS, "What to do"),
+                             "id" to takesText("The my_playlist: id. Not for create"),
+-                            "name" to takesText("create, rename: the name. delete: the name it has now, to the letter, so that no other one is deleted"),
++                            "name" to
++                                takesText("create, rename: the name. delete: the name it has now, to the letter, so that no other one is deleted"),
+                             "ids" to takesTexts(SONGS_AT_ONCE, "create, add: song: ids"),
+                             "rows" to
+                                 takesTexts(
+                                     ROWS_TO_ORDER,
+                                     "remove: the rows to take out, $SONGS_AT_ONCE at most. order: every row of the playlist once, in the new order",
+                                 ),
+-                            "by" to takesWord(ORDERS, "order: what to sort by, in the place of rows, for a playlist of any length. newest and oldest go by when a song was added"),
++                            "by" to
++                                takesWord(
++                                    ORDERS,
++                                    "order: what to sort by, in the place of rows, for a playlist of any length. newest and oldest go by when a song was added",
++                                ),
+                             "row" to takesText("move: the row to move"),
+                             "after_row" to takesText("move: the row it goes after. To the top when left out"),
+                         ),
+@@ -176,11 +193,20 @@ internal class LibraryTools(
+ 
+     private suspend fun library(call: ToolCall): JsonObject {
+         val kind = call.arguments.word("kind", LIBRARY_KINDS).required("kind")
+-        val words = call.arguments.text("query", 200)?.let(::searchKey)?.split(' ')?.filter { it.isNotEmpty() }.orEmpty()
++        val words =
++            call.arguments
++                .text("query", 200)
++                ?.let(::searchKey)
++                ?.split(' ')
++                ?.filter { it.isNotEmpty() }
++                .orEmpty()
+         val offset = call.arguments.whole("offset", 0..100_000) ?: 0
+         val limit = call.arguments.whole("limit", 1..100) ?: 50
+ 
+-        fun <T> page(rows: List<T>, toJson: (T) -> JsonObject): JsonObject {
++        fun <T> page(
++            rows: List<T>,
++            toJson: (T) -> JsonObject,
++        ): JsonObject {
+             val all = if (words.isEmpty()) rows else rows.filter { row -> toJson(row).toWords().let { text -> words.all { it in text } } }
+             val items = all.drop(offset).take(limit).map(toJson)
+             return itemsJson(items, more = all.size > offset + limit) { put("total", all.size) }
+@@ -225,7 +251,12 @@ internal class LibraryTools(
+ 
+     /** As the library page shows them: newest first, and without the songs that are only kept for a list. */
+     private suspend fun recent(): List<RecentlyType> =
+-        common.getAllRecentData().first().filterNot { it is SongEntity && it.inLibrary == LONG_AGO }.asReversed().take(RECENT)
++        common
++            .getAllRecentData()
++            .first()
++            .filterNot { it is SongEntity && it.inLibrary == LONG_AGO }
++            .asReversed()
++            .take(RECENT)
+ 
+     private fun recentJson(row: RecentlyType): JsonObject =
+         when (row) {
+@@ -238,7 +269,7 @@ internal class LibraryTools(
+         }
+ 
+     private suspend fun youTubePlaylists(): List<PlaylistsResult> {
+-        if (dataStore.loggedIn.first() != DataStoreManager.TRUE) fail("The user is not signed in to YouTube in SimpMusic")
++        if (dataStore.loggedIn.first() != DataStoreManager.TRUE) fail("The user is not signed in to YouTube in Waven")
+         // Read to its end: the repository keeps its own copy only after it has given the answer.
+         return playlists.getLibraryPlaylist().lastOrNull() ?: unreachable()
+     }
+@@ -276,10 +307,16 @@ internal class LibraryTools(
+         }
+ 
+     /** Something that can be saved. [save] tells whether YouTube took it over, null when it was not asked to. */
+-    private class Item(val name: String?, val save: suspend (Boolean) -> Boolean?)
++    private class Item(
++        val name: String?,
++        val save: suspend (Boolean) -> Boolean?,
++    )
+ 
+     /** The row is made first where there is none, as opening its page would. Taking back what was never saved needs none. */
+-    private suspend fun item(id: AiItemId, saved: Boolean): Item =
++    private suspend fun item(
++        id: AiItemId,
++        saved: Boolean,
++    ): Item =
+         when (id.kind) {
+             AiItemId.Kind.SONG -> {
+                 val track = catalog.tracks(listOf(id.value)).first() ?: unreachable()
+@@ -415,7 +452,7 @@ internal class LibraryTools(
+         val job = turn.takeWithin(ANSWER_LIMIT_MS, call, work) ?: fail(STILL_BUSY)
+         withTimeoutOrNull(ANSWER_LIMIT_MS) { job.await() }
+         val now = progress.value
+-        if (now.isOver && now.total > 0 && now.changed.isEmpty()) fail("SimpMusic could not change the playlist")
++        if (now.isOver && now.total > 0 && now.changed.isEmpty()) fail("Waven could not change the playlist")
+         if (now.playlist == 0L) fail(STILL_BUSY)
+         return buildJsonObject {
+             put("id", AiItemId(AiItemId.Kind.MY_PLAYLIST, now.playlist.toString()).toString())
+@@ -453,7 +490,11 @@ internal class LibraryTools(
+         }
+     }
+ 
+-    private suspend fun remove(call: ToolCall, playlist: LocalPlaylistEntity, rows: List<Long>): JsonObject {
++    private suspend fun remove(
++        call: ToolCall,
++        playlist: LocalPlaylistEntity,
++        rows: List<Long>,
++    ): JsonObject {
+         val progress = MutableStateFlow(Progress(playlist.id, rows.size))
+         val work: suspend () -> Unit = {
+             val there = catalog.myRows(playlist.id).associate { it.id.toLong() to it.songId }
+@@ -464,13 +505,22 @@ internal class LibraryTools(
+         return change(call, playlist.title, progress, work) { now -> put("removed", now.changed.size) }
+     }
+ 
+-    private suspend fun rename(call: ToolCall, playlist: LocalPlaylistEntity, name: String): JsonObject {
++    private suspend fun rename(
++        call: ToolCall,
++        playlist: LocalPlaylistEntity,
++        name: String,
++    ): JsonObject {
+         val progress = MutableStateFlow(Progress(playlist.id, total = 1))
+         val changes = edits.rename(playlist.id, name, NO_WORDS).map { PlaylistEdit(0, it) }
+         return change(call, name, progress, work = { progress.follow(call, name, AiToolChange.PLAYLIST_RENAMED, changes) })
+     }
+ 
+-    private suspend fun move(call: ToolCall, playlist: LocalPlaylistEntity, row: Long, after: Long?): JsonObject {
++    private suspend fun move(
++        call: ToolCall,
++        playlist: LocalPlaylistEntity,
++        row: Long,
++        after: Long?,
++    ): JsonObject {
+         if (row == after) fail("A row cannot go after itself")
+         val progress = MutableStateFlow(Progress(playlist.id, total = 1))
+         val work: suspend () -> Unit = {
+@@ -487,14 +537,19 @@ internal class LibraryTools(
+                 }
+             val synced = playlist.syncState == LocalPlaylistEntity.YouTubeSyncState.Synced
+             val moved = edits.move(playlist.id, from, to, synced)
+-            if (moved !is LocalResource.Success) fail("SimpMusic could not move it")
++            if (moved !is LocalResource.Success) fail("Waven could not move it")
+             reordered(playlist.id)
+             progress.update { it.copy(changed = setOf(0), begun = 1, isOver = true) }
+         }
+         return change(call, playlist.title, progress, work)
+     }
+ 
+-    private suspend fun order(call: ToolCall, playlist: LocalPlaylistEntity, rows: List<Long>?, by: String?): JsonObject {
++    private suspend fun order(
++        call: ToolCall,
++        playlist: LocalPlaylistEntity,
++        rows: List<Long>?,
++        by: String?,
++    ): JsonObject {
+         if ((rows == null) == (by == null)) fail("order takes either rows or by")
+         if (playlist.syncState != LocalPlaylistEntity.YouTubeSyncState.NotSynced) {
+             fail("This playlist is linked to YouTube, where songs can only move one at a time: use move")
+@@ -514,7 +569,10 @@ internal class LibraryTools(
+         }
+     }
+ 
+-    private suspend fun sorted(playlist: Long, by: String): List<Int> {
++    private suspend fun sorted(
++        playlist: Long,
++        by: String,
++    ): List<Int> {
+         val rows = catalog.myRows(playlist)
+         val songs = catalog.songsIn(rows).toMap()
+ 
+@@ -530,7 +588,11 @@ internal class LibraryTools(
+         }.map { it.id }
+     }
+ 
+-    private suspend fun delete(call: ToolCall, playlist: LocalPlaylistEntity, name: String): JsonObject {
++    private suspend fun delete(
++        call: ToolCall,
++        playlist: LocalPlaylistEntity,
++        name: String,
++    ): JsonObject {
+         // Whoever names songs means those, and would lose the whole playlist.
+         if (listOf("ids", "rows", "by", "row", "after_row").any { call.arguments[it] != null }) {
+             fail("delete takes the whole playlist away, with id and name alone. To take songs out of it use remove")
+@@ -547,4 +609,4 @@ internal class LibraryTools(
+     private companion object {
+         val LONG_AGO = Config.REMOVED_SONG_DATE_TIME
+     }
+-}
++}
+\ No newline at end of file
+diff --git a/data/src/commonMain/kotlin/com/maxrave/data/aitools/ListenTools.kt b/data/src/commonMain/kotlin/com/maxrave/data/aitools/ListenTools.kt
+index f0b5f69..cd149b4 100644
+--- a/data/src/commonMain/kotlin/com/maxrave/data/aitools/ListenTools.kt
++++ b/data/src/commonMain/kotlin/com/maxrave/data/aitools/ListenTools.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package com.maxrave.data.aitools
+ 
+ import com.maxrave.common.LOCAL_PLAYLIST_ID
+@@ -59,8 +61,6 @@ import com.maxrave.domain.utils.toLyrics
+ import com.maxrave.domain.utils.toSyncedLyrics
+ import com.maxrave.ktorext.network.AppNetwork
+ import com.maxrave.logger.Logger
+-import kotlin.math.roundToInt
+-import kotlin.time.Duration.Companion.seconds
+ import kotlinx.coroutines.CancellationException
+ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.NonCancellable
+@@ -79,6 +79,8 @@ import kotlinx.serialization.json.buildJsonObject
+ import kotlinx.serialization.json.contentOrNull
+ import kotlinx.serialization.json.intOrNull
+ import kotlinx.serialization.json.put
++import kotlin.math.roundToInt
++import kotlin.time.Duration.Companion.seconds
+ 
+ private const val SONGS_AT_ONCE = 100
+ private const val SEEDS = 10
+@@ -92,11 +94,16 @@ private const val TRANSLATION_LIMIT_MS = 12_000L
+ private val CONTROLS = listOf("play", "pause", "next", "previous", "seek", "volume", "mute", "shuffle", "repeat", "sleep")
+ private val QUEUE_EDITS = listOf("add", "add_next", "remove", "move", "play", "clear")
+ private val TASTES = listOf("familiar", "blend", "discover")
+-private val REPEATS = mapOf("off" to PlayerConstants.REPEAT_MODE_OFF, "all" to PlayerConstants.REPEAT_MODE_ALL, "one" to PlayerConstants.REPEAT_MODE_ONE)
++private val REPEATS =
++    mapOf(
++        "off" to PlayerConstants.REPEAT_MODE_OFF,
++        "all" to PlayerConstants.REPEAT_MODE_ALL,
++        "one" to PlayerConstants.REPEAT_MODE_ONE,
++    )
+ 
+ internal const val NOTHING_PLAYING = "Nothing is playing"
+ internal const val NO_SONGS = "There are no songs in it"
+-internal const val ROOM_GUEST = "SimpMusic is a guest in a Listen Together room, where only the host decides what plays"
++internal const val ROOM_GUEST = "Waven is a guest in a Listen Together room, where only the host decides what plays"
+ private const val QUEUE_CHANGED = "The queue has changed. Ask now_playing for the rows it has now"
+ 
+ /** What plays, and the queue. */
+@@ -121,7 +128,7 @@ internal class ListenTools(
+                 aiTool(
+                     "now_playing",
+                     "What is playing",
+-                    "What SimpMusic plays now, how far it is, and what comes next in the queue. " +
++                    "What Waven plays now, how far it is, and what comes next in the queue. " +
+                         "Each upcoming song has the row that edit_queue takes.",
+                     AiToolAccess.LISTEN,
+                     readOnly = true,
+@@ -276,7 +283,9 @@ internal class ListenTools(
+                         RepeatState.One -> "one"
+                     },
+                 )
+-                handler.sleepTimerState.value.toJson()?.let { put("sleep", it) }
++                handler.sleepTimerState.value
++                    .toJson()
++                    ?.let { put("sleep", it) }
+                 if (showsSource) queue?.toSource()?.let { put("from", it) }
+                 put(
+                     "upcoming",
+@@ -289,7 +298,9 @@ internal class ListenTools(
+                         },
+                     ),
+                 )
+-                room.room.value.takeIf { it.inRoom }?.let { put("room", if (it.isHost) "host" else "guest") }
++                room.room.value
++                    .takeIf { it.inRoom }
++                    ?.let { put("room", if (it.isHost) "host" else "guest") }
+             }
+         }
+     }
+@@ -318,7 +329,9 @@ internal class ListenTools(
+         }
+     }
+ 
+-    private fun playingId(): String? = handler.nowPlayingState.value.mediaItem.videoId()
++    private fun playingId(): String? =
++        handler.nowPlayingState.value.mediaItem
++            .videoId()
+ 
+     private fun GenericMediaItem.videoId(): String? =
+         (if (isVideo()) mediaId.removePrefix(MERGING_DATA_TYPE.VIDEO) else mediaId).takeUnless { it.isEmpty() }
+@@ -352,7 +365,10 @@ internal class ListenTools(
+     }
+ 
+     /** As the player looks for them, but for its wish for word times, which are not told here. Nothing is saved. */
+-    private suspend fun askSources(track: Track, isPlaying: Boolean): Pair<Lyrics, String>? {
++    private suspend fun askSources(
++        track: Track,
++        isPlaying: Boolean,
++    ): Pair<Lyrics, String>? {
+         val song =
+             LyricsQuery(
+                 videoId = track.videoId,
+@@ -362,7 +378,12 @@ internal class ListenTools(
+                 duration = track.durationSeconds?.takeIf { it > 0 },
+             )
+         val isVideo =
+-            if (isPlaying) handler.nowPlayingState.value.mediaItem.isVideo() else MusicVideoType.isVideoSong(track.videoType)
++            if (isPlaying) {
++                handler.nowPlayingState.value.mediaItem
++                    .isVideo()
++            } else {
++                MusicVideoType.isVideoSong(track.videoType)
++            }
+         val transcriptFirst = isVideo && dataStore.youtubeTranscriptForVideos.first()
+         if (transcriptFirst) {
+             sourceLyrics.ask(LyricsSource.YOUTUBE, song)?.let { return it.lyrics to LyricsSource.YOUTUBE.id }
+@@ -374,7 +395,10 @@ internal class ListenTools(
+         return null
+     }
+ 
+-    private suspend fun translation(videoId: String, language: String): Lyrics? {
++    private suspend fun translation(
++        videoId: String,
++        language: String,
++    ): Lyrics? {
+         val saved = lyricsRepository.getSavedTranslatedLyrics(videoId, language).first()?.takeUnless { it.lines.isNullOrEmpty() }
+         if (saved != null) return Lyrics(lines = saved.lines, syncType = saved.syncType)
+         if (AppNetwork.current.offlineOnly) return null
+@@ -410,7 +434,10 @@ internal class ListenTools(
+     private suspend fun startRadio(call: ToolCall): JsonObject {
+         val ids = call.arguments.ids("ids", SEEDS).required("ids")
+         val taste = call.arguments.word("taste", TASTES)
+-        ids.firstOrNull { it.kind != AiItemId.Kind.SONG && it.kind != AiItemId.Kind.ARTIST }?.let { fail("A radio is mixed out of songs and artists, and $it is neither") }
++        ids
++            .firstOrNull {
++                it.kind != AiItemId.Kind.SONG && it.kind != AiItemId.Kind.ARTIST
++            }?.let { fail("A radio is mixed out of songs and artists, and $it is neither") }
+         return start(call, isSong = false) { start, begins ->
+             if (AppNetwork.current.offlineOnly) unreachable()
+             val (seeds, chip) =
+@@ -421,7 +448,12 @@ internal class ListenTools(
+                 }
+             start.missing = ids.filterIndexed { index, _ -> seeds[index] == null }.map { it.toString() }
+             if (taste != null && chip == null) start.note = "YouTube Music did not say how to set the taste, so the radio is as it comes"
+-            val tokens = seeds.filterNotNull().distinct().ifEmpty { unreachable() }.map { SONG_SEED + it }
++            val tokens =
++                seeds
++                    .filterNotNull()
++                    .distinct()
++                    .ifEmpty { unreachable() }
++                    .map { SONG_SEED + it }
+             val radio = home.radioId(tokens, listOfNotNull(chip)) ?: unreachable()
+             val playlist = catalog.playlist(radio)
+             list(ListStart(playlist.tracks.notEmpty(), 0, radio, playlist.title, ListStart.Kind.PLAYLIST, playlist.continuation), begins)
+@@ -434,7 +466,12 @@ internal class ListenTools(
+             catalog.tracks(listOf(id.value)).first()?.videoId
+         } else {
+             try {
+-                catalog.artist(id.value).songs?.results?.firstOrNull()?.videoId
++                catalog
++                    .artist(id.value)
++                    .songs
++                    ?.results
++                    ?.firstOrNull()
++                    ?.videoId
+             } catch (_: ToolFailure) {
+                 null
+             }
+@@ -471,7 +508,7 @@ internal class ListenTools(
+                     start.failure = failure.message
+                 } catch (error: Exception) {
+                     Logger.e(TAG, "play failed (${error::class.simpleName})")
+-                    start.failure = "SimpMusic could not play that"
++                    start.failure = "Waven could not play that"
+                 } finally {
+                     if (start.holdsTurn) turn.unlock()
+                 }
+@@ -515,7 +552,7 @@ internal class ListenTools(
+         start.queue =
+             withTimeoutOrNull(PLAY_LIMIT_MS) {
+                 handler.queueData.mapNotNull { it?.data }.first { queue -> queue.playing?.let { it.rowId !in before } == true }
+-            } ?: fail("SimpMusic did not play it")
++            } ?: fail("Waven did not play it")
+     }
+ 
+     private suspend fun QueueStarter.startPlaying(
+@@ -589,14 +626,17 @@ internal class ListenTools(
+     }
+ 
+     /** What the player would turn down with no more than a message on its own screen. */
+-    private suspend fun refuseUnplayable(first: Track, isSong: Boolean) {
++    private suspend fun refuseUnplayable(
++        first: Track,
++        isSong: Boolean,
++    ) {
+         if (first.isExplicit && dataStore.explicitContentEnabled.first() == DataStoreManager.FALSE) {
+-            fail("Explicit songs are switched off in SimpMusic, and \"${first.title}\" is one")
++            fail("Explicit songs are switched off in Waven, and \"${first.title}\" is one")
+         }
+         if (isSong && AppNetwork.current.offlineOnly &&
+             songs.getSongById(first.videoId).first()?.downloadState != DownloadState.STATE_DOWNLOADED
+         ) {
+-            fail("Downloaded music only is on in SimpMusic, and \"${first.title}\" is not downloaded")
++            fail("Downloaded music only is on in Waven, and \"${first.title}\" is not downloaded")
+         }
+     }
+ 
+@@ -618,7 +658,10 @@ internal class ListenTools(
+     }
+ 
+     /** What [action] will do, with its value read already: a wrong one never waits for its turn. */
+-    private suspend fun action(action: String, arguments: ToolArguments): suspend () -> Unit {
++    private suspend fun action(
++        action: String,
++        arguments: ToolArguments,
++    ): suspend () -> Unit {
+         val player = handler.player
+         return when (action) {
+             // Not by the PlayPause event: it goes by isPlaying, and would start a song that is loading.
+@@ -690,7 +733,12 @@ internal class ListenTools(
+                 "off" -> suspend { handler.sleepStop() }
+                 "end_of_queue" ->
+                     suspend {
+-                        if (handler.queueData.value?.data?.neverEnds != false) fail("This queue has no end to wait for")
++                        if (handler.queueData.value
++                                ?.data
++                                ?.neverEnds != false
++                        ) {
++                            fail("This queue has no end to wait for")
++                        }
+                         handler.sleepAtQueueEnd()
+                     }
+                 else -> fail(takes)
+@@ -714,7 +762,7 @@ internal class ListenTools(
+                 val tracks = found.filterNotNull().ifEmpty { unreachable() }
+                 val missing = ids.filterIndexed { index, _ -> found[index] == null }
+                 changeQueue(call) {
+-                    if (!handler.addToQueue(tracks, next = action == "add_next")) fail("SimpMusic could not add them to the queue")
++                    if (!handler.addToQueue(tracks, next = action == "add_next")) fail("Waven could not add them to the queue")
+                     call.tell(AiToolChange.QUEUE_ADDED, tracks.size, tracks.singleOrNull()?.title)
+                 }
+                 buildJsonObject {
+@@ -734,7 +782,10 @@ internal class ListenTools(
+                 val row = arguments.row("row").required("row")
+                 val after = arguments.row("after_row")
+                 changeQueue(call, asHost = true) {
+-                    val behind = after ?: handler.queueData.value?.data?.playingRowId ?: fail("Nothing is playing")
++                    val behind =
++                        after ?: handler.queueData.value
++                            ?.data
++                            ?.playingRowId ?: fail("Nothing is playing")
+                     if (!handler.moveQueueRow(row, behind)) fail("That row cannot go there. $QUEUE_CHANGED")
+                 }
+                 DONE
+@@ -742,7 +793,14 @@ internal class ListenTools(
+             "play" -> {
+                 val row = arguments.row("row").required("row")
+                 changeQueue(call, asHost = true) {
+-                    if (handler.queueData.value?.data?.reachable.orEmpty().none { it.rowId == row }) fail(QUEUE_CHANGED)
++                    if (handler.queueData.value
++                            ?.data
++                            ?.reachable
++                            .orEmpty()
++                            .none { it.rowId == row }
++                    ) {
++                        fail(QUEUE_CHANGED)
++                    }
+                     // What was asked for before and is still being looked up must not take the row's place.
+                     starter.cancel()
+                     handler.playQueueRow(row)
+@@ -759,13 +817,16 @@ internal class ListenTools(
+         }
+     }
+ 
+-    private suspend fun changeQueue(call: ToolCall, asHost: Boolean = false, edit: suspend () -> Unit) =
+-        turn.take(call) {
+-            withContext(Dispatchers.Main) {
+-                if (asHost) refuseGuest()
+-                edit()
+-            }
++    private suspend fun changeQueue(
++        call: ToolCall,
++        asHost: Boolean = false,
++        edit: suspend () -> Unit,
++    ) = turn.take(call) {
++        withContext(Dispatchers.Main) {
++            if (asHost) refuseGuest()
++            edit()
+         }
++    }
+ 
+     private companion object {
+         const val TAG = "AiTools"
+@@ -776,4 +837,4 @@ internal class ListenTools(
+         /** The command was given; whether it is heard is what now_playing tells. */
+         val DONE = buildJsonObject { put("done", true) }
+     }
+-}
++}
+\ No newline at end of file
+diff --git a/data/src/commonMain/kotlin/com/maxrave/data/aitools/SiriRepositoryImpl.kt b/data/src/commonMain/kotlin/com/maxrave/data/aitools/SiriRepositoryImpl.kt
+index 9318025..d3d2fa4 100644
+--- a/data/src/commonMain/kotlin/com/maxrave/data/aitools/SiriRepositoryImpl.kt
++++ b/data/src/commonMain/kotlin/com/maxrave/data/aitools/SiriRepositoryImpl.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package com.maxrave.data.aitools
+ 
+ import com.maxrave.common.searchKey
+@@ -62,7 +64,9 @@ private val NAMES =
+         AiLibraryList.DOWNLOADED_SONGS to setOf("downloaded", "downloads", "download", "da tai", "da tai xuong", "da tai ve", "tai xuong", "tai ve"),
+     )
+ private val AROUND_NAME =
+-    Regex("\\b(playlist|songs|music|my|the|danh sach phat|danh sach|bai hat|bai|nhac|muc|nhung|cac|cua toi|cua minh|cua anh|cua em|cho toi|cho minh|cho anh|library|thu vien|simpmusic)\\b")
++    Regex(
++        "\\b(playlist|songs|music|my|the|danh sach phat|danh sach|bai hat|bai|nhac|muc|nhung|cac|cua toi|cua minh|cua anh|cua em|cho toi|cho minh|cho anh|library|thu vien|simpmusic|waven)\\b",
++    )
+ 
+ /**
+  * Where to look, said after what to look for: "in my library", "trên SimpMusic", "trong thư viện của SimpMusic". A
+@@ -71,8 +75,8 @@ private val AROUND_NAME =
+ private val PLACE =
+     Regex(
+         "(?=\\s+(in|on|from|of|trong|trên|của|bằng|ở)\\s)" +
+-            "((\\s+(in|on|from|of|my|the|app|trong|trên|của|bằng|ở|ứng dụng))*\\s+(library|thư viện|SimpMusic))+(?=\\s|$)" +
+-            "|(\\s+(app|ứng dụng))?\\s+SimpMusic$",
++            "((\\s+(in|on|from|of|my|the|app|trong|trên|của|bằng|ở|ứng dụng))*\\s+(library|thư viện|Waven))+(?=\\s|$)" +
++            "|(\\s+(app|ứng dụng))?\\s+(Waven|SimpMusic)$",
+         RegexOption.IGNORE_CASE,
+     )
+ private val LIBRARY = Regex("\\b(library|thu vien)\\b")
+@@ -102,9 +106,18 @@ internal class SiriRepositoryImpl(
+         val key = plain(asked)
+         val asksPlaylist = PLAYLIST.containsMatchIn(key)
+ 
+-        listOf(all, key, if (asksPlaylist) key.without(OWNER) else key).flatMap { playlistNames(it) }.distinct().sortedByDescending { it.length }.firstNotNullOfOrNull { ownPlaylist(it) }?.let { return it }
++        listOf(all, key, if (asksPlaylist) key.without(OWNER) else key)
++            .flatMap {
++                playlistNames(it)
++            }.distinct()
++            .sortedByDescending { it.length }
++            .firstNotNullOfOrNull { ownPlaylist(it) }
++            ?.let { return it }
+         val name = key.without(AROUND_NAME)
+-        NAMES.entries.firstOrNull { (_, names) -> name in names || isInLibrary && names.any { it.isWithin(key) } }?.let { (list, _) -> return list.toItem() }
++        NAMES.entries
++            .firstOrNull { (_, names) ->
++                name in names || isInLibrary && names.any { it.isWithin(key) }
++            }?.let { (list, _) -> return list.toItem() }
+         if (isInLibrary) playlists().filter { plain(it.title).isWithin(all) }.maxByOrNull { it.title.length }?.let { return it }
+         if (asksPlaylist) return search(asked, "playlists", 1).firstOrNull()
+         if (ALBUM.containsMatchIn(key)) return search(asked, "albums", 1).firstOrNull()
+@@ -139,9 +152,16 @@ internal class SiriRepositoryImpl(
+         }.items().firstOrNull { plain(it.title) == name }
+     }
+ 
+-    override suspend fun search(words: String, kind: String): List<SiriItem> = search(words, kind, CHOICES)
++    override suspend fun search(
++        words: String,
++        kind: String,
++    ): List<SiriItem> = search(words, kind, CHOICES)
+ 
+-    private suspend fun search(words: String, kind: String, limit: Int): List<SiriItem> {
++    private suspend fun search(
++        words: String,
++        kind: String,
++        limit: Int,
++    ): List<SiriItem> {
+         val query = words.trim().take(LONGEST_QUERY)
+         if (query.isEmpty()) return emptyList()
+         return ask("search") {
+@@ -152,7 +172,10 @@ internal class SiriRepositoryImpl(
+     }
+ 
+     override suspend fun item(id: String): SiriItem {
+-        AiLibraryList.entries.map { it.toItem() }.firstOrNull { it.id == id }?.let { return it }
++        AiLibraryList.entries
++            .map { it.toItem() }
++            .firstOrNull { it.id == id }
++            ?.let { return it }
+         val meant = AiItemId.of(id)?.toString() ?: throw SiriFailure(Reason.NOT_FOUND)
+         val answer =
+             ask("open_item", library = meant.isOwnPlaylist(), granted = grantedFor(meant)) {
+@@ -169,7 +192,11 @@ internal class SiriRepositoryImpl(
+             put("limit", 100)
+         }.items()
+ 
+-    override suspend fun play(id: String, shuffle: Boolean, repeat: Boolean): SiriItem? {
++    override suspend fun play(
++        id: String,
++        shuffle: Boolean,
++        repeat: Boolean,
++    ): SiriItem? {
+         val answer =
+             ask("play", library = id.isOwnPlaylist(), granted = grantedFor(id)) {
+                 put("ids", texts(listOf(id)))
+@@ -179,7 +206,10 @@ internal class SiriRepositoryImpl(
+         return (answer["playing"] as? JsonObject)?.toItem()
+     }
+ 
+-    override suspend fun resume(shuffle: Boolean, repeat: Boolean): SiriItem? {
++    override suspend fun resume(
++        shuffle: Boolean,
++        repeat: Boolean,
++    ): SiriItem? {
+         checkSwitches()
+         // Not the tool: a queue that is only saved is not in the player yet when Siri has just started the app.
+         if (!withContext(Dispatchers.Main) { handler.restoreQueueAndPlay() }) throw SiriFailure(Reason.NO_QUEUE)
+@@ -206,7 +236,10 @@ internal class SiriRepositoryImpl(
+ 
+     private suspend fun setRepeat(what: String) = control("repeat") { put("value", what) }
+ 
+-    private suspend fun control(action: String, more: JsonObjectBuilder.() -> Unit = {}) {
++    private suspend fun control(
++        action: String,
++        more: JsonObjectBuilder.() -> Unit = {},
++    ) {
+         ask("playback_control") {
+             put("action", action)
+             more()
+@@ -217,7 +250,10 @@ internal class SiriRepositoryImpl(
+ 
+     private suspend fun playing(): SiriItem? = (ask("now_playing") { put("upcoming", 0) }["song"] as? JsonObject)?.toItem()
+ 
+-    override suspend fun queue(id: String, next: Boolean) {
++    override suspend fun queue(
++        id: String,
++        next: Boolean,
++    ) {
+         val added = songsOf(id)
+         ask("edit_queue") {
+             put("action", if (next) "add_next" else "add")
+@@ -225,7 +261,10 @@ internal class SiriRepositoryImpl(
+         }
+     }
+ 
+-    override suspend fun save(id: String, saved: Boolean) {
++    override suspend fun save(
++        id: String,
++        saved: Boolean,
++    ) {
+         ask("save_item", library = true) {
+             put("id", id)
+             put("saved", saved)
+@@ -253,7 +292,10 @@ internal class SiriRepositoryImpl(
+         if (songs.removeFromYouTubeLiked(song).firstOrNull() != 200) throw SiriFailure(Reason.FAILED)
+     }
+ 
+-    override suspend fun addToPlaylist(playlist: String, id: String): Boolean {
++    override suspend fun addToPlaylist(
++        playlist: String,
++        id: String,
++    ): Boolean {
+         checkSwitches(library = true)
+         val added = songsOf(id)
+         val answer =
+@@ -341,4 +383,4 @@ internal class SiriRepositoryImpl(
+     private fun JsonObject.text(name: String) = (get(name) as? JsonPrimitive)?.contentOrNull
+ 
+     private fun JsonObject.whole(name: String) = (get(name) as? JsonPrimitive)?.intOrNull ?: 0
+-}
++}
+\ No newline at end of file
+diff --git a/data/src/commonMain/kotlin/com/maxrave/data/aitools/SoundTools.kt b/data/src/commonMain/kotlin/com/maxrave/data/aitools/SoundTools.kt
+index 8c56533..d48075b 100644
+--- a/data/src/commonMain/kotlin/com/maxrave/data/aitools/SoundTools.kt
++++ b/data/src/commonMain/kotlin/com/maxrave/data/aitools/SoundTools.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package com.maxrave.data.aitools
+ 
+ import com.maxrave.common.searchKey
+@@ -41,7 +43,6 @@ import com.maxrave.domain.repository.AutoEqRepository
+ import com.maxrave.domain.repository.EqualizerRepository
+ import com.maxrave.domain.repository.ListenTogetherRepository
+ import com.maxrave.ktorext.network.AppNetwork
+-import kotlin.time.Duration.Companion.seconds
+ import kotlinx.coroutines.flow.Flow
+ import kotlinx.coroutines.flow.first
+ import kotlinx.coroutines.flow.map
+@@ -56,6 +57,7 @@ import kotlinx.serialization.json.float
+ import kotlinx.serialization.json.int
+ import kotlinx.serialization.json.intOrNull
+ import kotlinx.serialization.json.put
++import kotlin.time.Duration.Companion.seconds
+ 
+ private const val BANDS = 10
+ private const val CHOICES = 10
+@@ -159,13 +161,16 @@ internal class SoundTools(
+             crossfade,
+         )
+ 
+-    private fun switch(name: String, isOn: Flow<String>, set: suspend (Boolean) -> Unit) =
+-        Part(
+-            name,
+-            ask = { arguments -> arguments.flag(name)?.let { JsonPrimitive(it) } },
+-            read = { JsonPrimitive(isOn.first() == DataStoreManager.TRUE) },
+-            write = { set(it.boolean) },
+-        )
++    private fun switch(
++        name: String,
++        isOn: Flow<String>,
++        set: suspend (Boolean) -> Unit,
++    ) = Part(
++        name,
++        ask = { arguments -> arguments.flag(name)?.let { JsonPrimitive(it) } },
++        read = { JsonPrimitive(isOn.first() == DataStoreManager.TRUE) },
++        write = { set(it.boolean) },
++    )
+ 
+     private fun <T : Enum<T>> levels(
+         name: String,
+@@ -206,21 +211,28 @@ internal class SoundTools(
+                         mapOf(
+                             "equalizer" to takesFlag("The equalizer on or off"),
+                             "preset" to
+-                                takesText("An equalizer preset by its name, one the user saved or one of: ${EQUALIZER_PRESETS.joinToString { it.name }}"),
++                                takesText(
++                                    "An equalizer preset by its name, one the user saved or one of: ${EQUALIZER_PRESETS.joinToString { it.name }}",
++                                ),
+                             "headphones" to
+                                 takesText(
+                                     "The model of the user's headphones, to even out how they sound. Where several measurements fit, they are given " +
+                                         "as choices and nothing is changed: send one of them back",
+                                 ),
+-                            "bands" to takesDecimals(BANDS, BAND_RANGE, "The equalizer in dB at 31, 62, 125, 250, 500, 1000, 2000, 4000, 8000 and 16000 Hz"),
+-                            "preamp" to takesDecimal(PREAMP_RANGE, "How much the equalizer turns everything down, in dB, to make room for what it raises"),
++                            "bands" to
++                                takesDecimals(BANDS, BAND_RANGE, "The equalizer in dB at 31, 62, 125, 250, 500, 1000, 2000, 4000, 8000 and 16000 Hz"),
++                            "preamp" to
++                                takesDecimal(PREAMP_RANGE, "How much the equalizer turns everything down, in dB, to make room for what it raises"),
+                             "night_mode" to takesWord(listOf(OFF, "light", "medium", "strong"), "Evens out loud and quiet"),
+                             "eight_d" to takesFlag("Lets the music go around the head"),
+                             "reverb" to takesWord(listOf(OFF, "room", "hall", "plate", "cathedral"), "The room it seems to play in"),
+                             "delay" to takesFlag("An echo"),
+-                            "crossfeed" to takesWord(listOf(OFF, "light", "medium", "strong"), "Lets each ear hear some of the other side, for headphones"),
++                            "crossfeed" to
++                                takesWord(listOf(OFF, "light", "medium", "strong"), "Lets each ear hear some of the other side, for headphones"),
+                             "crossfade" to
+-                                takesAny("How songs go over into each other: \"off\", \"auto\", or a number of seconds, one of: ${CROSSFADES.joinToString()}"),
++                                takesAny(
++                                    "How songs go over into each other: \"off\", \"auto\", or a number of seconds, one of: ${CROSSFADES.joinToString()}",
++                                ),
+                             "speed" to takesDecimal(SPEED_RANGE, "1 is as recorded. Not while crossfade is on"),
+                             "pitch" to takesWhole(PITCH_RANGE, "In semitones, 0 is as recorded. Not while crossfade is on"),
+                             "output" to takesText("Only with bands and preamp taken out of a before: the output they belong to, as before has it"),
+@@ -232,7 +244,7 @@ internal class SoundTools(
+                 aiTool(
+                     "outputs",
+                     "Where it plays",
+-                    "List the speakers and headphones of this computer and the players on the home network SimpMusic can play on, or play on one of them. " +
++                    "List the speakers and headphones of this computer and the players on the home network Waven can play on, or play on one of them. " +
+                         "Listing takes a few seconds.",
+                     AiToolAccess.LISTEN,
+                     readOnly = false,
+@@ -243,10 +255,17 @@ internal class SoundTools(
+         )
+ 
+     /** What a call brings for the equalizer; null is left as it is. */
+-    private class Curve(val bands: List<Float>?, val preamp: Float?, val profile: String? = null)
++    private class Curve(
++        val bands: List<Float>?,
++        val preamp: Float?,
++        val profile: String? = null,
++    )
+ 
+     /** Whose curve plays: [key] is null for the one all outputs share. Unknown while each has its own and nobody can say which is in use. */
+-    private class Target(val key: String?, val isKnown: Boolean) {
++    private class Target(
++        val key: String?,
++        val isKnown: Boolean,
++    ) {
+         val name get() = if (key == null) "all" else "device:$key"
+     }
+ 
+@@ -265,7 +284,11 @@ internal class SoundTools(
+         if (sources.size > 1) fail("Give only one of ${sources.joinToString()}")
+         val source = sources.firstOrNull()
+         val output = arguments.exact("output")
+-        if (output != null && (source == "preset" || source == "headphones" || source == null && preamp == null)) fail("output goes with bands and preamp")
++        if (output != null &&
++            (source == "preset" || source == "headphones" || source == null && preamp == null)
++        ) {
++            fail("output goes with bands and preamp")
++        }
+         val curve =
+             when (source) {
+                 "preset" -> preset(arguments.text("preset", 100).required("preset"), preamp)
+@@ -299,7 +322,7 @@ internal class SoundTools(
+         refuse(asked, isCasting)
+         val target = target()
+         if (curve != null) {
+-            if (!target.isKnown) fail("SimpMusic does not know yet which speaker plays, and each has a curve of its own. Nothing was changed")
++            if (!target.isKnown) fail("Waven does not know yet which speaker plays, and each has a curve of its own. Nothing was changed")
+             if (output != null && output != target.name) fail("That curve belongs to another output than the one in use. Nothing was changed")
+         }
+         val wasOn = dataStore.equalizerEnabled.first() == DataStoreManager.TRUE
+@@ -313,7 +336,16 @@ internal class SoundTools(
+         call.check()
+         val fadeEnds = changes.any { (part, _, value) -> part === crossfade && value.content == OFF }
+         // Speed and pitch are locked while songs fade into each other, so that ends first and begins last.
+-        changes.sortedBy { (part, _, _) -> if (part !== crossfade) 1 else if (fadeEnds) 0 else 2 }.forEach { (part, _, value) -> part.write(value) }
++        changes
++            .sortedBy { (part, _, _) ->
++                if (part !== crossfade) {
++                    1
++                } else if (fadeEnds) {
++                    0
++                } else {
++                    2
++                }
++            }.forEach { (part, _, value) -> part.write(value) }
+         if (curve != null) {
+             equalizer.update(target.key) { old ->
+                 // Told from here, as it is replaced: the user can have moved a band a moment ago.
+@@ -344,10 +376,13 @@ internal class SoundTools(
+     }
+ 
+     /** What the settings page and the menus would not let the user do either. */
+-    private suspend fun refuse(asked: List<Pair<Part, JsonPrimitive>>, isCasting: Boolean) {
++    private suspend fun refuse(
++        asked: List<Pair<Part, JsonPrimitive>>,
++        isCasting: Boolean,
++    ) {
+         val names = asked.map { (part, _) -> part.name }
+         if (isCasting) {
+-            names.firstOrNull { it in LOCKED_BY_A_RECEIVER }?.let { fail("$it is not available while SimpMusic plays on another device") }
++            names.firstOrNull { it in LOCKED_BY_A_RECEIVER }?.let { fail("$it is not available while Waven plays on another device") }
+         }
+         if (asked.any { (part, value) -> part.name == "eight_d" && value.boolean } && !handler.player.eightDAvailable.value) {
+             fail("8D is not available with this computer's audio engine")
+@@ -388,7 +423,10 @@ internal class SoundTools(
+             EqualizerPreset(stored.name, List(BANDS) { bands.getOrElse(it) { 0f } }, stored.preampDb)
+         }
+ 
+-    private suspend fun preset(name: String, preamp: Float?): Curve {
++    private suspend fun preset(
++        name: String,
++        preamp: Float?,
++    ): Curve {
+         // The user's own first, where one of the app's has the same name.
+         val all = ownPresets() + EQUALIZER_PRESETS
+         val sought = searchKey(name)
+@@ -412,7 +450,10 @@ internal class SoundTools(
+         return found.ifEmpty { fail("No headphones of that name are measured. Try the model without the maker, or part of it") }
+     }
+ 
+-    private suspend fun measured(entry: AutoEqEntryEntity, preamp: Float?): Curve {
++    private suspend fun measured(
++        entry: AutoEqEntryEntity,
++        preamp: Float?,
++    ): Curve {
+         if (AppNetwork.current.offlineOnly && entry.path !in autoEq.cachedCurvePaths()) unreachable()
+         val curve = autoEq.loadCurve(entry) ?: unreachable()
+         return Curve(
+@@ -423,7 +464,13 @@ internal class SoundTools(
+     }
+ 
+     /** Something music can go to. [id] is null for what the system has as its default. */
+-    private class Place(val id: String?, val name: String, val kind: String, val isReceiver: Boolean, val isActive: Boolean)
++    private class Place(
++        val id: String?,
++        val name: String,
++        val kind: String,
++        val isReceiver: Boolean,
++        val isActive: Boolean,
++    )
+ 
+     /** Second, whether the computer's own are only those seen last: they are known through a song that is loaded here. */
+     private suspend fun places(): Pair<List<Place>, Boolean> {
+@@ -435,7 +482,16 @@ internal class SoundTools(
+             }
+         // The way back from a receiver, so it is there whatever else is known.
+         val default = Place(null, SYSTEM_DEFAULT, "other", isReceiver = false, isActive = here.isEmpty() && !isRemote)
+-        val receivers = RemoteOutputs.lanDevices.value.map { Place(it.id, it.name, it.kind.name.lowercase(), isReceiver = true, isActive = it.connected) }
++        val receivers =
++            RemoteOutputs.lanDevices.value.map {
++                Place(
++                    it.id,
++                    it.name,
++                    it.kind.name.lowercase(),
++                    isReceiver = true,
++                    isActive = it.connected,
++                )
++            }
+         return (if (here.any { it.name == SYSTEM_DEFAULT }) here else listOf(default) + here) + receivers to (read == null)
+     }
+ 
+@@ -462,7 +518,7 @@ internal class SoundTools(
+         fun List<Place>.wanted() = filter { searchKey(it.name) == sought }
+         val fitting = all.wanted()
+         if (fitting.isEmpty()) fail("There is no output of that name. There are: ${all.joinToString { it.name }}")
+-        if (fitting.size > 1) fail("${fitting.size} outputs are called ${fitting.first().name}, so the user has to pick one in SimpMusic")
++        if (fitting.size > 1) fail("${fitting.size} outputs are called ${fitting.first().name}, so the user has to pick one in Waven")
+         turn.take(call) {
+             val place = places().first.wanted().singleOrNull() ?: fail("The outputs have changed. Look again")
+             // Taking up the receiver that plays already would end its session first.
+@@ -481,4 +537,4 @@ internal class SoundTools(
+     private companion object {
+         const val LABEL_GAP = " · "
+     }
+-}
++}
+\ No newline at end of file
+diff --git a/data/src/commonMain/kotlin/com/maxrave/data/aitools/ToolCall.kt b/data/src/commonMain/kotlin/com/maxrave/data/aitools/ToolCall.kt
+index 6cf4991..9217bc7 100644
+--- a/data/src/commonMain/kotlin/com/maxrave/data/aitools/ToolCall.kt
++++ b/data/src/commonMain/kotlin/com/maxrave/data/aitools/ToolCall.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package com.maxrave.data.aitools
+ 
+ import com.maxrave.domain.data.model.aitools.AiTool
+@@ -43,14 +45,19 @@ import kotlinx.serialization.json.doubleOrNull
+ import kotlinx.serialization.json.intOrNull
+ 
+ /** Why a tool did nothing, or no more than it did, in words for the AI. */
+-internal class ToolFailure(message: String) : Exception(message)
++internal class ToolFailure(
++    message: String,
++) : Exception(message)
+ 
+ /** How a refusal by the switches begins. */
+ internal const val NOT_ALLOWED = "Not allowed"
+ 
+ internal fun fail(message: String): Nothing = throw ToolFailure(message)
+ 
+-internal class ToolEntry(val tool: AiTool, val run: suspend (ToolCall) -> JsonObject)
++internal class ToolEntry(
++    val tool: AiTool,
++    val run: suspend (ToolCall) -> JsonObject,
++)
+ 
+ /** One call of a tool: what it was given, and whether what it needs is still allowed. */
+ internal class ToolCall(
+@@ -68,16 +75,16 @@ internal class ToolCall(
+ 
+     /** Asked as the call begins, right before it changes anything, and before the answer goes out. */
+     suspend fun check() {
+-        if (!stillOpen()) fail("SimpMusic no longer takes calls this way. Connect again")
++        if (!stillOpen()) fail("Waven no longer takes calls this way. Connect again")
+         val now = settings.first()
+         val refused = needed.firstOrNull { !now.lets(it) } ?: return
+         val switch =
+             when {
+-                !now.enabled || refused == AiToolAccess.LISTEN -> "Let AI apps control SimpMusic"
++                !now.enabled || refused == AiToolAccess.LISTEN -> "Let AI apps control Waven"
+                 refused == AiToolAccess.LIBRARY -> "Change my library"
+                 else -> "Read my listening history"
+             }
+-        fail("$NOT_ALLOWED. The user can turn on \"$switch\" in SimpMusic: Settings, AI apps")
++        fail("$NOT_ALLOWED. The user can turn on \"$switch\" in Waven: Settings, AI apps")
+     }
+ 
+     suspend fun need(access: AiToolAccess) {
+@@ -89,22 +96,34 @@ internal class ToolCall(
+      * Has the user hear of [change], about [count] songs or the thing called [name]. For the work itself to say, right
+      * after it is done: the answer can be too early for that, and with nobody left to wait for it there is none.
+      */
+-    fun tell(change: AiToolChange, count: Int = 0, name: String? = null) = told(AiToolUse(caller, change, count, name))
++    fun tell(
++        change: AiToolChange,
++        count: Int = 0,
++        name: String? = null,
++    ) = told(AiToolUse(caller, change, count, name))
+ 
+     /** Whether the answer may also tell of [access]. One that does is refused when that ends before it goes out. */
+     suspend fun sees(access: AiToolAccess): Boolean = settings.first().lets(access).also { if (it) needed += access }
+ }
+ 
+ /** The arguments of a call. Whatever is not as the tool's schema says ends the call with a sentence that names it. */
+-internal class ToolArguments(private val values: JsonObject) {
++internal class ToolArguments(
++    private val values: JsonObject,
++) {
+     operator fun get(name: String): JsonElement? = values[name].takeUnless { it is JsonNull }
+ 
+-    private fun primitive(name: String, takes: String): JsonPrimitive? {
++    private fun primitive(
++        name: String,
++        takes: String,
++    ): JsonPrimitive? {
+         val value = get(name) ?: return null
+         return value as? JsonPrimitive ?: fail("$name takes $takes")
+     }
+ 
+-    fun text(name: String, max: Int): String? {
++    fun text(
++        name: String,
++        max: Int,
++    ): String? {
+         val takes = "a text of 1 to $max characters"
+         val value = primitive(name, takes) ?: return null
+         val text = value.content.trim()
+@@ -112,13 +131,19 @@ internal class ToolArguments(private val values: JsonObject) {
+         return text
+     }
+ 
+-    fun word(name: String, words: List<String>): String? {
++    fun word(
++        name: String,
++        words: List<String>,
++    ): String? {
+         val takes = "one of: ${words.joinToString()}"
+         val value = primitive(name, takes) ?: return null
+         return value.content.takeIf { value.isString && it in words } ?: fail("$name takes $takes")
+     }
+ 
+-    fun whole(name: String, range: IntRange): Int? {
++    fun whole(
++        name: String,
++        range: IntRange,
++    ): Int? {
+         val takes = "a whole number from ${range.first} to ${range.last}"
+         val value = primitive(name, takes) ?: return null
+         return value.intOrNull?.takeIf { !value.isString && it in range } ?: fail("$name takes $takes")
+@@ -130,13 +155,20 @@ internal class ToolArguments(private val values: JsonObject) {
+         return value.doubleOrNull?.takeIf { !value.isString && it.isFinite() && it >= 0.0 } ?: fail("$name takes $takes")
+     }
+ 
+-    fun decimal(name: String, range: ClosedFloatingPointRange<Double>): Float? {
++    fun decimal(
++        name: String,
++        range: ClosedFloatingPointRange<Double>,
++    ): Float? {
+         val takes = "a number from ${range.start} to ${range.endInclusive}"
+         val value = primitive(name, takes) ?: return null
+         return value.decimalIn(range) ?: fail("$name takes $takes")
+     }
+ 
+-    fun decimals(name: String, count: Int, range: ClosedFloatingPointRange<Double>): List<Float>? {
++    fun decimals(
++        name: String,
++        count: Int,
++        range: ClosedFloatingPointRange<Double>,
++    ): List<Float>? {
+         val takes = "a list of $count numbers from ${range.start} to ${range.endInclusive}"
+         val value = get(name) ?: return null
+         val list = (value as? JsonArray)?.takeIf { it.size == count } ?: fail("$name takes $takes")
+@@ -144,7 +176,11 @@ internal class ToolArguments(private val values: JsonObject) {
+     }
+ 
+     private fun JsonElement.decimalIn(range: ClosedFloatingPointRange<Double>): Float? =
+-        (this as? JsonPrimitive)?.takeUnless { it.isString }?.doubleOrNull?.takeIf { it in range }?.toFloat()
++        (this as? JsonPrimitive)
++            ?.takeUnless { it.isString }
++            ?.doubleOrNull
++            ?.takeIf { it in range }
++            ?.toFloat()
+ 
+     fun flag(name: String): Boolean? {
+         val value = primitive(name, "true or false") ?: return null
+@@ -157,7 +193,10 @@ internal class ToolArguments(private val values: JsonObject) {
+         return runCatching { LocalDate.parse(value.content) }.getOrNull() ?: fail("$name takes $takes")
+     }
+ 
+-    private fun texts(name: String, max: Int): List<String>? {
++    private fun texts(
++        name: String,
++        max: Int,
++    ): List<String>? {
+         val takes = "a list of 1 to $max texts"
+         val value = get(name) ?: return null
+         val texts = (value as? JsonArray)?.map { (it as? JsonPrimitive)?.takeIf(JsonPrimitive::isString)?.content ?: fail("$name takes $takes") }
+@@ -166,18 +205,29 @@ internal class ToolArguments(private val values: JsonObject) {
+     }
+ 
+     /** Each of them once, in their order: an id and a link can name the same thing. */
+-    fun ids(name: String, max: Int): List<AiItemId>? = texts(name, max)?.map(::itemId)?.distinct()
++    fun ids(
++        name: String,
++        max: Int,
++    ): List<AiItemId>? = texts(name, max)?.map(::itemId)?.distinct()
+ 
+     fun id(name: String): AiItemId? = text(name, MAX_ID)?.let(::itemId)
+ 
+-    fun songs(name: String, max: Int): List<String>? =
+-        ids(name, max)?.map { if (it.kind == AiItemId.Kind.SONG) it.value else fail("$name takes songs only, and $it is none") }
++    fun songs(
++        name: String,
++        max: Int,
++    ): List<String>? = ids(name, max)?.map { if (it.kind == AiItemId.Kind.SONG) it.value else fail("$name takes songs only, and $it is none") }
+ 
+     /** A place in the queue. They are texts because they are longer than what a number holds in JavaScript. */
+-    fun rows(name: String, max: Int): List<Long>? = texts(name, max)?.map { row(name, it) }?.distinct()
++    fun rows(
++        name: String,
++        max: Int,
++    ): List<Long>? = texts(name, max)?.map { row(name, it) }?.distinct()
+ 
+     /** Every row once: one that stands there twice is a mistake that must not be guessed away. */
+-    fun eachRow(name: String, max: Int): List<Long>? =
++    fun eachRow(
++        name: String,
++        max: Int,
++    ): List<Long>? =
+         texts(name, max)?.map { row(name, it) }?.also { rows ->
+             if (rows.distinct().size != rows.size) fail("$name has a row twice")
+         }
+@@ -190,7 +240,10 @@ internal class ToolArguments(private val values: JsonObject) {
+ 
+     fun row(name: String): Long? = text(name, MAX_ID)?.let { row(name, it) }
+ 
+-    private fun row(name: String, text: String): Long = text.toLongOrNull() ?: fail("$name takes what other tools give as \"row\"")
++    private fun row(
++        name: String,
++        text: String,
++    ): Long = text.toLongOrNull() ?: fail("$name takes what other tools give as \"row\"")
+ 
+     private fun itemId(text: String): AiItemId =
+         AiItemId.of(text) ?: fail(
+@@ -199,7 +252,10 @@ internal class ToolArguments(private val values: JsonObject) {
+         )
+ 
+     /** Songs known by their title and who they are by. */
+-    fun wanted(name: String, max: Int): List<Pair<String, String>>? {
++    fun wanted(
++        name: String,
++        max: Int,
++    ): List<Pair<String, String>>? {
+         val takes = "a list of 1 to $max songs, each with a title and an artist"
+         val value = get(name) ?: return null
+         val songs = (value as? JsonArray)?.takeIf { it.size in 1..max } ?: fail("$name takes $takes")
+@@ -223,20 +279,29 @@ internal fun <T : Any> T?.required(name: String): T = this ?: fail("$name is mis
+  * Changes of one kind, one after another. Whoever still waits can go away and nothing happens; what has begun runs in
+  * [scope] to its end, also when nobody waits for it any more.
+  */
+-internal class Turn(private val scope: CoroutineScope) {
++internal class Turn(
++    private val scope: CoroutineScope,
++) {
+     private val mutex = Mutex()
+ 
+     suspend fun lock() = mutex.lock()
+ 
+     fun unlock() = mutex.unlock()
+ 
+-    suspend fun <T> take(call: ToolCall, work: suspend () -> T): T {
++    suspend fun <T> take(
++        call: ToolCall,
++        work: suspend () -> T,
++    ): T {
+         mutex.lock()
+         return begin(call, work).await()
+     }
+ 
+     /** Null when others were not done within [limitMs]. */
+-    suspend fun <T> takeWithin(limitMs: Long, call: ToolCall, work: suspend () -> T): Deferred<T>? {
++    suspend fun <T> takeWithin(
++        limitMs: Long,
++        call: ToolCall,
++        work: suspend () -> T,
++    ): Deferred<T>? {
+         var locked = false
+         try {
+             withTimeoutOrNull(limitMs) {
+@@ -250,7 +315,10 @@ internal class Turn(private val scope: CoroutineScope) {
+         return if (locked) begin(call, work) else null
+     }
+ 
+-    private fun <T> begin(call: ToolCall, work: suspend () -> T): Deferred<T> {
++    private fun <T> begin(
++        call: ToolCall,
++        work: suspend () -> T,
++    ): Deferred<T> {
+         val job =
+             scope.async {
+                 call.check()
+@@ -259,4 +327,4 @@ internal class Turn(private val scope: CoroutineScope) {
+         job.invokeOnCompletion { mutex.unlock() }
+         return job
+     }
+-}
++}
+\ No newline at end of file
+diff --git a/data/src/commonMain/kotlin/com/maxrave/data/aitools/ViewTools.kt b/data/src/commonMain/kotlin/com/maxrave/data/aitools/ViewTools.kt
+index 230b18e..b81deab 100644
+--- a/data/src/commonMain/kotlin/com/maxrave/data/aitools/ViewTools.kt
++++ b/data/src/commonMain/kotlin/com/maxrave/data/aitools/ViewTools.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package com.maxrave.data.aitools
+ 
+ import com.maxrave.domain.data.model.aitools.AiToolAccess
+@@ -25,13 +27,13 @@ import com.maxrave.domain.data.model.aitools.AiToolViewKind
+ import com.maxrave.domain.extension.isVideo
+ import com.maxrave.domain.manager.DataStoreManager
+ import com.maxrave.domain.mediaservice.handler.MediaPlayerHandler
+-import kotlin.time.Duration.Companion.seconds
+ import kotlinx.coroutines.flow.MutableSharedFlow
+ import kotlinx.coroutines.flow.first
+ import kotlinx.coroutines.withTimeoutOrNull
+ import kotlinx.serialization.json.JsonObject
+ import kotlinx.serialization.json.buildJsonObject
+ import kotlinx.serialization.json.put
++import kotlin.time.Duration.Companion.seconds
+ 
+ /** The pages that go without an id, by their names. */
+ private val PAGES = AiToolViewKind.entries.filter { it > AiToolViewKind.MY_PLAYLIST }.associateBy { it.name.lowercase() }
+@@ -51,8 +53,8 @@ internal class ViewTools(
+             ToolEntry(
+                 aiTool(
+                     "show_in_app",
+-                    "Show in SimpMusic",
+-                    "Open something in SimpMusic's own window, in front of the user: an album, an artist, a playlist or a podcast by its id, " +
++                    "Show in Waven",
++                    "Open something in Waven's own window, in front of the user: an album, an artist, a playlist or a podcast by its id, " +
+                         "or a page of the app. It plays nothing, and you do not get to read what is on the page.",
+                     AiToolAccess.LISTEN,
+                     readOnly = false,
+@@ -75,13 +77,16 @@ internal class ViewTools(
+         val page = call.arguments.word("page", PAGES.keys.toList())
+         if ((id == null) == (page == null)) fail("show_in_app takes either id or page")
+         val view = if (id != null) viewOf(call, id) else viewOf(PAGES.getValue(page.required("page")))
+-        withTimeoutOrNull(WINDOW_LIMIT) { views.subscriptionCount.first { it > 0 } } ?: fail("The window of SimpMusic is not open yet. Try again")
++        withTimeoutOrNull(WINDOW_LIMIT) { views.subscriptionCount.first { it > 0 } } ?: fail("The window of Waven is not open yet. Try again")
+         call.check()
+         views.emit(view)
+         return buildJsonObject { put("sent", true) }
+     }
+ 
+-    private suspend fun viewOf(call: ToolCall, asked: AiItemId): AiToolView {
++    private suspend fun viewOf(
++        call: ToolCall,
++        asked: AiItemId,
++    ): AiToolView {
+         val id = catalog.settled(call, asked)
+         catalog.admit(call, id)
+         val kind =
+@@ -103,18 +108,18 @@ internal class ViewTools(
+         when (page) {
+             AiToolViewKind.ANALYTICS ->
+                 if (dataStore.localTrackingEnabled.first() != DataStoreManager.TRUE) {
+-                    fail("There is no such page while \"Local tracking listening history\" is off in SimpMusic's settings")
++                    fail("There is no such page while \"Local tracking listening history\" is off in Waven's settings")
+                 }
+ 
+             AiToolViewKind.QUEUE, AiToolViewKind.LYRICS -> if (playing.mediaId.isEmpty()) fail("Nothing is playing")
+ 
+             AiToolViewKind.VIDEO ->
+                 if (!playing.isVideo() || dataStore.watchVideoInsteadOfPlayingAudio.first() != DataStoreManager.TRUE) {
+-                    fail("What plays now has no video, or videos are off in SimpMusic's settings")
++                    fail("What plays now has no video, or videos are off in Waven's settings")
+                 }
+ 
+             else -> Unit
+         }
+         return AiToolView(page)
+     }
+-}
++}
+\ No newline at end of file
+diff --git a/data/src/commonMain/kotlin/com/maxrave/data/dataStore/DataStoreManagerImpl.kt b/data/src/commonMain/kotlin/com/maxrave/data/dataStore/DataStoreManagerImpl.kt
+index 7ef1f86..91e41f3 100644
+--- a/data/src/commonMain/kotlin/com/maxrave/data/dataStore/DataStoreManagerImpl.kt
++++ b/data/src/commonMain/kotlin/com/maxrave/data/dataStore/DataStoreManagerImpl.kt
+@@ -91,6 +91,8 @@ internal class DataStoreManagerImpl(
+     override suspend fun openApp() {
+         withContext(Dispatchers.IO) {
+             settingsDataStore.edit { settings ->
++                // Remove the retired opt-in even after restoring an older backup.
++                settings.remove(stringPreferencesKey("blog_notification_enabled"))
+                 settings[OPEN_APP_TIME] = openAppTime.first() + 1
+             }
+         }
+@@ -2157,19 +2159,6 @@ internal class DataStoreManagerImpl(
+         }
+     }
+ 
+-    override val blogNotificationEnabled: Flow<String> =
+-        settingsDataStore.data.map { preferences ->
+-            preferences[BLOG_NOTIFICATION_ENABLED] ?: TRUE
+-        }
+-
+-    override suspend fun setBlogNotificationEnabled(enabled: Boolean) {
+-        withContext(Dispatchers.IO) {
+-            settingsDataStore.edit { settings ->
+-                settings[BLOG_NOTIFICATION_ENABLED] = if (enabled) TRUE else FALSE
+-            }
+-        }
+-    }
+-
+     // Auto Backup
+     override val autoBackupEnabled: Flow<String> =
+         settingsDataStore.data.map { preferences ->
+@@ -2395,7 +2384,6 @@ internal class DataStoreManagerImpl(
+ 
+         val LOCAL_TRACKING_ENABLED = stringPreferencesKey("local_tracking_enabled")
+ 
+-        val BLOG_NOTIFICATION_ENABLED = stringPreferencesKey("blog_notification_enabled")
+ 
+         // Auto Backup
+         val AUTO_BACKUP_ENABLED = stringPreferencesKey("auto_backup_enabled")
+diff --git a/data/src/commonMain/kotlin/com/maxrave/data/di/ListenTogetherModule.kt b/data/src/commonMain/kotlin/com/maxrave/data/di/ListenTogetherModule.kt
+index 3d414a6..ea3d89c 100644
+--- a/data/src/commonMain/kotlin/com/maxrave/data/di/ListenTogetherModule.kt
++++ b/data/src/commonMain/kotlin/com/maxrave/data/di/ListenTogetherModule.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package com.maxrave.data.di
+ 
+ import com.maxrave.common.AppIdentity
+@@ -24,8 +26,8 @@ import com.maxrave.common.Config
+ import com.maxrave.data.listentogether.ListenTogetherPlaybackBridge
+ import com.maxrave.data.listentogether.ListenTogetherPrefs
+ import com.maxrave.data.listentogether.ListenTogetherRepositoryImpl
+-import com.maxrave.domain.repository.ListenTogetherRepository
+ import com.maxrave.domain.manager.DataStoreManager
++import com.maxrave.domain.repository.ListenTogetherRepository
+ import kotlinx.coroutines.CoroutineScope
+ import kotlinx.coroutines.flow.first
+ import kotlinx.coroutines.runBlocking
+@@ -45,7 +47,7 @@ val listenTogetherModule =
+     module {
+         single {
+             ListenTogetherClient(
+-                clientVersion = "SimpMusic",
++                clientVersion = "Waven",
+                 userAgent = get<AppIdentity>().userAgent,
+                 // Read per connection attempt, so a server changed in settings applies next time.
+                 serverUrl = {
+@@ -74,4 +76,4 @@ val listenTogetherModule =
+                 scope = get<CoroutineScope>(named(Config.SERVICE_SCOPE)),
+             ).also { it.start() }
+         }
+-    }
++    }
+\ No newline at end of file
+diff --git a/data/src/commonMain/kotlin/com/maxrave/data/repository/UpdateRepositoryImpl.kt b/data/src/commonMain/kotlin/com/maxrave/data/repository/UpdateRepositoryImpl.kt
+index 09ec0dd..f1cf725 100644
+--- a/data/src/commonMain/kotlin/com/maxrave/data/repository/UpdateRepositoryImpl.kt
++++ b/data/src/commonMain/kotlin/com/maxrave/data/repository/UpdateRepositoryImpl.kt
+@@ -17,12 +17,14 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package com.maxrave.data.repository
+ 
++import com.maxrave.data.extension.errorText
+ import com.maxrave.domain.data.model.update.UpdateData
+ import com.maxrave.domain.repository.UpdateRepository
+ import com.maxrave.domain.utils.Resource
+-import com.maxrave.data.extension.errorText
+ import com.maxrave.kotlinytmusicscraper.YouTube
+ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.IO
+diff --git a/data/src/iosMain/kotlin/com/maxrave/data/io/IosStorageMigration.kt b/data/src/iosMain/kotlin/com/maxrave/data/io/IosStorageMigration.kt
+index 342ea42..44b87ea 100644
+--- a/data/src/iosMain/kotlin/com/maxrave/data/io/IosStorageMigration.kt
++++ b/data/src/iosMain/kotlin/com/maxrave/data/io/IosStorageMigration.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package com.maxrave.data.io
+ 
+ import com.maxrave.common.DB_NAME
+@@ -80,4 +82,4 @@ private fun move(
+             else -> Logger.w(TAG, "Kept ${source.name}: the new location already has one")
+         }
+     }.onFailure { Logger.e(TAG, "Could not move ${source.name}: ${it.message}") }
+-}
++}
+\ No newline at end of file
+diff --git a/domain/build.gradle.kts b/domain/build.gradle.kts
+index 97618c6..150b3eb 100644
+--- a/domain/build.gradle.kts
++++ b/domain/build.gradle.kts
+@@ -12,6 +12,7 @@ plugins {
+ kotlin {
+     jvmToolchain(21)
+     android {
++        withHostTest {}
+         namespace = "com.maxrave.domain"
+         compileSdk {
+             version = release(37) { minorApiLevel = 2 }
+@@ -32,8 +33,6 @@ kotlin {
+         }
+     }
+ 
+-    jvm {
+-    }
+ 
+     sourceSets {
+         commonMain {
+@@ -71,10 +70,6 @@ kotlin {
+             }
+         }
+ 
+-        jvmMain {
+-            dependencies {
+-            }
+-        }
+     }
+ }
+ 
+diff --git a/domain/src/commonMain/kotlin/com/maxrave/domain/data/model/lyrics/LyricsSource.kt b/domain/src/commonMain/kotlin/com/maxrave/domain/data/model/lyrics/LyricsSource.kt
+index 061b0fe..cb01ebb 100644
+--- a/domain/src/commonMain/kotlin/com/maxrave/domain/data/model/lyrics/LyricsSource.kt
++++ b/domain/src/commonMain/kotlin/com/maxrave/domain/data/model/lyrics/LyricsSource.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package com.maxrave.domain.data.model.lyrics
+ 
+ /** Where lyrics come from. [id] is the name settings store; never rename one. */
+@@ -80,6 +82,5 @@ object LyricsSourceOrder {
+     fun write(sources: List<LyricsSourceSetting>): String = sources.joinToString(",") { "${it.source.id}:${if (it.enabled) 1 else 0}" }
+ 
+     /** What the old single setting would say, for a paired device still on a version that reads only that. */
+-    fun mainProvider(sources: List<LyricsSourceSetting>): String? =
+-        sources.firstOrNull { it.enabled && it.source in MAIN_PROVIDERS }?.source?.id
+-}
++    fun mainProvider(sources: List<LyricsSourceSetting>): String? = sources.firstOrNull { it.enabled && it.source in MAIN_PROVIDERS }?.source?.id
++}
+\ No newline at end of file
+diff --git a/domain/src/commonMain/kotlin/com/maxrave/domain/extension/AllExt.kt b/domain/src/commonMain/kotlin/com/maxrave/domain/extension/AllExt.kt
+index d623672..ace212b 100644
+--- a/domain/src/commonMain/kotlin/com/maxrave/domain/extension/AllExt.kt
++++ b/domain/src/commonMain/kotlin/com/maxrave/domain/extension/AllExt.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package com.maxrave.domain.extension
+ 
+ import com.maxrave.common.MERGING_DATA_TYPE
+@@ -165,7 +167,7 @@ fun CookieItem.Content.toNetscapeFormat(includeSubdomains: Boolean = true): Stri
+ 
+ fun CookieItem.toNetScapeString(): String =
+     "# Netscape HTTP Cookie File\n" +
+-        "# WebView Generated by the SimpMusic app\n" +
++        "# WebView Generated by the Waven app\n" +
+         "# This is a generated file! Do not edit.\n\n" +
+         this.content
+             .fold(StringBuilder("")) { acc, cookie ->
+diff --git a/domain/src/commonMain/kotlin/com/maxrave/domain/manager/DataStoreManager.kt b/domain/src/commonMain/kotlin/com/maxrave/domain/manager/DataStoreManager.kt
+index f29e21c..8bdd7fe 100644
+--- a/domain/src/commonMain/kotlin/com/maxrave/domain/manager/DataStoreManager.kt
++++ b/domain/src/commonMain/kotlin/com/maxrave/domain/manager/DataStoreManager.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package com.maxrave.domain.manager
+ 
+ import com.maxrave.domain.data.model.discord.DiscordSession
+@@ -250,6 +252,7 @@ interface DataStoreManager {
+      * Stored as text rather than ten keys because the bands are only ever read and written
+      * together — a curve is one setting, not ten.
+      */
++
+     /**
+      * Whether the equalizer is applied at all.
+      *
+@@ -810,10 +813,6 @@ interface DataStoreManager {
+ 
+     suspend fun setLocalTrackingEnabled(enabled: Boolean)
+ 
+-    val blogNotificationEnabled: Flow<String>
+-
+-    suspend fun setBlogNotificationEnabled(enabled: Boolean)
+-
+     // Auto Backup
+     val autoBackupEnabled: Flow<String>
+ 
+@@ -942,4 +941,4 @@ data class TealSessionData(
+     val handle: String = "",
+     val pdsUrl: String = "",
+     val appPassword: String = "",
+-)
++)
+\ No newline at end of file
+diff --git a/domain/src/commonTest/kotlin/com/maxrave/domain/data/model/lyrics/LyricsSourceOrderTest.kt b/domain/src/commonTest/kotlin/com/maxrave/domain/data/model/lyrics/LyricsSourceOrderTest.kt
+index 9fc4a82..43c313f 100644
+--- a/domain/src/commonTest/kotlin/com/maxrave/domain/data/model/lyrics/LyricsSourceOrderTest.kt
++++ b/domain/src/commonTest/kotlin/com/maxrave/domain/data/model/lyrics/LyricsSourceOrderTest.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package com.maxrave.domain.data.model.lyrics
+ 
+ import com.maxrave.domain.data.model.lyrics.LyricsSource.BETTER_LYRICS
+@@ -72,4 +74,4 @@ class LyricsSourceOrderTest {
+     fun noMainProviderWhenAllFourAreOff() {
+         assertNull(LyricsSourceOrder.mainProvider(listOf(LyricsSourceSetting(SIMPMUSIC, false), LyricsSourceSetting(KUGOU, true))))
+     }
+-}
++}
+\ No newline at end of file
+diff --git a/media/media3/src/main/res/values-vi/strings.xml b/media/media3/src/main/res/values-vi/strings.xml
+index c1ae1b4..fa7ae1e 100644
+--- a/media/media3/src/main/res/values-vi/strings.xml
++++ b/media/media3/src/main/res/values-vi/strings.xml
+@@ -3,7 +3,7 @@
+     <string name="pinned">Đã ghim</string>
+     <string name="quick_add">Thêm nhanh</string>
+     <string name="quick_add_done">Đã thêm vào %1$s</string>
+-    <string name="quick_add_not_set">Chọn danh sách phát để thêm nhanh trong Cài đặt Android Auto của SimpMusic</string>
++    <string name="quick_add_not_set">Chọn danh sách phát để thêm nhanh trong Cài đặt Android Auto của Waven</string>
+     <string name="quick_add_failed">Không thể thêm bài hát này</string>
+     <string name="nothing_playing">Không có bài hát nào đang phát</string>
+ </resources>
+diff --git a/media/media3/src/main/res/values/strings.xml b/media/media3/src/main/res/values/strings.xml
+index e17b694..a8e49ba 100644
+--- a/media/media3/src/main/res/values/strings.xml
++++ b/media/media3/src/main/res/values/strings.xml
+@@ -7,7 +7,7 @@
+     <string name="repeat_all">Repeat All</string>
+     <string name="repeat_off">Repeat Off</string>
+     <string name="shuffle">Shuffle</string>
+-    <string name="notification_channel_name" translatable="false">SimpMusic Playback Notification</string>
++    <string name="notification_channel_name" translatable="false">Waven Playback Notification</string>
+     <string name="home">Home</string>
+     <string name="search">Search</string>
+     <string name="library">Library</string>
+@@ -24,7 +24,7 @@
+     <string name="pinned">Pinned</string>
+     <string name="quick_add">Quick add</string>
+     <string name="quick_add_done">Added to %1$s</string>
+-    <string name="quick_add_not_set">Pick a Quick-add playlist in SimpMusic, Settings, Android Auto</string>
++    <string name="quick_add_not_set">Pick a Quick-add playlist in Waven, Settings, Android Auto</string>
+     <string name="quick_add_failed">Couldn\'t add this song</string>
+     <string name="nothing_playing">Nothing is playing</string>
+     <plurals name="n_song">
+diff --git a/service/aiService/build.gradle.kts b/service/aiService/build.gradle.kts
+index 6a8d48f..76b78ec 100644
+--- a/service/aiService/build.gradle.kts
++++ b/service/aiService/build.gradle.kts
+@@ -13,6 +13,7 @@ kotlin {
+     // which platforms this KMP module supports.
+     // See: https://kotlinlang.org/docs/multiplatform-discover-project.html#targets
+     android {
++        withHostTest {}
+         namespace = "org.simpmusic.aiservice"
+         compileSdk {
+             version = release(37) { minorApiLevel = 2 }
+@@ -41,8 +42,6 @@ kotlin {
+         }
+     }
+ 
+-    jvm {
+-    }
+ 
+     // Source set declarations.
+     // Declaring a target automatically creates a source set with the same name. By default, the
+@@ -88,11 +87,6 @@ kotlin {
+             }
+         }
+ 
+-        jvmMain {
+-            dependencies {
+-                implementation(libs.ktor.client.okhttp)
+-            }
+-        }
+     }
+ }
+ 
+diff --git a/service/autoEqService/build.gradle.kts b/service/autoEqService/build.gradle.kts
+index 6e56259..d1aa8a7 100644
+--- a/service/autoEqService/build.gradle.kts
++++ b/service/autoEqService/build.gradle.kts
+@@ -29,8 +29,6 @@ kotlin {
+         }
+     }
+ 
+-    jvm {
+-    }
+ 
+     sourceSets {
+         commonMain {
+diff --git a/service/discord/build.gradle.kts b/service/discord/build.gradle.kts
+index d43e942..8f1dc7f 100644
+--- a/service/discord/build.gradle.kts
++++ b/service/discord/build.gradle.kts
+@@ -9,6 +9,7 @@ plugins {
+ 
+ kotlin {
+     android {
++        withHostTest {}
+         namespace = "org.simpmusic.discord"
+         compileSdk {
+             version = release(37) { minorApiLevel = 2 }
+@@ -30,8 +31,6 @@ kotlin {
+         }
+     }
+ 
+-    jvm {
+-    }
+ 
+     sourceSets {
+         commonMain {
+diff --git a/service/discord/src/commonMain/kotlin/org/simpmusic/discord/DiscordRpc.kt b/service/discord/src/commonMain/kotlin/org/simpmusic/discord/DiscordRpc.kt
+index ca7b58b..5deefdf 100644
+--- a/service/discord/src/commonMain/kotlin/org/simpmusic/discord/DiscordRpc.kt
++++ b/service/discord/src/commonMain/kotlin/org/simpmusic/discord/DiscordRpc.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package org.simpmusic.discord
+ 
+ import com.maxrave.domain.data.entities.SongEntity
+@@ -87,8 +89,8 @@ class DiscordRpc(
+         val endTime = now + ((durationMillis - currentPlaybackTimeMillis) / playbackSpeed).toLong()
+         val buttons =
+             listOf(
+-                "Listen on SimpMusic" to "https://simpmusic.org/app/watch?v=${song.videoId}",
+-                "Visit SimpMusic" to "https://github.com/maxrave-dev/SimpMusic",
++                "Listen on Waven" to "https://simpmusic.org/app/watch?v=${song.videoId}",
++                "Visit Waven" to "https://github.com/Ph4nkh/Waven",
+             )
+         gateway.sendPresence(
+             Presence(
+@@ -152,10 +154,10 @@ class DiscordRpc(
+ 
+     private companion object {
+         const val TAG = "DiscordRpc"
+-        const val APP_NAME = "SimpMusic"
++        const val APP_NAME = "Waven"
+         const val TYPE_LISTENING = 2
+         const val USER_AGENT = "Discord-Android/314013;RNA"
+         const val APP_ICON =
+             "https://api.simpmusic.org/storage/v1/object/public/images/logo.png"
+     }
+-}
++}
+\ No newline at end of file
+diff --git a/service/kizzy/build.gradle.kts b/service/kizzy/build.gradle.kts
+index 179dc62..2ca7877 100644
+--- a/service/kizzy/build.gradle.kts
++++ b/service/kizzy/build.gradle.kts
+@@ -29,8 +29,6 @@ kotlin {
+         }
+     }
+ 
+-    jvm()
+-
+     sourceSets {
+         commonMain {
+             dependencies {
+@@ -63,9 +61,6 @@ kotlin {
+             dependencies {}
+         }
+ 
+-        jvmMain {
+-            dependencies {}
+-        }
+     }
+ }
+ 
+diff --git a/service/kizzy/src/commonMain/kotlin/com/my/kizzy/DiscordRPC.kt b/service/kizzy/src/commonMain/kotlin/com/my/kizzy/DiscordRPC.kt
+index 1f39f05..137e5dc 100644
+--- a/service/kizzy/src/commonMain/kotlin/com/my/kizzy/DiscordRPC.kt
++++ b/service/kizzy/src/commonMain/kotlin/com/my/kizzy/DiscordRPC.kt
+@@ -34,8 +34,8 @@ class DiscordRPC(
+             smallText = song.artistName?.firstOrNull(),
+             buttons =
+                 listOf(
+-                    "Listen on SimpMusic" to "https://simpmusic.org/app/watch?v=${song.videoId}",
+-                    "Visit SimpMusic" to "https://github.com/maxrave-dev/SimpMusic",
++                    "Listen on Waven" to "https://simpmusic.org/app/watch?v=${song.videoId}",
++                    "Visit Waven" to "https://github.com/Ph4nkh/Waven",
+                 ),
+             type = Type.LISTENING,
+             since = currentTime,
+@@ -47,7 +47,7 @@ class DiscordRPC(
+ 
+     companion object {
+         private const val APPLICATION_ID = "1271273225120125040"
+-        private const val APP_NAME: String = "SimpMusic"
++        private const val APP_NAME: String = "Waven"
+         private const val APP_ICON: String =
+             "https://api.simpmusic.org/storage/v1/object/public/images/logo.png"
+     }
+diff --git a/service/kotlinYtmusicScraper/build.gradle.kts b/service/kotlinYtmusicScraper/build.gradle.kts
+index 1611db4..06d158b 100644
+--- a/service/kotlinYtmusicScraper/build.gradle.kts
++++ b/service/kotlinYtmusicScraper/build.gradle.kts
+@@ -18,6 +18,7 @@ kotlin {
+     // which platforms this KMP module supports.
+     // See: https://kotlinlang.org/docs/multiplatform-discover-project.html#targets
+     android {
++        withHostTest {}
+         namespace = "com.maxrave.kotlinytmusicscraper"
+         compileSdk {
+             version = release(37) { minorApiLevel = 2 }
+@@ -46,8 +47,6 @@ kotlin {
+         }
+     }
+ 
+-    jvm {
+-    }
+ 
+     dependencies {
+         implementation(platform(libs.koin.bom))
+@@ -115,14 +114,6 @@ kotlin {
+             }
+         }
+ 
+-        jvmMain {
+-            dependencies {
+-                implementation(libs.kotlin.reflect)
+-                implementation(libs.pipepipe.extractor)
+-                implementation(libs.brave.extractor)
+-                implementation(libs.okhttp3.okhttp)
+-            }
+-        }
+     }
+ }
+ 
+diff --git a/service/kotlinYtmusicScraper/src/commonMain/kotlin/com/maxrave/kotlinytmusicscraper/Ytmusic.kt b/service/kotlinYtmusicScraper/src/commonMain/kotlin/com/maxrave/kotlinytmusicscraper/Ytmusic.kt
+index 6b423b3..1793b5c 100644
+--- a/service/kotlinYtmusicScraper/src/commonMain/kotlin/com/maxrave/kotlinytmusicscraper/Ytmusic.kt
++++ b/service/kotlinYtmusicScraper/src/commonMain/kotlin/com/maxrave/kotlinytmusicscraper/Ytmusic.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package com.maxrave.kotlinytmusicscraper
+ 
+ import com.maxrave.domain.extension.now
+@@ -40,12 +42,12 @@ import com.maxrave.kotlinytmusicscraper.models.body.FormData
+ import com.maxrave.kotlinytmusicscraper.models.body.GetQueueBody
+ import com.maxrave.kotlinytmusicscraper.models.body.GetSearchSuggestionsBody
+ import com.maxrave.kotlinytmusicscraper.models.body.LikeBody
+-import com.maxrave.kotlinytmusicscraper.models.body.SubscribeBody
+ import com.maxrave.kotlinytmusicscraper.models.body.NextBody
+ import com.maxrave.kotlinytmusicscraper.models.body.PerformCommentActionBody
+ import com.maxrave.kotlinytmusicscraper.models.body.PlayerBody
+ import com.maxrave.kotlinytmusicscraper.models.body.ResolveUrlBody
+ import com.maxrave.kotlinytmusicscraper.models.body.SearchBody
++import com.maxrave.kotlinytmusicscraper.models.body.SubscribeBody
+ import com.maxrave.kotlinytmusicscraper.models.response.DownloadProgress
+ import com.maxrave.kotlinytmusicscraper.models.response.RemoteConfig
+ import com.maxrave.kotlinytmusicscraper.utils.parseCookieString
+@@ -55,6 +57,7 @@ import com.maxrave.ktorext.encoding.brotli
+ import com.maxrave.ktorext.getEngine
+ import com.maxrave.logger.Logger
+ import io.ktor.client.HttpClient
++import io.ktor.client.call.body
+ import io.ktor.client.engine.ProxyConfig
+ import io.ktor.client.plugins.ClientRequestException
+ import io.ktor.client.plugins.HttpRedirect
+@@ -66,9 +69,9 @@ import io.ktor.client.plugins.defaultRequest
+ import io.ktor.client.plugins.logging.DEFAULT
+ import io.ktor.client.plugins.logging.LogLevel
+ import io.ktor.client.plugins.logging.Logging
+-import io.ktor.client.call.body
+ import io.ktor.client.request.HttpRequestBuilder
+ import io.ktor.client.request.accept
++import io.ktor.client.request.forms.submitForm
+ import io.ktor.client.request.get
+ import io.ktor.client.request.head
+ import io.ktor.client.request.header
+@@ -76,7 +79,6 @@ import io.ktor.client.request.headers
+ import io.ktor.client.request.parameter
+ import io.ktor.client.request.post
+ import io.ktor.client.request.prepareRequest
+-import io.ktor.client.request.forms.submitForm
+ import io.ktor.client.request.setBody
+ import io.ktor.client.request.url
+ import io.ktor.client.statement.HttpResponse
+@@ -446,21 +448,21 @@ class Ytmusic {
+         videoId: String,
+         anonymousVisitorData: String,
+     ) = httpClient.post("https://www.youtube.com/youtubei/v1/player") {
+-            contentType(ContentType.Application.Json)
+-            header(HttpHeaders.UserAgent, ANDROID.userAgent)
+-            header("X-YouTube-Client-Name", "${ANDROID.xClientName}")
+-            header("X-YouTube-Client-Version", ANDROID.clientVersion)
+-            header("X-Goog-Visitor-Id", anonymousVisitorData)
+-            setBody(
+-                PlayerBody(
+-                    context = ANDROID.toContext(locale, anonymousVisitorData),
+-                    videoId = videoId,
+-                    playlistId = null,
+-                    cpn = null,
+-                ),
+-            )
+-            parameter("prettyPrint", false)
+-        }
++        contentType(ContentType.Application.Json)
++        header(HttpHeaders.UserAgent, ANDROID.userAgent)
++        header("X-YouTube-Client-Name", "${ANDROID.xClientName}")
++        header("X-YouTube-Client-Version", ANDROID.clientVersion)
++        header("X-Goog-Visitor-Id", anonymousVisitorData)
++        setBody(
++            PlayerBody(
++                context = ANDROID.toContext(locale, anonymousVisitorData),
++                videoId = videoId,
++                playlistId = null,
++                cpn = null,
++            ),
++        )
++        parameter("prettyPrint", false)
++    }
+ 
+     /**
+      * A VISIONOS player request exactly as [shape]'s extractor sends it on Android and Desktop (see
+@@ -607,6 +609,7 @@ class Ytmusic {
+             val responses = json["responses"]?.jsonArray ?: return null
+             // The n answers come first, then the signatures, as the URL asked for them.
+             var index = 0
++
+             fun answers(wanted: List<String>): Map<String, String>? {
+                 if (wanted.isEmpty()) return emptyMap()
+                 val item = responses.getOrNull(index++)?.jsonObject ?: return null
+@@ -923,7 +926,7 @@ class Ytmusic {
+         }
+ 
+     suspend fun checkForGithubReleaseUpdate() =
+-        httpClient.get("https://api.github.com/repos/maxrave-dev/SimpMusic/releases/latest") {
++        httpClient.get("https://api.github.com/repos/Ph4nkh/Waven/releases/latest") {
+             contentType(ContentType.Application.Json)
+         }
+ 
+diff --git a/service/kotlinYtmusicScraper/src/commonMain/kotlin/com/maxrave/kotlinytmusicscraper/models/body/CreatePlaylistBody.kt b/service/kotlinYtmusicScraper/src/commonMain/kotlin/com/maxrave/kotlinytmusicscraper/models/body/CreatePlaylistBody.kt
+index 5e4484b..1212f8b 100644
+--- a/service/kotlinYtmusicScraper/src/commonMain/kotlin/com/maxrave/kotlinytmusicscraper/models/body/CreatePlaylistBody.kt
++++ b/service/kotlinYtmusicScraper/src/commonMain/kotlin/com/maxrave/kotlinytmusicscraper/models/body/CreatePlaylistBody.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package com.maxrave.kotlinytmusicscraper.models.body
+ 
+ import com.maxrave.kotlinytmusicscraper.models.Context
+@@ -26,7 +28,7 @@ import kotlinx.serialization.Serializable
+ data class CreatePlaylistBody(
+     val context: Context,
+     val title: String,
+-    val description: String? = "Created by SimpMusic",
++    val description: String? = "Created by Waven",
+     val privacyStatus: String = PrivacyStatus.PRIVATE,
+     val videoIds: List<String>? = null,
+ ) {
+diff --git a/service/kotlinYtmusicScraper/src/commonTest/kotlin/com/maxrave/kotlinytmusicscraper/pages/CommentsPageParserTest.kt b/service/kotlinYtmusicScraper/src/commonTest/kotlin/com/maxrave/kotlinytmusicscraper/pages/CommentsPageParserTest.kt
+index 33da61b..4a5e5e8 100644
+--- a/service/kotlinYtmusicScraper/src/commonTest/kotlin/com/maxrave/kotlinytmusicscraper/pages/CommentsPageParserTest.kt
++++ b/service/kotlinYtmusicScraper/src/commonTest/kotlin/com/maxrave/kotlinytmusicscraper/pages/CommentsPageParserTest.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package com.maxrave.kotlinytmusicscraper.pages
+ 
+ import com.maxrave.kotlinytmusicscraper.models.response.CommentsResponse
+@@ -113,7 +115,7 @@ private const val CREATED = """
+ {"actions":[{"runAttestationCommand":{"engagementType":"ENGAGEMENT_TYPE_COMMENT_POST"}},
+  {"createCommentAction":{"contents":{"commentThreadRenderer":{"commentViewModel":{"commentViewModel":{"commentId":"new","commentKey":"nk","toolbarStateKey":"ns","toolbarSurfaceKey":"nt"}}}}}}],
+  "frameworkUpdates":{"entityBatchUpdate":{"mutations":[
+-  {"entityKey":"nk","payload":{"commentEntityPayload":{"properties":{"content":{"content":"Posted from SimpMusic"},"publishedTime":"now"},"author":{"displayName":"@me"},"toolbar":{"likeCountNotliked":""}}}},
++  {"entityKey":"nk","payload":{"commentEntityPayload":{"properties":{"content":{"content":"Posted from Waven"},"publishedTime":"now"},"author":{"displayName":"@me"},"toolbar":{"likeCountNotliked":""}}}},
+   {"entityKey":"nt","payload":{"engagementToolbarSurfaceEntityPayload":{"likeCommand":{"innertubeCommand":{"performCommentActionEndpoint":{"action":"NEW_LIKE"}}}}}}]}}}
+ """
+ 
+@@ -191,7 +193,7 @@ class CommentsPageParserTest {
+     fun createdCommentIsReadFromItsKeys() {
+         val created = assertNotNull(CommentsPageParser.parseCreated(json.decodeFromString<CommentsResponse>(CREATED)))
+         assertEquals("new", created.id)
+-        assertEquals("Posted from SimpMusic", created.text)
++        assertEquals("Posted from Waven", created.text)
+         assertEquals("NEW_LIKE", created.likeAction)
+     }
+-}
++}
+\ No newline at end of file
+diff --git a/service/ktorExt/build.gradle.kts b/service/ktorExt/build.gradle.kts
+index 788f885..c77764f 100644
+--- a/service/ktorExt/build.gradle.kts
++++ b/service/ktorExt/build.gradle.kts
+@@ -42,8 +42,6 @@ kotlin {
+         }
+     }
+ 
+-    jvm()
+-
+     // Source set declarations.
+     // Declaring a target automatically creates a source set with the same name. By default, the
+     // Kotlin Gradle Plugin creates additional source sets that depend on each other, since it is
+@@ -78,14 +76,6 @@ kotlin {
+             }
+         }
+ 
+-        jvmMain {
+-            dependencies {
+-                implementation(libs.ktor.client.okhttp)
+-                implementation(libs.okhttp3.okhttp)
+-                implementation(libs.okhttp3.dnsoverhttps)
+-                implementation(libs.brotli.dec)
+-            }
+-        }
+ 
+         iosMain {
+             dependencies {
+diff --git a/service/lanCast/build.gradle.kts b/service/lanCast/build.gradle.kts
+index 6d68268..03f5c76 100644
+--- a/service/lanCast/build.gradle.kts
++++ b/service/lanCast/build.gradle.kts
+@@ -19,7 +19,6 @@ kotlin {
+     // no GMS. Discovery, the three control protocols and the per-session audio proxy.
+     iosArm64()
+     iosSimulatorArm64()
+-    jvm()
+ 
+     sourceSets {
+         commonMain {
+diff --git a/service/lanCast/src/commonMain/kotlin/org/simpmusic/lancast/Discovery.kt b/service/lanCast/src/commonMain/kotlin/org/simpmusic/lancast/Discovery.kt
+index 551249c..0508af7 100644
+--- a/service/lanCast/src/commonMain/kotlin/org/simpmusic/lancast/Discovery.kt
++++ b/service/lanCast/src/commonMain/kotlin/org/simpmusic/lancast/Discovery.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package org.simpmusic.lancast
+ 
+ import com.maxrave.domain.mediaservice.player.RemoteKind
+@@ -136,7 +138,8 @@ object LanDiscovery {
+         val state =
+             speakers.firstNotNullOfOrNull { speaker ->
+                 runCatching {
+-                    val control = lanUrlOn("http://${speaker.host}:${speaker.port}/ZoneGroupTopology/Control", speaker.host) ?: return@runCatching null
++                    val control =
++                        lanUrlOn("http://${speaker.host}:${speaker.port}/ZoneGroupTopology/Control", speaker.host) ?: return@runCatching null
+                     xmlText(soap(control, SONOS_TOPOLOGY, "GetZoneGroupState", ""), "ZoneGroupState")
+                 }.getOrNull()
+             } ?: return speakers.distinctBy { it.id }
+@@ -187,7 +190,7 @@ internal suspend fun ssdpSearch(): List<SsdpHit> {
+                 val message =
+                     "M-SEARCH * HTTP/1.1\r\nHOST: $target:1900\r\nMAN: \"ssdp:discover\"\r\n" +
+                         (if (ssdpUnicastOnly) "" else "MX: 2\r\n") +
+-                        "ST: $st\r\nUSER-AGENT: SimpMusic UPnP/1.1\r\n\r\n"
++                        "ST: $st\r\nUSER-AGENT: Waven UPnP/1.1\r\n\r\n"
+                 runCatching { socket.send(Datagram(Buffer().apply { write(message.encodeToByteArray()) }, InetSocketAddress(target, 1900))) }
+             }
+         }
+@@ -195,8 +198,12 @@ internal suspend fun ssdpSearch(): List<SsdpHit> {
+             val headers =
+                 text
+                     .split("\r\n", "\n")
+-                    .mapNotNull { line -> line.indexOf(':').takeIf { it > 0 }?.let { line.substring(0, it).trim().lowercase() to line.substring(it + 1).trim() } }
+-                    .toMap()
++                    .mapNotNull { line ->
++                        line.indexOf(':').takeIf { it > 0 }?.let {
++                            line.substring(0, it).trim().lowercase() to
++                                line.substring(it + 1).trim()
++                        }
++                    }.toMap()
+             val location = headers["location"] ?: return@receiveAll null
+             if (!isPrivateIpv4(from) || lanUrlOn(location, from) == null) return@receiveAll null
+             SsdpHit(from, location)
+@@ -221,4 +228,4 @@ internal suspend fun <T> receiveAll(
+         }
+     }
+     return found
+-}
++}
+\ No newline at end of file
+diff --git a/service/lanCast/src/commonMain/kotlin/org/simpmusic/lancast/FcastRenderer.kt b/service/lanCast/src/commonMain/kotlin/org/simpmusic/lancast/FcastRenderer.kt
+index 13e9260..5d17d6f 100644
+--- a/service/lanCast/src/commonMain/kotlin/org/simpmusic/lancast/FcastRenderer.kt
++++ b/service/lanCast/src/commonMain/kotlin/org/simpmusic/lancast/FcastRenderer.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package org.simpmusic.lancast
+ 
+ import com.maxrave.domain.mediaservice.player.RemoteMedia
+@@ -235,8 +237,8 @@ class FcastRenderer(
+             send(
+                 OP_INITIAL,
+                 buildJsonObject {
+-                    put("displayName", "SimpMusic")
+-                    put("appName", "SimpMusic")
++                    put("displayName", "Waven")
++                    put("appName", "Waven")
+                 }.toString(),
+             )
+             send(OP_SUBSCRIBE_EVENT, buildJsonObject { put("event", buildJsonObject { put("type", EVENT_MEDIA_ITEM_END) }) }.toString())
+@@ -396,4 +398,4 @@ class FcastRenderer(
+         const val OP_SUBSCRIBE_EVENT = 17
+         const val OP_EVENT = 19
+     }
+-}
++}
+\ No newline at end of file
+diff --git a/service/librefm/build.gradle.kts b/service/librefm/build.gradle.kts
+index 1e7904e..bf7090a 100644
+--- a/service/librefm/build.gradle.kts
++++ b/service/librefm/build.gradle.kts
+@@ -29,8 +29,6 @@ kotlin {
+         }
+     }
+ 
+-    jvm()
+-
+     sourceSets {
+         commonMain {
+             dependencies {
+diff --git a/service/listenTogether/build.gradle.kts b/service/listenTogether/build.gradle.kts
+index f4eac94..244e730 100644
+--- a/service/listenTogether/build.gradle.kts
++++ b/service/listenTogether/build.gradle.kts
+@@ -9,6 +9,7 @@ plugins {
+ 
+ kotlin {
+     android {
++        withHostTest {}
+         namespace = "org.simpmusic.listentogether"
+         compileSdk {
+             version = release(37) { minorApiLevel = 2 }
+@@ -30,8 +31,6 @@ kotlin {
+         }
+     }
+ 
+-    jvm {
+-    }
+ 
+     sourceSets {
+         commonMain {
+diff --git a/service/listenbrainz/build.gradle.kts b/service/listenbrainz/build.gradle.kts
+index c395908..7dba00d 100644
+--- a/service/listenbrainz/build.gradle.kts
++++ b/service/listenbrainz/build.gradle.kts
+@@ -8,6 +8,7 @@ plugins {
+ 
+ kotlin {
+     android {
++        withHostTest {}
+         namespace = "org.simpmusic.listenbrainz"
+         compileSdk {
+             version = release(37) { minorApiLevel = 2 }
+@@ -29,8 +30,6 @@ kotlin {
+         }
+     }
+ 
+-    jvm()
+-
+     sourceSets {
+         commonMain {
+             dependencies {
+diff --git a/service/listenbrainz/src/commonMain/kotlin/org/simpmusic/listenbrainz/ListenBrainz.kt b/service/listenbrainz/src/commonMain/kotlin/org/simpmusic/listenbrainz/ListenBrainz.kt
+index 7d8facd..d7a783a 100644
+--- a/service/listenbrainz/src/commonMain/kotlin/org/simpmusic/listenbrainz/ListenBrainz.kt
++++ b/service/listenbrainz/src/commonMain/kotlin/org/simpmusic/listenbrainz/ListenBrainz.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package org.simpmusic.listenbrainz
+ 
+ import com.maxrave.ktorext.getEngine
+@@ -54,9 +56,10 @@ import kotlin.coroutines.cancellation.CancellationException
+ // API: https://listenbrainz.readthedocs.io/en/latest/users/api/core.html
+ 
+ private const val TAG = "ListenBrainz"
++
+ /** listenbrainz.org's own API. A self-hosted server that speaks the same API can be used instead. */
+ const val OFFICIAL_API_BASE = "https://api.listenbrainz.org/1/"
+-private const val CLIENT_NAME = "SimpMusic"
++private const val CLIENT_NAME = "Waven"
+ 
+ /** What a listen says about a track, in the shape of ListenBrainz's `track_metadata`. */
+ data class ListenBrainzTrack(
+@@ -265,4 +268,4 @@ private fun listenObject(
+                 track.videoId?.let { put("origin_url", "https://music.youtube.com/watch?v=$it") }
+             }
+         }
+-    }
++    }
+\ No newline at end of file
+diff --git a/service/loginSync/build.gradle.kts b/service/loginSync/build.gradle.kts
+index 46fbf73..a41c63a 100644
+--- a/service/loginSync/build.gradle.kts
++++ b/service/loginSync/build.gradle.kts
+@@ -20,7 +20,6 @@ kotlin {
+     // in androidMain and jvmMain, CommonCrypto/zlib/posix in iosMain.
+     iosArm64()
+     iosSimulatorArm64()
+-    jvm()
+ 
+     sourceSets {
+         commonMain {
+@@ -36,13 +35,6 @@ kotlin {
+             }
+         }
+ 
+-        jvmMain {
+-            dependencies {
+-                // Only the Desktop hosts a server; the APK never ships these.
+-                implementation(libs.ktor.server.core)
+-                implementation(libs.ktor.server.cio)
+-            }
+-        }
+ 
+         iosMain {
+             dependencies {
+diff --git a/service/loginSync/src/commonMain/kotlin/org/simpmusic/loginsync/LoginSyncWire.kt b/service/loginSync/src/commonMain/kotlin/org/simpmusic/loginsync/LoginSyncWire.kt
+index 951de44..a096dc6 100644
+--- a/service/loginSync/src/commonMain/kotlin/org/simpmusic/loginsync/LoginSyncWire.kt
++++ b/service/loginSync/src/commonMain/kotlin/org/simpmusic/loginsync/LoginSyncWire.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package org.simpmusic.loginsync
+ 
+ import kotlinx.serialization.Serializable
+@@ -129,4 +131,4 @@ internal expect object LoginSyncCipher {
+ }
+ 
+ /** "SocketTimeoutException: …" — the type says as much as the message, and some messages are null. */
+-internal fun Throwable.describe(): String = listOfNotNull(this::class.simpleName, message).joinToString(": ")
++internal fun Throwable.describe(): String = listOfNotNull(this::class.simpleName, message).joinToString(": ")
+\ No newline at end of file
+diff --git a/service/loginSync/src/commonMain/kotlin/org/simpmusic/loginsync/PairedSyncWire.kt b/service/loginSync/src/commonMain/kotlin/org/simpmusic/loginsync/PairedSyncWire.kt
+index 4475c89..46ae5b8 100644
+--- a/service/loginSync/src/commonMain/kotlin/org/simpmusic/loginsync/PairedSyncWire.kt
++++ b/service/loginSync/src/commonMain/kotlin/org/simpmusic/loginsync/PairedSyncWire.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package org.simpmusic.loginsync
+ 
+ import kotlinx.serialization.Serializable
+@@ -165,4 +167,4 @@ fun ByteArray.toKeyHex(): String = joinToString("") { (it.toInt() and 0xff).toSt
+ fun String.keyFromHex(): ByteArray? {
+     if (length % 2 != 0) return null
+     return runCatching { ByteArray(length / 2) { substring(it * 2, it * 2 + 2).toInt(16).toByte() } }.getOrNull()
+-}
++}
+\ No newline at end of file
+diff --git a/service/lyricsService/build.gradle.kts b/service/lyricsService/build.gradle.kts
+index 714516b..ee7a47c 100644
+--- a/service/lyricsService/build.gradle.kts
++++ b/service/lyricsService/build.gradle.kts
+@@ -12,6 +12,7 @@ kotlin {
+     // which platforms this KMP module supports.
+     // See: https://kotlinlang.org/docs/multiplatform-discover-project.html#targets
+     android {
++        withHostTest {}
+         namespace = "org.simpmusic.lyrics"
+         compileSdk {
+             version = release(37) { minorApiLevel = 2 }
+@@ -40,8 +41,6 @@ kotlin {
+         }
+     }
+ 
+-    jvm {
+-    }
+ 
+     // Source set declarations.
+     // Declaring a target automatically creates a source set with the same name. By default, the
+@@ -105,14 +104,6 @@ kotlin {
+             }
+         }
+ 
+-        jvmMain {
+-            dependencies {
+-                // Same two as androidMain — see the note there. The desktop build gets Japanese and
+-                // Chinese romanization for free because neither library is Android-specific.
+-                implementation(libs.kuromoji.ipadic)
+-                implementation(libs.pinyin4j)
+-            }
+-        }
+     }
+ }
+ 
+diff --git a/service/spotify/build.gradle.kts b/service/spotify/build.gradle.kts
+index 6bb26ed..96410fa 100644
+--- a/service/spotify/build.gradle.kts
++++ b/service/spotify/build.gradle.kts
+@@ -40,8 +40,6 @@ kotlin {
+         }
+     }
+ 
+-    jvm {
+-    }
+ 
+     // Source set declarations.
+     // Declaring a target automatically creates a source set with the same name. By default, the
+@@ -92,11 +90,6 @@ kotlin {
+             }
+         }
+ 
+-        jvmMain {
+-            dependencies {
+-                implementation(libs.kotlin.onetimepassword)
+-            }
+-        }
+     }
+ }
+ 
+diff --git a/service/teal/build.gradle.kts b/service/teal/build.gradle.kts
+index b8da861..aedde06 100644
+--- a/service/teal/build.gradle.kts
++++ b/service/teal/build.gradle.kts
+@@ -8,6 +8,7 @@ plugins {
+ 
+ kotlin {
+     android {
++        withHostTest {}
+         namespace = "org.simpmusic.teal"
+         compileSdk {
+             version = release(37) { minorApiLevel = 2 }
+@@ -29,8 +30,6 @@ kotlin {
+         }
+     }
+ 
+-    jvm()
+-
+     sourceSets {
+         commonMain {
+             dependencies {
+diff --git a/service/teal/src/commonMain/kotlin/org/simpmusic/teal/Teal.kt b/service/teal/src/commonMain/kotlin/org/simpmusic/teal/Teal.kt
+index a1ddeee..a23e434 100644
+--- a/service/teal/src/commonMain/kotlin/org/simpmusic/teal/Teal.kt
++++ b/service/teal/src/commonMain/kotlin/org/simpmusic/teal/Teal.kt
+@@ -17,6 +17,8 @@
+  * hosting service or app store.
+  */
+ 
++// Modified for Waven, maintained by ph4nkh.
++
+ package org.simpmusic.teal
+ 
+ import com.maxrave.ktorext.getEngine
+@@ -60,7 +62,7 @@ import kotlin.time.Instant
+ private const val TAG = "Teal"
+ private const val PLAY = "fm.teal.feed.play"
+ private const val STATUS = "fm.teal.actor.status"
+-private const val CLIENT_AGENT = "SimpMusic"
++private const val CLIENT_AGENT = "Waven"
+ private const val PUBLIC_RESOLVER = "https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle"
+ private const val PLC_DIRECTORY = "https://plc.directory/"
+ 
+@@ -135,8 +137,10 @@ suspend fun resolveTealAccount(handleInput: String): TealAccount? {
+     val pds =
+         (document["service"] as? JsonArray)
+             ?.mapNotNull { it as? JsonObject }
+-            ?.firstOrNull { (it.string("id") == "#atproto_pds" || it.string("id") == "$did#atproto_pds") && it.string("type") == "AtprotoPersonalDataServer" }
+-            ?.string("serviceEndpoint")
++            ?.firstOrNull {
++                (it.string("id") == "#atproto_pds" || it.string("id") == "$did#atproto_pds") &&
++                    it.string("type") == "AtprotoPersonalDataServer"
++            }?.string("serviceEndpoint")
+             ?.trimEnd('/')
+             ?: return null
+     if (runCatching { Url(pds).protocol.name }.getOrNull() != "https") return null
+@@ -277,7 +281,12 @@ private suspend fun write(
+         response.status.isSuccess() -> TealOutcome.Ok(cid = answer?.string("cid"))
+         answer?.string("error") == "InvalidSwap" -> TealOutcome.Superseded
+         response.status.value == 401 -> TealOutcome.AuthFailed
+-        else -> TealOutcome.Error("HTTP ${response.status.value}: ${answer?.string("message") ?: text.take(200)}", retryable = response.status.value == 429 || response.status.value >= 500)
++        else ->
++            TealOutcome.Error(
++                "HTTP ${response.status.value}: ${answer?.string("message") ?: text.take(200)}",
++                retryable =
++                    response.status.value == 429 || response.status.value >= 500,
++            )
+     }
+ }
+ 
+@@ -322,4 +331,4 @@ private fun JsonObject.string(key: String): String? = (this[key] as? JsonElement
+ 
+ /** RFC 3339 UTC, as the lexicons' `datetime` format asks. */
+ @OptIn(ExperimentalTime::class)
+-internal fun isoTime(epochSeconds: Long): String = Instant.fromEpochSeconds(epochSeconds).toString()
++internal fun isoTime(epochSeconds: Long): String = Instant.fromEpochSeconds(epochSeconds).toString()
+\ No newline at end of file

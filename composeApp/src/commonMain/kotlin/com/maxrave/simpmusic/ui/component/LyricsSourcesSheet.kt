@@ -63,7 +63,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.maxrave.domain.data.model.lyrics.LyricsSource
 import com.maxrave.domain.data.model.lyrics.LyricsSourceSetting
-import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
 import com.maxrave.simpmusic.ui.icon.Close
 import com.maxrave.simpmusic.ui.icon.DragHandle
 import com.maxrave.simpmusic.ui.icon.SimpIcons
@@ -162,7 +161,10 @@ fun LyricsSourcesSheet(
                                                 detectDragGestures(
                                                     onDragStart = { start ->
                                                         // The gesture reports from the handle; the drag state counts from the list's top.
-                                                        val top = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == row.source.id }?.offset
+                                                        val top =
+                                                            listState.layoutInfo.visibleItemsInfo
+                                                                .firstOrNull { it.key == row.source.id }
+                                                                ?.offset
                                                         if (top != null) dragDropState.onDragStart(Offset(start.x, top + start.y))
                                                     },
                                                     onDrag = { change, amount ->
@@ -194,7 +196,6 @@ fun LyricsSourcesSheet(
                     }
                     item(key = "end") { EndOfModalBottomSheet() }
                 }
-                VerticalScrollBar(scrollState = listState, modifier = Modifier.matchParentSize())
             }
         }
     }

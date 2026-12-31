@@ -33,17 +33,17 @@ struct SiriProblem: Error, CustomLocalizedStringResourceConvertible {
 
     var localizedStringResource: LocalizedStringResource {
         switch reason {
-        case "OFF": "SimpMusic does not let Siri control it yet. Turn it on in SimpMusic, Settings, Siri and Shortcuts."
-        case "LIBRARY_OFF": "This needs “Change my library”. Turn it on in SimpMusic, Settings, Siri and Shortcuts."
-        case "NOT_FOUND": "SimpMusic could not find that."
+        case "OFF": "Waven does not let Siri control it yet. Turn it on in Waven, Settings, Siri and Shortcuts."
+        case "LIBRARY_OFF": "This needs “Change my library”. Turn it on in Waven, Settings, Siri and Shortcuts."
+        case "NOT_FOUND": "Waven could not find that."
         case "EMPTY": "There are no songs in it yet."
         case "NOTHING_PLAYING": "Nothing is playing in SimpMusic."
         case "NO_QUEUE": "There is nothing in the queue yet. Ask for a song first."
-        case "DOWNLOADED_ONLY": "SimpMusic is set to downloaded music only."
-        case "UNREACHABLE": "SimpMusic could not reach YouTube Music."
-        case "LOADING": "SimpMusic is still loading it."
+        case "DOWNLOADED_ONLY": "Waven is set to downloaded music only."
+        case "UNREACHABLE": "Waven could not reach YouTube Music."
+        case "LOADING": "Waven is still loading it."
         case "GUEST": "You are a guest in a Listen Together room, where the host decides what plays."
-        default: "SimpMusic could not do that."
+        default: "Waven could not do that."
         }
     }
 }

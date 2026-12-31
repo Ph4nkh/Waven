@@ -17,6 +17,8 @@
  * hosting service or app store.
  */
 
+// Modified for Waven, maintained by ph4nkh.
+
 package com.maxrave.simpmusic.ui.screen.other
 
 import androidx.compose.foundation.background
@@ -68,7 +70,7 @@ fun UnofficialBuildScreen() {
             modifier = Modifier.widthIn(max = 480.dp),
         )
         Button(
-            onClick = { openUrl("https://simpmusic.org/download") },
+            onClick = { openUrl("https://github.com/Ph4nkh/Waven/releases") },
             modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth(),
         ) {
             // typo() bakes a body colour into its styles; the label must take the button's own.

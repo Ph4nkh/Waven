@@ -65,7 +65,6 @@ import com.maxrave.domain.data.model.blocked.BlockedSong
 import com.maxrave.domain.data.model.searchResult.songs.Artist
 import com.maxrave.domain.utils.connectArtists
 import com.maxrave.domain.utils.toListName
-import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
 import com.maxrave.simpmusic.ui.icon.MusicNote
 import com.maxrave.simpmusic.ui.icon.Person
 import com.maxrave.simpmusic.ui.icon.SimpIcons
@@ -195,7 +194,6 @@ fun BlockedContentSheet(
                 }
                 item(key = "end") { EndOfModalBottomSheet() }
             }
-            VerticalScrollBar(scrollState = listState, modifier = Modifier.matchParentSize())
         }
     }
 }

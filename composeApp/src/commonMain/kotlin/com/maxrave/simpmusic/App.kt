@@ -17,10 +17,10 @@
  * hosting service or app store.
  */
 
+// Modified for Waven, maintained by ph4nkh.
+
 package com.maxrave.simpmusic
 
-import com.maxrave.simpmusic.ui.tips.TipLayer
-import com.maxrave.simpmusic.ui.tips.FeatureTipCoordinator
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -41,7 +41,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -66,7 +65,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -76,7 +74,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
@@ -87,24 +84,24 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_MEDIUM_LOWER_BOUND
 import com.maxrave.common.LibraryChipType
 import com.maxrave.domain.data.model.browse.LinkedPage
 import com.maxrave.domain.data.player.GenericMediaItem
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.manager.DataStoreManager.Values.TRUE
+import com.maxrave.domain.utils.Telemetry
 import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.expect.Orientation
 import com.maxrave.simpmusic.expect.currentOrientation
 import com.maxrave.simpmusic.expect.openUrl
+import com.maxrave.simpmusic.expect.ui.LocalAppBackdrop
 import com.maxrave.simpmusic.expect.ui.LocalAppWindowHeight
 import com.maxrave.simpmusic.expect.ui.layerBackdrop
-import com.maxrave.simpmusic.expect.ui.LocalAppBackdrop
 import com.maxrave.simpmusic.expect.ui.rememberBackdrop
 import com.maxrave.simpmusic.extension.copy
-import com.maxrave.simpmusic.ui.component.AppBottomNavigationBar
 import com.maxrave.simpmusic.ui.component.AppNavigationRail
-import com.maxrave.simpmusic.ui.component.DesktopSidebar
 import com.maxrave.simpmusic.ui.component.LiquidGlassAppBottomNavigationBar
 import com.maxrave.simpmusic.ui.component.LiquidGlassLook
 import com.maxrave.simpmusic.ui.component.LocalAppDialogOpen
@@ -135,27 +132,23 @@ import com.maxrave.simpmusic.ui.screen.player.NowPlayingScreenContent
 import com.maxrave.simpmusic.ui.theme.AppTheme
 import com.maxrave.simpmusic.ui.theme.ForceDarkContent
 import com.maxrave.simpmusic.ui.theme.TextSize
-import com.maxrave.simpmusic.ui.theme.desktopPanelDark
-import com.maxrave.simpmusic.ui.theme.desktopWindowDark
-import com.maxrave.simpmusic.ui.theme.desktopWindowLight
 import com.maxrave.simpmusic.ui.theme.fontFamily
 import com.maxrave.simpmusic.ui.theme.parseThemeColorHex
 import com.maxrave.simpmusic.ui.theme.scaledSp
 import com.maxrave.simpmusic.ui.theme.typo
+import com.maxrave.simpmusic.ui.tips.FeatureTipCoordinator
+import com.maxrave.simpmusic.ui.tips.TipLayer
 import com.maxrave.simpmusic.utils.LISTEN_TOGETHER_APP_PATH
 import com.maxrave.simpmusic.utils.VersionManager
-import com.maxrave.simpmusic.utils.usageScreenName
-import com.maxrave.domain.utils.Telemetry
-import androidx.navigation.toRoute
 import com.maxrave.simpmusic.utils.isAppLinkAvailable
 import com.maxrave.simpmusic.utils.libraryTabOf
 import com.maxrave.simpmusic.utils.normalizedRoomCode
+import com.maxrave.simpmusic.utils.usageScreenName
 import com.maxrave.simpmusic.viewModel.SharedViewModel
 import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.m3.markdownTypography
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
-import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
@@ -174,7 +167,6 @@ import simpmusic.composeapp.generated.resources.download
 import simpmusic.composeapp.generated.resources.good_night
 import simpmusic.composeapp.generated.resources.later
 import simpmusic.composeapp.generated.resources.notification
-import simpmusic.composeapp.generated.resources.settings
 import simpmusic.composeapp.generated.resources.sleep_timer_off
 import simpmusic.composeapp.generated.resources.this_app_needs_to_access_your_notification
 import simpmusic.composeapp.generated.resources.this_link_is_not_supported
@@ -185,23 +177,14 @@ import simpmusic.composeapp.generated.resources.yes
 import simpmusic.composeapp.generated.resources.youtube_session_expired_message
 import simpmusic.composeapp.generated.resources.youtube_session_expired_sign_in
 import simpmusic.composeapp.generated.resources.youtube_session_expired_title
+import kotlin.math.roundToInt
 import kotlin.time.ExperimentalTime
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalTime::class, ExperimentalFoundationApi::class)
 @Composable
-fun App(
-    viewModel: SharedViewModel = koinInject(),
-    showDesktopNotificationPermissionDialog: Boolean = false,
-    onDismissDesktopNotificationPermissionDialog: (doNotShowAgain: Boolean) -> Unit = {},
-    onOpenDesktopNotificationSettings: (doNotShowAgain: Boolean) -> Unit = {},
-    // The gap above the Desktop panels. macOS passes 0 while its system title bar shows: the bar
-    // already leaves room above the panels, and 8dp more under it put twice the space below the
-    // title as above it.
-    desktopPanelTop: Dp = 8.dp,
-) {
+fun App(viewModel: SharedViewModel = koinInject()) {
     val windowSize = currentWindowAdaptiveInfo().windowSizeClass
     val navController = rememberNavController()
-    val isDesktopShell = getPlatform() == Platform.Desktop
 
     val sleepTimerState by viewModel.sleepTimerState.collectAsStateWithLifecycle()
     val nowPlayingData by viewModel.nowPlayingState.collectAsStateWithLifecycle()
@@ -271,7 +254,7 @@ fun App(
     // LocalAppDialogOpen. (The banner waits for a running update check by itself.)
     val otherAppDialogOpen =
         shouldShowUpdateDialog || showNotificationPermissionDialog ||
-            showDesktopNotificationPermissionDialog || sleepTimerState.isDone
+            sleepTimerState.isDone
     val showYouTubeSessionExpiredDialog = youTubeSessionExpired && !otherAppDialogOpen
     val appDialogOpen = otherAppDialogOpen || showYouTubeSessionExpiredDialog
     val tipCoordinator = koinInject<FeatureTipCoordinator>()
@@ -602,19 +585,9 @@ fun App(
             return@AppTheme
         }
         // Read inside AppTheme so MaterialTheme reflects the resolved scheme.
-        val isLightScheme = MaterialTheme.colorScheme.background.luminance() > 0.5f
-
-        // The desktop shell is a window colour with panels floating on it. The two schemes mirror
-        // each other: the window takes the extreme (pure black / pure white) and the panel steps
-        // one shade back towards the middle, so the panels read as raised either way.
-        val desktopWindow = if (isLightScheme) desktopWindowLight else desktopWindowDark
-        val desktopPanel =
-            if (isLightScheme) MaterialTheme.colorScheme.surfaceContainer else desktopPanelDark
 
         // Backdrop base must match the page, so glass over an empty area reads as the page itself.
-        // On Desktop the page is the panel: its colour is painted outside the recorded layer, and
-        // colorScheme.background carries the seed's hue, which the glass's saturation boost brings out.
-        val backdrop = rememberBackdrop(if (isDesktopShell) desktopPanel else MaterialTheme.colorScheme.background)
+        val backdrop = rememberBackdrop(MaterialTheme.colorScheme.background)
         Scaffold(
             // Watches for userStarted without consuming anything. Dialogs and sheets are windows or
             // layers of their own, so a press inside one (closing the update dialog, say) does not count.
@@ -630,7 +603,7 @@ fun App(
                     }
                 },
             containerColor =
-                if (isDesktopShell) desktopWindow else MaterialTheme.colorScheme.background,
+                MaterialTheme.colorScheme.background,
             bottomBar = {
                 if (!isTablet) {
                     AnimatedVisibility(
@@ -638,59 +611,18 @@ fun App(
                         enter = fadeIn() + slideInHorizontally(),
                         exit = fadeOut(),
                     ) {
-                        // On phones both materials go through the folding bar, which draws the mini player
-                        // itself. Desktop has no folding bar, glass or not: it keeps the always-open flat bar
-                        // under its own mini player.
-                        val useFoldingBar = getPlatform() == Platform.Android || getPlatform() == Platform.iOS
                         Column {
-                            AnimatedVisibility(
-                                isShowMiniPlayer && !useFoldingBar,
-                                enter = fadeIn() + slideInHorizontally(),
-                                exit = fadeOut(),
-                            ) {
-                                MiniPlayer(
-                                    Modifier
-                                        // 56dp card + the 4dp gap below.
-                                        .height(60.dp)
-                                        .fillMaxWidth()
-                                        .padding(
-                                            // The bottom bar's own 16dp, so both edges line up.
-                                            horizontal = 16.dp,
-                                        ).padding(
-                                            bottom = 4.dp,
-                                        ),
-                                    backdrop = backdrop,
-                                    navController = navController,
-                                    onClick = {
-                                        isShowNowPlaylistScreen = true
-                                    },
-                                    onClose = {
-                                        viewModel.stopPlayer()
-                                        viewModel.isServiceRunning = false
-                                    },
-                                )
-                            }
-                            if (useFoldingBar) {
-                                LiquidGlassAppBottomNavigationBar(
-                                    navController = navController,
-                                    backdrop = backdrop,
-                                    viewModel = viewModel,
-                                    onOpenNowPlaying = { isShowNowPlaylistScreen = true },
-                                    isScrolledToTop = isScrolledToTop,
-                                    showAnalyticsTab = showAnalyticsTab,
-                                    showMixForYouTab = showMixForYouTab,
-                                    liquidGlass = isLiquidGlassEnabled == TRUE,
-                                ) { klass ->
-                                    viewModel.reloadDestination(klass)
-                                }
-                            } else {
-                                AppBottomNavigationBar(
-                                    navController = navController,
-                                    showAnalyticsTab = showAnalyticsTab,
-                                    showMixForYouTab = showMixForYouTab,
-                                ) { klass ->
-                                    viewModel.reloadDestination(klass)
-                                }
+                            LiquidGlassAppBottomNavigationBar(
+                                navController = navController,
+                                backdrop = backdrop,
+                                viewModel = viewModel,
+                                onOpenNowPlaying = { isShowNowPlaylistScreen = true },
+                                isScrolledToTop = isScrolledToTop,
+                                showAnalyticsTab = showAnalyticsTab,
+                                showMixForYouTab = showMixForYouTab,
+                                liquidGlass = isLiquidGlassEnabled == TRUE,
+                            ) { klass ->
+                                viewModel.reloadDestination(klass)
                             }
                         }
                     }
@@ -720,46 +652,22 @@ fun App(
                                 exit = fadeOut(),
                             ) {
                                 MiniPlayer(
-                                    if (getPlatform() == Platform.Android || getPlatform() == Platform.iOS) {
-                                        Modifier
-                                            // Glass keeps its 52dp card; the flat one is 56dp.
-                                            .height(if (isLiquidGlassEnabled == TRUE) 56.dp else 60.dp)
-                                            .fillMaxWidth(0.8f)
-                                            .padding(
-                                                horizontal = 12.dp,
-                                            ).padding(
-                                                bottom = 4.dp,
-                                            )
-                                    } else {
-                                        // Floating capsule, Apple Music style: a fixed size so it never
-                                        // stretches to the window width, and no haze at all — the capsule
-                                        // paints its own liquid glass. Layering haze underneath blurs the
-                                        // same pixels twice and reads as a dark smear, not glass.
-                                        // padding BEFORE height: the other way round the bottom margin
-                                        // eats into the 72dp and the capsule ends up 52dp tall.
-                                        // 60dp is the floor for this layout: the content row is centred
-                                        // on the capsule's axis and the 16dp progress box hangs off the
-                                        // bottom, so the height has to cover the taller of the artwork
-                                        // (32dp) and the two text lines (~33dp), plus that 16dp, plus a
-                                        // gap. Going lower means shrinking the artwork again.
-                                        Modifier
-                                            .wrapContentWidth()
-                                            .padding(bottom = 20.dp)
-                                            .height(60.dp)
-                                    },
+                                    Modifier
+                                        // Glass keeps its 52dp card; the flat one is 56dp.
+                                        .height(if (isLiquidGlassEnabled == TRUE) 56.dp else 60.dp)
+                                        .fillMaxWidth(0.8f)
+                                        .padding(
+                                            horizontal = 12.dp,
+                                        ).padding(
+                                            bottom = 4.dp,
+                                        ),
                                     backdrop = backdrop,
-                                    navController = navController,
                                     onClick = {
                                         isShowNowPlaylistScreen = true
                                     },
                                     onClose = {
                                         viewModel.stopPlayer()
                                         viewModel.isServiceRunning = false
-                                    },
-                                    // The page lives in the Now Playing panel, so the panel opens with it.
-                                    onOpenFullscreenLyrics = {
-                                        viewModel.requestFullscreenLyrics()
-                                        isShowNowPlaylistScreen = true
                                     },
                                 )
                             }
@@ -779,57 +687,21 @@ fun App(
                         ) {
                             Row(
                                 Modifier
-                                    .fillMaxSize()
-                                    .then(
-                                        // The Desktop capsule player's glass refracts this. Off, the capsule
-                                        // draws flat and nothing reads the recording, so skip it.
-                                        if (isLiquidGlassEnabled == TRUE && isDesktopShell && isTablet && !isInFullscreen) {
-                                            Modifier.layerBackdrop(backdrop)
-                                        } else {
-                                            Modifier
-                                        },
-                                    ),
+                                    .fillMaxSize(),
                             ) {
                                 if (isTablet && !isInFullscreen) {
-                                    if (isDesktopShell) {
-                                        DesktopSidebar(
-                                            navController = navController,
-                                            containerColor = desktopPanel,
-                                            showAnalyticsTab = showAnalyticsTab,
-                                            showMixForYouTab = showMixForYouTab,
-                                            // No end padding: the content panel's own 8dp is the gap between the two.
-                                            modifier = Modifier.padding(start = 8.dp, top = desktopPanelTop, bottom = 8.dp),
-                                        ) { klass ->
-                                            viewModel.reloadDestination(klass)
-                                        }
-                                    } else {
-                                        AppNavigationRail(
-                                            navController = navController,
-                                            showAnalyticsTab = showAnalyticsTab,
-                                            showMixForYouTab = showMixForYouTab,
-                                        ) { klass ->
-                                            viewModel.reloadDestination(klass)
-                                        }
+                                    AppNavigationRail(
+                                        navController = navController,
+                                        showAnalyticsTab = showAnalyticsTab,
+                                        showMixForYouTab = showMixForYouTab,
+                                    ) { klass ->
+                                        viewModel.reloadDestination(klass)
                                     }
                                 }
-                                // Desktop only: the content sits in its own rounded panel floating on a
-                                // pure black window, Spotify style, while the rail stays flat black
-                                // outside it. Phones keep one continuous surface — the inset only reads
-                                // as deliberate when there is a window frame around it.
                                 Box(
                                     Modifier
                                         .fillMaxSize()
-                                        .weight(1f)
-                                        .then(
-                                            if (isDesktopShell) {
-                                                Modifier
-                                                    .padding(start = 8.dp, top = desktopPanelTop, end = 8.dp, bottom = 8.dp)
-                                                    .clip(RoundedCornerShape(12.dp))
-                                                    .background(desktopPanel)
-                                            } else {
-                                                Modifier
-                                            },
-                                        ),
+                                        .weight(1f),
                                 ) {
                                     Box(
                                         Modifier
@@ -837,7 +709,7 @@ fun App(
                                             .then(
                                                 // Tablets record the capsule's source here; Desktop records it on
                                                 // the Row above, which takes in the sidebar as well.
-                                                if (isLiquidGlassEnabled == TRUE && !isDesktopShell && isTablet && !isInFullscreen) {
+                                                if (isLiquidGlassEnabled == TRUE && isTablet && !isInFullscreen) {
                                                     Modifier.layerBackdrop(backdrop)
                                                 } else {
                                                     Modifier
@@ -870,13 +742,8 @@ fun App(
                                             )
                                         }
                                     }
-                                    if (!isDesktopShell) {
-                                        tabletMiniPlayer(Modifier.padding(innerPadding).align(Alignment.BottomCenter))
-                                    }
+                                    tabletMiniPlayer(Modifier.padding(innerPadding).align(Alignment.BottomCenter))
                                 }
-                            }
-                            if (isDesktopShell) {
-                                tabletMiniPlayer(Modifier.padding(innerPadding).align(Alignment.BottomCenter))
                             }
                         }
                         if (isTablet && isTabletLandscape && !isInFullscreen) {
@@ -897,7 +764,7 @@ fun App(
                                             val width =
                                                 (
                                                     ((constraints.maxWidth - 80.dp.roundToPx()) * 0.35f).roundToInt() -
-                                                        if (isDesktopShell) 8.dp.roundToPx() else 0
+                                                        0
                                                 ).coerceIn(0, constraints.maxWidth)
                                             val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
                                             layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
@@ -905,7 +772,7 @@ fun App(
                                 ) {
                                     // On Desktop the content panel's own 8dp end padding is already the gap,
                                     // the same 8dp it keeps from the sidebar; a spacer here doubled it.
-                                    if (!isDesktopShell) Spacer(Modifier.width(8.dp))
+                                    Spacer(Modifier.width(8.dp))
                                     Box(
                                         Modifier
                                             .padding(
@@ -914,31 +781,13 @@ fun App(
                                                     top = 0.dp,
                                                     bottom = 0.dp,
                                                 ),
-                                            ).then(
-                                                // Matches the inset of the content panel so the two
-                                                // read as a pair of floating cards, not one panel
-                                                // with a seam down the middle.
-                                                if (isDesktopShell) {
-                                                    Modifier.padding(top = desktopPanelTop, end = 8.dp, bottom = 8.dp)
-                                                } else {
-                                                    Modifier
-                                                },
                                             ).clip(
                                                 RoundedCornerShape(12.dp),
-                                            ).then(
-                                                if (isDesktopShell) {
-                                                    Modifier.background(desktopPanel)
-                                                } else {
-                                                    Modifier
-                                                },
                                             ),
                                     ) {
-                                        // The Desktop panel sits inside the Row the backdrop records, so the
-                                        // sheets it opens (song menu, comments, output) can be glass too.
-                                        // Elsewhere the panel is not in the recording and they stay flat.
                                         val nowPlayingPanel: @Composable () -> Unit = {
                                             CompositionLocalProvider(
-                                                LocalAppBackdrop provides if (isDesktopShell) backdrop else null,
+                                                LocalAppBackdrop provides null,
                                                 LocalAppWindowHeight provides LocalWindowInfo.current.containerSize.height,
                                             ) {
                                                 TipLayer(modal = false) {
@@ -1062,7 +911,7 @@ fun App(
                                 onClick = {
                                     shouldShowUpdateDialog = false
                                     viewModel.showedUpdateDialog = false
-                                    openUrl("https://simpmusic.org/download")
+                                    openUrl("https://github.com/Ph4nkh/Waven/releases")
                                 },
                             ) {
                                 Text(
@@ -1169,14 +1018,10 @@ fun App(
                     )
                 }
 
-                if (showNotificationPermissionDialog || showDesktopNotificationPermissionDialog) {
+                if (showNotificationPermissionDialog) {
                     var doNotShowAgain by remember { mutableStateOf(false) }
                     val dismissPermissionDialog = {
-                        if (showDesktopNotificationPermissionDialog) {
-                            onDismissDesktopNotificationPermissionDialog(doNotShowAgain)
-                        } else {
-                            viewModel.dismissNotificationPermissionDialog(doNotShowAgain)
-                        }
+                        viewModel.dismissNotificationPermissionDialog(doNotShowAgain)
                     }
                     AlertDialog(
                         onDismissRequest = {
@@ -1185,38 +1030,17 @@ fun App(
                         confirmButton = {
                             TextButton(
                                 onClick = {
-                                    if (showDesktopNotificationPermissionDialog) {
-                                        onOpenDesktopNotificationSettings(doNotShowAgain)
-                                    } else {
-                                        viewModel.dismissNotificationPermissionDialog(doNotShowAgain)
-                                    }
+                                    viewModel.dismissNotificationPermissionDialog(doNotShowAgain)
                                 },
                             ) {
                                 Text(
                                     stringResource(
-                                        if (showDesktopNotificationPermissionDialog) {
-                                            Res.string.settings
-                                        } else {
-                                            Res.string.yes
-                                        },
+                                        Res.string.yes,
                                     ),
                                     style = typo().bodySmall,
                                 )
                             }
                         },
-                        dismissButton =
-                            if (showDesktopNotificationPermissionDialog) {
-                                {
-                                    TextButton(onClick = dismissPermissionDialog) {
-                                        Text(
-                                            stringResource(Res.string.cancel),
-                                            style = typo().bodySmall,
-                                        )
-                                    }
-                                }
-                            } else {
-                                null
-                            },
                         title = {
                             Text(
                                 stringResource(Res.string.notification),

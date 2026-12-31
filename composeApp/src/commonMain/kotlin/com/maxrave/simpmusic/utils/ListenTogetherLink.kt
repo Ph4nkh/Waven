@@ -17,6 +17,8 @@
  * hosting service or app store.
  */
 
+// Modified for Waven, maintained by ph4nkh.
+
 package com.maxrave.simpmusic.utils
 
 import com.eygraber.uri.Uri

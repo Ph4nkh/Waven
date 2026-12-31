@@ -32,10 +32,6 @@ import simpmusic.composeapp.generated.resources.tip_artist_liked_body
 import simpmusic.composeapp.generated.resources.tip_artist_liked_title
 import simpmusic.composeapp.generated.resources.tip_artist_you_and_body
 import simpmusic.composeapp.generated.resources.tip_artist_you_and_title
-import simpmusic.composeapp.generated.resources.tip_desktop_mini_player_body
-import simpmusic.composeapp.generated.resources.tip_desktop_mini_player_title
-import simpmusic.composeapp.generated.resources.tip_desktop_sidebar_body
-import simpmusic.composeapp.generated.resources.tip_desktop_sidebar_title
 import simpmusic.composeapp.generated.resources.tip_home_avatar_body
 import simpmusic.composeapp.generated.resources.tip_home_avatar_title
 import simpmusic.composeapp.generated.resources.tip_home_create_body
@@ -74,16 +70,12 @@ import simpmusic.composeapp.generated.resources.tip_search_recognize_body
 import simpmusic.composeapp.generated.resources.tip_search_recognize_title
 import simpmusic.composeapp.generated.resources.tip_settings_android_auto_body
 import simpmusic.composeapp.generated.resources.tip_settings_android_auto_title
-import simpmusic.composeapp.generated.resources.tip_settings_devices_body
-import simpmusic.composeapp.generated.resources.tip_settings_devices_title
 import simpmusic.composeapp.generated.resources.tip_settings_equalizer_body
 import simpmusic.composeapp.generated.resources.tip_settings_equalizer_title
 import simpmusic.composeapp.generated.resources.tip_settings_media_quality_body
 import simpmusic.composeapp.generated.resources.tip_settings_media_quality_title
 import simpmusic.composeapp.generated.resources.tip_settings_network_body
 import simpmusic.composeapp.generated.resources.tip_settings_network_title
-import simpmusic.composeapp.generated.resources.tip_settings_scrobbling_body
-import simpmusic.composeapp.generated.resources.tip_settings_scrobbling_title
 
 /**
  * One tooltip. [since] is the version that shipped the feature it points at: a fresh install sees
@@ -98,10 +90,9 @@ data class FeatureTipSpec(
 )
 
 object TipPlatforms {
-    val ALL: Set<Platform> = setOf(Platform.Android, Platform.iOS, Platform.Desktop)
+    val ALL: Set<Platform> = setOf(Platform.Android, Platform.iOS)
     val MOBILE = setOf(Platform.Android, Platform.iOS)
     val ANDROID = setOf(Platform.Android)
-    val DESKTOP = setOf(Platform.Desktop)
 }
 
 /**
@@ -124,23 +115,49 @@ val FeatureTips: List<FeatureTipSpec> =
         FeatureTipSpec("menu_block", "2.9.0", TipPlatforms.ALL, Res.string.tip_menu_block_title, Res.string.tip_menu_block_body),
         FeatureTipSpec("menu_sleep_timer", "2.9.0", TipPlatforms.ALL, Res.string.tip_menu_sleep_timer_title, Res.string.tip_menu_sleep_timer_body),
         FeatureTipSpec("menu_share_image", "2.9.0", TipPlatforms.ALL, Res.string.tip_menu_share_image_title, Res.string.tip_menu_share_image_body),
-        FeatureTipSpec("library_replay_mix", "2.7.0", TipPlatforms.ALL, Res.string.tip_library_replay_mix_title, Res.string.tip_library_replay_mix_body),
+        FeatureTipSpec(
+            "library_replay_mix",
+            "2.7.0",
+            TipPlatforms.ALL,
+            Res.string.tip_library_replay_mix_title,
+            Res.string.tip_library_replay_mix_body,
+        ),
         FeatureTipSpec("library_wrapped", "0", TipPlatforms.ALL, Res.string.tip_library_wrapped_title, Res.string.tip_library_wrapped_body),
         FeatureTipSpec("library_taste", "2.3.0", TipPlatforms.ALL, Res.string.tip_library_taste_title, Res.string.tip_library_taste_body),
         FeatureTipSpec("library_cached", "2.4.0", TipPlatforms.ANDROID, Res.string.tip_library_cached_title, Res.string.tip_library_cached_body),
         FeatureTipSpec("analytics_range", "2.9.0", TipPlatforms.ALL, Res.string.tip_analytics_range_title, Res.string.tip_analytics_range_body),
         FeatureTipSpec("analytics_receipt", "2.3.0", TipPlatforms.ALL, Res.string.tip_analytics_receipt_title, Res.string.tip_analytics_receipt_body),
-        FeatureTipSpec("analytics_calendar", "2.9.0", TipPlatforms.ALL, Res.string.tip_analytics_calendar_title, Res.string.tip_analytics_calendar_body),
+        FeatureTipSpec(
+            "analytics_calendar",
+            "2.9.0",
+            TipPlatforms.ALL,
+            Res.string.tip_analytics_calendar_title,
+            Res.string.tip_analytics_calendar_body,
+        ),
         FeatureTipSpec("artist_you_and", "2.9.0", TipPlatforms.ALL, Res.string.tip_artist_you_and_title, Res.string.tip_artist_you_and_body),
         FeatureTipSpec("artist_liked", "2.2.0", TipPlatforms.ALL, Res.string.tip_artist_liked_title, Res.string.tip_artist_liked_body),
-        FeatureTipSpec("settings_media_quality", "2.9.0", TipPlatforms.ALL, Res.string.tip_settings_media_quality_title, Res.string.tip_settings_media_quality_body),
-        FeatureTipSpec("settings_equalizer", "2.9.0", TipPlatforms.ALL, Res.string.tip_settings_equalizer_title, Res.string.tip_settings_equalizer_body),
+        FeatureTipSpec(
+            "settings_media_quality",
+            "2.9.0",
+            TipPlatforms.ALL,
+            Res.string.tip_settings_media_quality_title,
+            Res.string.tip_settings_media_quality_body,
+        ),
+        FeatureTipSpec(
+            "settings_equalizer",
+            "2.9.0",
+            TipPlatforms.ALL,
+            Res.string.tip_settings_equalizer_title,
+            Res.string.tip_settings_equalizer_body,
+        ),
         FeatureTipSpec("settings_network", "2.9.0", TipPlatforms.ALL, Res.string.tip_settings_network_title, Res.string.tip_settings_network_body),
-        FeatureTipSpec("settings_devices", "2.6.0", TipPlatforms.ALL, Res.string.tip_settings_devices_title, Res.string.tip_settings_devices_body),
-        FeatureTipSpec("settings_android_auto", "2.10.0", TipPlatforms.ANDROID, Res.string.tip_settings_android_auto_title, Res.string.tip_settings_android_auto_body),
-        FeatureTipSpec("settings_scrobbling", "2.10.0", TipPlatforms.ALL, Res.string.tip_settings_scrobbling_title, Res.string.tip_settings_scrobbling_body),
-        FeatureTipSpec("desktop_sidebar", "2.4.0", TipPlatforms.DESKTOP, Res.string.tip_desktop_sidebar_title, Res.string.tip_desktop_sidebar_body),
-        FeatureTipSpec("desktop_mini_player", "0", TipPlatforms.DESKTOP, Res.string.tip_desktop_mini_player_title, Res.string.tip_desktop_mini_player_body),
+        FeatureTipSpec(
+            "settings_android_auto",
+            "2.10.0",
+            TipPlatforms.ANDROID,
+            Res.string.tip_settings_android_auto_title,
+            Res.string.tip_settings_android_auto_body,
+        ),
     )
 
 val FeatureTipsById: Map<String, FeatureTipSpec> = FeatureTips.associateBy { it.id }

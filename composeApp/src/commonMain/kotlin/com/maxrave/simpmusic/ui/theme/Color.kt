@@ -19,8 +19,6 @@
 
 package com.maxrave.simpmusic.ui.theme
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 
 // ===== Brand =====
@@ -33,18 +31,6 @@ val seed = Color(0xFF8ECAE6)
 
 val overlay = Color(0x32242424)
 val blackMoreOverlay = Color(0x8f242424)
-
-// ===== Desktop shell =====
-// Spotify-style layering for the desktop window: the window itself takes the extreme, panels
-// step one shade back towards the middle so they read as raised. The light panel is not here —
-// it comes from colorScheme.surfaceContainer, which already sits at the right distance.
-
-val desktopWindowDark = Color(0xFF000000)
-val desktopWindowLight = Color(0xFFFFFFFF)
-// Under the AMOLED theme the panels go pure black with the window, like every other page.
-val desktopPanelDark: Color
-    @Composable @ReadOnlyComposable
-    get() = if (LocalIsAmoled.current) Color.Black else Color(0xFF121212)
 
 // ===== Legacy — do not add new usages =====
 

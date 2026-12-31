@@ -19,7 +19,6 @@
 
 package com.maxrave.simpmusic.ui.component
 
-import com.maxrave.ktorext.getEngine
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -39,16 +38,14 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import com.kmpalette.loader.rememberNetworkLoader
 import com.kmpalette.rememberDominantColorState
-import com.maxrave.simpmusic.Platform
+import com.maxrave.ktorext.getEngine
 import com.maxrave.simpmusic.extension.angledGradientBackground
 import com.maxrave.simpmusic.extension.artworkScrimBrush
 import com.maxrave.simpmusic.extension.rgbFactor
-import com.maxrave.simpmusic.getPlatform
-import com.maxrave.simpmusic.ui.theme.desktopPanelDark
 import io.ktor.client.HttpClient
 import io.ktor.http.Url
 
-/**
+/*
  * Home's ambient top glow for pages that have no artwork of their own: the theme's primary tone
  * fading into the page across the top 360dp, drawn with the same angled-gradient-plus-bottom-scrim
  * recipe HomeScreen paints under its first shelf (light theme lifts the tone toward white for a
@@ -65,6 +62,7 @@ import io.ktor.http.Url
  * its first playlist's artwork, and the Listen Together pair paint the glow inside a liquid-glass
  * backdrop source so their floating back button has something to refract.
  */
+
 /** How tall the glow is — callers gate their bar frost on "has this fully scrolled past". */
 val AmbientGlowHeight = 360.dp
 
@@ -80,11 +78,7 @@ fun AmbientThemeGlow(
     val backgroundColor = MaterialTheme.colorScheme.background
     val isLightTheme = backgroundColor.luminance() > 0.5f
     val pageBackground =
-        if (getPlatform() == Platform.Desktop) {
-            if (isLightTheme) MaterialTheme.colorScheme.surfaceContainer else desktopPanelDark
-        } else {
-            backgroundColor
-        }
+        backgroundColor
     // Animated so a track change breathes to the new tone instead of snapping — Home's 500ms.
     val glow by animateColorAsState(
         targetValue =

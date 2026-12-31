@@ -87,11 +87,9 @@ import coil3.compose.LocalPlatformContext
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.kyant.backdrop.highlight.Highlight
 import com.maxrave.common.Config.MAIN_PLAYER
 import com.maxrave.domain.mediaservice.handler.MediaPlayerHandler
 import com.maxrave.domain.mediaservice.handler.RepeatState
-import com.maxrave.simpmusic.Platform
 import com.maxrave.simpmusic.expect.ui.DeviceVolumeController
 import com.maxrave.simpmusic.expect.ui.MediaPlayerView
 import com.maxrave.simpmusic.expect.ui.MediaPlayerViewWithSubtitle
@@ -102,11 +100,9 @@ import com.maxrave.simpmusic.expect.ui.toImageBitmap
 import com.maxrave.simpmusic.extension.LeftToRight
 import com.maxrave.simpmusic.extension.smoothScrimBrush
 import com.maxrave.simpmusic.extension.titleMarquee
-import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.component.BlurredPicture
-import com.maxrave.simpmusic.ui.component.LyricText
 import com.maxrave.simpmusic.ui.component.ExplicitBadge
-import com.maxrave.simpmusic.ui.component.LiquidGlassIconButton
+import com.maxrave.simpmusic.ui.component.LyricText
 import com.maxrave.simpmusic.ui.component.LyricsFlowBackground
 import com.maxrave.simpmusic.ui.component.rememberAnimatedLyricsBackground
 import com.maxrave.simpmusic.ui.component.rememberHolderPainter
@@ -300,48 +296,28 @@ fun NowPlayingContentAppleMusic(
         // both draw state.dismissIcon in their top bar.
         // MAIN only: Queue and Lyrics each have their own header, and a floating button over
         // those reads as belonging to the list rather than to the panel.
-        if (getPlatform() == Platform.Desktop) {
-            if (viewState == AppleMusicView.MAIN) {
-                LiquidGlassIconButton(
-                    backdrop = panelBackdrop,
-                    imageVector = state.dismissIcon,
-                    shape = RoundedCornerShape(24.dp),
-                    // Same as AnalyticsScreen's back button: a 48dp circle catches only a short arc
-                    // of the default directional sweep and reads as rimless. 1.dp is the smallest
-                    // step that stays visible without looking like a plain border.
-                    highlight = Highlight(width = 1.dp),
-                    modifier =
-                        Modifier
-                            .align(Alignment.TopStart)
-                            .padding(DISMISS_BUTTON_INSET)
-                            .size(DISMISS_BUTTON_SIZE),
-                    onClick = { actions.onDismiss() },
-                )
-            }
-        } else {
-            // Grabber. It sits ABOVE the Crossfade, not inside a view, so it stays put across a tab
-            // switch instead of fading with the body — and so Queue/Lyrics get it too. The shell's
-            // ModalBottomSheet passes dragHandle = {} for every style, so nothing above this draws one.
+        // Grabber. It sits ABOVE the Crossfade, not inside a view, so it stays put across a tab
+        // switch instead of fading with the body — and so Queue/Lyrics get it too. The shell's
+        // ModalBottomSheet passes dragHandle = {} for every style, so nothing above this draws one.
+        Box(
+            modifier =
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = with(localDensity) { WindowInsets.statusBars.getTop(localDensity).toDp() })
+                    .size(width = 64.dp, height = GRABBER_HEIGHT)
+                    .clickable(
+                        indication = null,
+                        interactionSource = remember { MutableInteractionSource() },
+                    ) { actions.onDismiss() },
+            contentAlignment = Alignment.Center,
+        ) {
             Box(
                 modifier =
                     Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = with(localDensity) { WindowInsets.statusBars.getTop(localDensity).toDp() })
-                        .size(width = 64.dp, height = GRABBER_HEIGHT)
-                        .clickable(
-                            indication = null,
-                            interactionSource = remember { MutableInteractionSource() },
-                        ) { actions.onDismiss() },
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    modifier =
-                        Modifier
-                            .size(width = 36.dp, height = 5.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(Color.White.copy(alpha = 0.35f)),
-                )
-            }
+                        .size(width = 36.dp, height = 5.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.White.copy(alpha = 0.35f)),
+            )
         }
 
         if (showOutputSheet) {
@@ -448,7 +424,7 @@ private fun AppleMusicMainView(
         // top band held above it, over a stretch as long as the status bar is tall: the bottom edge's
         // treatment, mirrored. Desktop has no status bar, so there the artwork keeps the panel's top.
         val statusBarHeight = with(localDensity) { WindowInsets.statusBars.getTop(localDensity).toDp() }
-        val topInset = if (meshPage && (getPlatform() == Platform.Android || getPlatform() == Platform.iOS)) statusBarHeight else 0.dp
+        val topInset = if (meshPage) statusBarHeight else 0.dp
         val topFade = topInset
         val shownHeight = if (showsClip) clipFrameHeight else artworkHeight
         val meshSeam = topInset + shownHeight
@@ -612,7 +588,12 @@ private fun AppleMusicMainView(
                         .alpha(controlsAlpha)
                         .onGloballyPositioned { coords ->
                             bottomContentHeightDp =
-                                with(localDensity) { coords.size.height.toDp().value.toInt() }
+                                with(localDensity) {
+                                    coords.size.height
+                                        .toDp()
+                                        .value
+                                        .toInt()
+                                }
                         },
             ) {
                 AppleMusicMainTitleRow(state = state, actions = actions, typography = typography)
@@ -1068,7 +1049,7 @@ private fun AppleMusicArtworkPage(
                     // them and put the fullscreen button under the status bar.
                     val topChrome =
                         with(localDensity) { WindowInsets.statusBars.getTop(localDensity).toDp() } +
-                            (if (getPlatform() == Platform.Desktop) DISMISS_BUTTON_INSET + DISMISS_BUTTON_SIZE else GRABBER_HEIGHT) +
+                            (GRABBER_HEIGHT) +
                             VIDEO_FRAME_TOP_GAP
                     BoxWithConstraints(
                         modifier =
@@ -1116,7 +1097,10 @@ private fun AppleMusicArtworkPage(
                                 shouldScaleDownSubtitle = true,
                                 timelineState = state.timelineState,
                                 lyricsData = state.screenData.lyricsData?.lyrics,
-                                translatedLyricsData = state.screenData.lyricsData?.translatedLyrics?.first,
+                                translatedLyricsData =
+                                    state.screenData.lyricsData
+                                        ?.translatedLyrics
+                                        ?.first,
                                 isInPipMode = state.isInPipMode,
                                 mainTextStyle = typo().bodyLarge,
                                 translatedTextStyle = typo().bodyMedium,

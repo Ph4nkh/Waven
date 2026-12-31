@@ -17,6 +17,8 @@
  * hosting service or app store.
  */
 
+// Modified for Waven, maintained by ph4nkh.
+
 package com.maxrave.simpmusic.ui.component
 
 import androidx.compose.foundation.background
@@ -60,7 +62,7 @@ import simpmusic.composeapp.generated.resources.recognize_history_empty
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/** The songs recognized before, newest first. A tap looks one up, the way "Find in SimpMusic" does. */
+/** The songs recognized before, newest first. A tap looks one up, the way "Find in Waven" does. */
 @Composable
 fun RecognitionHistoryList(
     songs: List<RecognizedSong>,
@@ -122,7 +124,11 @@ fun RecognitionHistoryList(
 private fun recognizedAtLabel(epochMillis: Long): String {
     val zone = remember { TimeZone.currentSystemDefault() }
     val at = Instant.fromEpochMilliseconds(epochMillis).toLocalDateTime(zone)
-    val today = Clock.System.now().toLocalDateTime(zone).date
+    val today =
+        Clock.System
+            .now()
+            .toLocalDateTime(zone)
+            .date
     return if (at.date == today) {
         "${at.hour.toString().padStart(2, '0')}:${at.minute.toString().padStart(2, '0')}"
     } else {

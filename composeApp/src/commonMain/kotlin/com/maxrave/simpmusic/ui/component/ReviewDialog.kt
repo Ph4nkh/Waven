@@ -17,6 +17,8 @@
  * hosting service or app store.
  */
 
+// Modified for Waven, maintained by ph4nkh.
+
 package com.maxrave.simpmusic.ui.component
 
 import androidx.compose.foundation.layout.Column
@@ -36,7 +38,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.window.DialogProperties
-import com.maxrave.simpmusic.expect.openUrl
 import com.maxrave.simpmusic.ui.theme.seed
 import com.maxrave.simpmusic.ui.theme.typo
 import org.jetbrains.compose.resources.painterResource
@@ -62,7 +63,7 @@ fun ReviewDialog(
         confirmButton = {
             TextButton(onClick = {
                 onDoneReview.invoke()
-                uriHandler.openUri("https://github.com/maxrave-dev/SimpMusic")
+                uriHandler.openUri("https://github.com/Ph4nkh/Waven")
             }) {
                 Text(
                     stringResource(Res.string.give_a_star),
@@ -105,36 +106,6 @@ fun ReviewDialog(
                             },
                         ) {
                             append(" ProductHunt")
-                        }
-                        append("\n")
-                        // Every locale wraps this in quotes to keep the trailing space, Android style, and Compose
-                        // Resources prints them as text. Strip them and add the space here, like " ProductHunt" above.
-                        append(stringResource(Res.string.if_you_love_my_work_consider).removeSurrounding("\"").trimEnd() + " ")
-                        withLink(
-                            LinkAnnotation.Url(
-                                "https://buymeacoffee.com/maxrave",
-                                TextLinkStyles(style = SpanStyle(textDecoration = TextDecoration.Underline, color = seed)),
-                            ) {
-                                onDoneReview.invoke()
-                                onDismissRequest.invoke()
-                                uriHandler.openUri("https://buymeacoffee.com/maxrave")
-                            },
-                        ) {
-                            append(stringResource(Res.string.buying_me_a_coffee))
-                        }
-                        append("\n")
-                        withLink(
-                            LinkAnnotation.Url(
-                                "https://x.com/maxrave_dev",
-                                TextLinkStyles(style = SpanStyle(textDecoration = TextDecoration.Underline, color = seed)),
-                            ) {
-                                onDoneReview.invoke()
-                                onDismissRequest.invoke()
-                                // openUrl rather than the uri handler, which throws where no browser answers.
-                                runCatching { openUrl("https://x.com/maxrave_dev") }
-                            },
-                        ) {
-                            append(stringResource(Res.string.follow_me_on_x))
                         }
                     },
                     textAlign = TextAlign.Center,

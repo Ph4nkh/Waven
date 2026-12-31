@@ -39,8 +39,6 @@ include(
     ":androidApp",
     ":vivoAndroidApp",
     ":composeApp",
-    ":desktopApp",
-    ":desktopServer",
     ":common",
     ":data",
     ":domain",
@@ -50,8 +48,6 @@ include(
     ":aiService",
     ":autoEqService",
     ":lyricsService",
-    ":media-jvm",
-    ":media-jvm-ui",
     ":media3",
     ":media3-ui",
     ":crashlytics",
@@ -95,8 +91,6 @@ project(":teal").projectDir = File(serviceDir, "teal")
 project(":lanCast").projectDir = File(serviceDir, "lanCast")
 
 // media modules
-project(":media-jvm").projectDir = File(mediaDir, "media-jvm")
-project(":media-jvm-ui").projectDir = File(mediaDir, "media-jvm-ui")
 project(":media3").projectDir = File(mediaDir, "media3")
 project(":media3-ui").projectDir = File(mediaDir, "media3-ui")
 

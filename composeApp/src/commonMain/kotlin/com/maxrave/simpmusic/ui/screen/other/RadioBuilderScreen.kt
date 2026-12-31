@@ -85,17 +85,13 @@ import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.maxrave.domain.data.model.radiobuilder.RadioBuilder
-import com.maxrave.domain.utils.Telemetry
 import com.maxrave.domain.data.model.radiobuilder.RadioChipIcon
 import com.maxrave.domain.data.model.radiobuilder.RadioSeed
 import com.maxrave.domain.data.model.radiobuilder.RadioSeedKind
 import com.maxrave.domain.data.model.radiobuilder.RadioTuningSection
 import com.maxrave.domain.data.model.radiobuilder.RadioTuningStyle
-import com.maxrave.simpmusic.Platform
-import com.maxrave.simpmusic.expect.ui.DesktopMiniPlayerClearance
+import com.maxrave.domain.utils.Telemetry
 import com.maxrave.simpmusic.expect.ui.PlatformBackHandler
-import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
-import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.component.CenterLoadingBox
 import com.maxrave.simpmusic.ui.icon.ArrowBackIosNew
 import com.maxrave.simpmusic.ui.icon.Check
@@ -135,7 +131,7 @@ fun RadioBuilderScreen(
     val page = (uiState as? RadioBuilderUIState.Success)?.page
     // Desktop's capsule player floats over the page; on Android the bottom bar is in innerPadding.
     val bottomClearance =
-        if (getPlatform() == Platform.Desktop) DesktopMiniPlayerClearance else innerPadding.calculateBottomPadding()
+        innerPadding.calculateBottomPadding()
 
     PlatformBackHandler(enabled = tuning) { tuning = false }
 
@@ -261,7 +257,6 @@ private fun SeedGrid(
                 )
             }
         }
-        VerticalScrollBar(scrollState = gridState)
     }
 }
 
@@ -402,7 +397,6 @@ private fun TuningPage(
                 }
             }
         }
-        VerticalScrollBar(scrollState = scroll)
     }
 }
 
@@ -612,6 +606,7 @@ private fun DiscoveryGlyph(
     Canvas(modifier) {
         val unit = size.minDimension / 2f
         val stroke = Stroke(width = (unit * 0.035f).coerceAtLeast(1.dp.toPx()), cap = StrokeCap.Round)
+
         fun arc(
             radius: Float,
             start: Float,

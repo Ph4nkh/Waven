@@ -17,9 +17,10 @@
  * hosting service or app store.
  */
 
+// Modified for Waven, maintained by ph4nkh.
+
 package com.maxrave.simpmusic.ui.component.taste
 
-import com.maxrave.ktorext.getEngine
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import com.kmpalette.loader.rememberNetworkLoader
 import com.kmpalette.rememberDominantColorState
 import com.maxrave.domain.data.model.taste.TasteProfile
+import com.maxrave.ktorext.getEngine
 import com.maxrave.simpmusic.ui.component.ShareImageSheet
 import com.maxrave.simpmusic.ui.component.lyrics.ShareCardSignature
 import com.maxrave.simpmusic.ui.component.lyrics.ShareLyricsCardMaxWidth
@@ -86,7 +88,7 @@ fun ShareTasteSheet(
     ShareImageSheet(
         title = stringResource(Res.string.taste_share_title),
         seedColor = seedColor,
-        fileNamePrefix = "SimpMusic_taste",
+        fileNamePrefix = "Waven_taste",
         onDismiss = onDismiss,
         belowImage = { content ->
             ShareLyricsPalette(

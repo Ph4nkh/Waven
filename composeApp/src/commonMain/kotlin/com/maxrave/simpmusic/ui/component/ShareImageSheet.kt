@@ -47,12 +47,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
-import com.maxrave.simpmusic.Platform
 import com.maxrave.simpmusic.expect.saveImageToDevice
 import com.maxrave.simpmusic.expect.shareImage
 import com.maxrave.simpmusic.expect.ui.rememberSaveImagePermission
 import com.maxrave.simpmusic.expect.ui.toPngByteArray
-import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.component.capture.capturable
 import com.maxrave.simpmusic.ui.component.capture.rememberCaptureController
 import com.maxrave.simpmusic.ui.component.lyrics.ShareLyricsPill
@@ -71,7 +69,6 @@ import simpmusic.composeapp.generated.resources.share_lyrics_permission_denied
 import simpmusic.composeapp.generated.resources.share_lyrics_save
 import simpmusic.composeapp.generated.resources.share_lyrics_save_failed
 import simpmusic.composeapp.generated.resources.share_lyrics_saved
-import simpmusic.composeapp.generated.resources.share_lyrics_saved_desktop
 import simpmusic.composeapp.generated.resources.share_lyrics_share_action
 import simpmusic.composeapp.generated.resources.share_lyrics_share_failed
 import kotlin.random.Random
@@ -111,7 +108,7 @@ internal fun ShareImageSheet(
 
     val savedMessage =
         stringResource(
-            if (getPlatform() == Platform.Desktop) Res.string.share_lyrics_saved_desktop else Res.string.share_lyrics_saved,
+            Res.string.share_lyrics_saved,
         )
     val saveFailedMessage = stringResource(Res.string.share_lyrics_save_failed)
     val shareFailedMessage = stringResource(Res.string.share_lyrics_share_failed)

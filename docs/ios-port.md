@@ -1,7 +1,9 @@
+> Current identity is Waven, maintained by ph4nkh. See docs/rebranding.md for compatibility identifiers and upstream attribution.
+
 # iOS port
 
 The `ios-support` branches in this repository and `core` contain the Apple Silicon
-simulator port. Android and Desktop retain their existing playback engines. iOS
+simulator port. Android retains its existing playback engine. iOS
 uses AVFoundation with the shared queue and playback handler.
 
 ## Build and run
@@ -40,7 +42,7 @@ standalone checks, passed as arguments to `build-ios-framework.py`, include:
 :composeApp:compileKotlinIosSimulatorArm64
 :iosFramework:linkDebugFrameworkIosSimulatorArm64
 :data:compileKotlinJvm
-:composeApp:jvmTest
+:composeApp:testAndroidHostTest
 :data:compileAndroidMain
 :composeApp:compileAndroidMain
 :ktorExt:iosSimulatorArm64Test
@@ -58,7 +60,7 @@ standalone checks, passed as arguments to `build-ios-framework.py`, include:
   queue selected during startup takes precedence over the saved queue.
 - The iOS stream request uses an Apple client returning direct AAC and HLS. Its
   parameters are documented in [yt-dlp's client definitions](https://github.com/yt-dlp/yt-dlp/blob/master/yt_dlp/extractor/youtube/_base.py).
-  Android/Desktop retain their NewPipe extraction path. Service-side changes,
+  Android retains its NewPipe extraction path. Service-side changes,
   region restrictions, private tracks, and account requirements can still affect
   which tracks are playable; the Native playback request is anonymous.
 - Foreground NSURLSession downloads save AAC atomically in the application
@@ -78,7 +80,7 @@ standalone checks, passed as arguments to `build-ios-framework.py`, include:
 ## Deliberate limits
 
 Device pairing/library sync, Cast, microphone song recognition, system EQ,
-wallpaper colors, and the Android/Desktop audio effects are unavailable on iOS;
+wallpaper colors, and the Android audio effects are unavailable on iOS;
 their normal settings entry points are hidden. The player supports normal speed,
 volume, sleep fade, queue, and repeat controls, without the two-player crossfade
 or DSP chain of the other engines. Downloads are foreground tasks, without a

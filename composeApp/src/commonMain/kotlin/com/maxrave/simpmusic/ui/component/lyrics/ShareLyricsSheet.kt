@@ -17,6 +17,8 @@
  * hosting service or app store.
  */
 
+// Modified for Waven, maintained by ph4nkh.
+
 package com.maxrave.simpmusic.ui.component.lyrics
 
 import androidx.compose.foundation.background
@@ -64,12 +66,10 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.maxrave.simpmusic.Platform
 import com.maxrave.simpmusic.expect.saveImageToDevice
 import com.maxrave.simpmusic.expect.shareImage
 import com.maxrave.simpmusic.expect.ui.rememberSaveImagePermission
 import com.maxrave.simpmusic.expect.ui.toPngByteArray
-import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.component.capture.capturable
 import com.maxrave.simpmusic.ui.component.capture.rememberCaptureController
 import com.maxrave.simpmusic.ui.icon.Download
@@ -91,7 +91,6 @@ import simpmusic.composeapp.generated.resources.share_lyrics_permission_denied
 import simpmusic.composeapp.generated.resources.share_lyrics_save
 import simpmusic.composeapp.generated.resources.share_lyrics_save_failed
 import simpmusic.composeapp.generated.resources.share_lyrics_saved
-import simpmusic.composeapp.generated.resources.share_lyrics_saved_desktop
 import simpmusic.composeapp.generated.resources.share_lyrics_select_title
 import simpmusic.composeapp.generated.resources.share_lyrics_selected_count
 import simpmusic.composeapp.generated.resources.share_lyrics_share_action
@@ -146,7 +145,7 @@ fun ShareLyricsSheet(
     val limitMessage = stringResource(Res.string.share_lyrics_max_reached, MAX_SHARE_LYRIC_LINES)
     val savedMessage =
         stringResource(
-            if (getPlatform() == Platform.Desktop) Res.string.share_lyrics_saved_desktop else Res.string.share_lyrics_saved,
+            Res.string.share_lyrics_saved,
         )
     val saveFailedMessage = stringResource(Res.string.share_lyrics_save_failed)
     val shareFailedMessage = stringResource(Res.string.share_lyrics_share_failed)
@@ -155,8 +154,13 @@ fun ShareLyricsSheet(
 
     val fileName =
         remember(songTitle) {
-            val stem = songTitle.ifBlank { "lyrics" }.take(32).map { if (it.isLetterOrDigit()) it else '_' }.joinToString("")
-            "SimpMusic_${stem}_${Random.nextInt(100_000, 999_999)}.png"
+            val stem =
+                songTitle
+                    .ifBlank { "lyrics" }
+                    .take(32)
+                    .map { if (it.isLetterOrDigit()) it else '_' }
+                    .joinToString("")
+            "Waven_${stem}_${Random.nextInt(100_000, 999_999)}.png"
         }
 
     // Saving is the only half that can be refused: sharing goes through the app's own cache, which

@@ -29,7 +29,6 @@ kotlin {
         }
     }
 
-    jvm()
 
     sourceSets {
         commonMain {

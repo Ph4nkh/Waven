@@ -47,8 +47,6 @@ import com.maxrave.common.ITAG
 import com.maxrave.common.QUALITY
 import com.maxrave.common.VIDEO_QUALITY
 import com.maxrave.simpmusic.Platform
-import com.maxrave.simpmusic.expect.ui.DesktopMiniPlayerClearance
-import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
 import com.maxrave.simpmusic.extension.barBlurStyle
 import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.component.EndOfPage
@@ -68,7 +66,6 @@ import simpmusic.composeapp.generated.resources.media_quality
 import simpmusic.composeapp.generated.resources.media_quality_artwork
 import simpmusic.composeapp.generated.resources.media_quality_audio_download
 import simpmusic.composeapp.generated.resources.media_quality_audio_mobile
-import simpmusic.composeapp.generated.resources.media_quality_audio_streaming
 import simpmusic.composeapp.generated.resources.media_quality_audio_wifi
 import simpmusic.composeapp.generated.resources.media_quality_mobile_footer
 import simpmusic.composeapp.generated.resources.media_quality_note
@@ -77,13 +74,17 @@ import simpmusic.composeapp.generated.resources.media_quality_rate_premium
 import simpmusic.composeapp.generated.resources.media_quality_same_as_wifi
 import simpmusic.composeapp.generated.resources.media_quality_video_download
 import simpmusic.composeapp.generated.resources.media_quality_video_mobile
-import simpmusic.composeapp.generated.resources.media_quality_video_streaming
 import simpmusic.composeapp.generated.resources.media_quality_video_wifi
 import simpmusic.composeapp.generated.resources.smaller_artwork_mobile
 import simpmusic.composeapp.generated.resources.smaller_artwork_mobile_description
 
 /** The kbps written in a `QUALITY` label ("Medium - 129kps"), or null. */
-internal fun qualityKbps(label: String): Int? = Regex("""(\d+)kps""").find(label)?.groupValues?.get(1)?.toIntOrNull()
+internal fun qualityKbps(label: String): Int? =
+    Regex("""(\d+)kps""")
+        .find(label)
+        ?.groupValues
+        ?.get(1)
+        ?.toIntOrNull()
 
 /** The name part of a `QUALITY` label: "High Opus - 256kps (YT Premium)" → "High Opus". */
 private fun qualityName(label: String): String = label.substringBefore(" - ")
@@ -106,7 +107,6 @@ fun MediaQualityScreen(
     val videoMobile by viewModel.videoMobile.collectAsStateWithLifecycle()
     val videoDownload by viewModel.videoDownload.collectAsStateWithLifecycle()
     val smallerArtwork by viewModel.smallerArtwork.collectAsStateWithLifecycle()
-    val hasMobileData = getPlatform() != Platform.Desktop
     val title = stringResource(Res.string.media_quality)
     val listState = rememberLazyListState()
     val hazeState = rememberHazeState()
@@ -147,25 +147,23 @@ fun MediaQualityScreen(
             }
             item(key = "audio_wifi") {
                 SettingGroup(
-                    title = stringResource(if (hasMobileData) Res.string.media_quality_audio_wifi else Res.string.media_quality_audio_streaming),
+                    title = stringResource(Res.string.media_quality_audio_wifi),
                 ) {
                     AudioChoices(selected = audio, onSelect = viewModel::setAudio)
                 }
             }
-            if (hasMobileData) {
-                item(key = "audio_mobile") {
-                    SettingGroup(
-                        title = stringResource(Res.string.media_quality_audio_mobile),
-                        footer = { FooterText(Res.string.media_quality_mobile_footer) },
-                    ) {
-                        SettingItem(
-                            title = stringResource(Res.string.media_quality_same_as_wifi),
-                            subtitle = "",
-                            selected = audioMobile.isEmpty(),
-                            onClick = { viewModel.setAudioMobile("") },
-                        )
-                        AudioChoices(selected = audioMobile, onSelect = viewModel::setAudioMobile)
-                    }
+            item(key = "audio_mobile") {
+                SettingGroup(
+                    title = stringResource(Res.string.media_quality_audio_mobile),
+                    footer = { FooterText(Res.string.media_quality_mobile_footer) },
+                ) {
+                    SettingItem(
+                        title = stringResource(Res.string.media_quality_same_as_wifi),
+                        subtitle = "",
+                        selected = audioMobile.isEmpty(),
+                        onClick = { viewModel.setAudioMobile("") },
+                    )
+                    AudioChoices(selected = audioMobile, onSelect = viewModel::setAudioMobile)
                 }
             }
             item(key = "audio_download") {
@@ -175,22 +173,20 @@ fun MediaQualityScreen(
             }
             item(key = "video_wifi") {
                 SettingGroup(
-                    title = stringResource(if (hasMobileData) Res.string.media_quality_video_wifi else Res.string.media_quality_video_streaming),
+                    title = stringResource(Res.string.media_quality_video_wifi),
                 ) {
                     VideoChoices(selected = video, onSelect = viewModel::setVideo)
                 }
             }
-            if (hasMobileData) {
-                item(key = "video_mobile") {
-                    SettingGroup(title = stringResource(Res.string.media_quality_video_mobile)) {
-                        SettingItem(
-                            title = stringResource(Res.string.media_quality_same_as_wifi),
-                            subtitle = "",
-                            selected = videoMobile.isEmpty(),
-                            onClick = { viewModel.setVideoMobile("") },
-                        )
-                        VideoChoices(selected = videoMobile, onSelect = viewModel::setVideoMobile)
-                    }
+            item(key = "video_mobile") {
+                SettingGroup(title = stringResource(Res.string.media_quality_video_mobile)) {
+                    SettingItem(
+                        title = stringResource(Res.string.media_quality_same_as_wifi),
+                        subtitle = "",
+                        selected = videoMobile.isEmpty(),
+                        onClick = { viewModel.setVideoMobile("") },
+                    )
+                    VideoChoices(selected = videoMobile, onSelect = viewModel::setVideoMobile)
                 }
             }
             item(key = "video_download") {
@@ -198,26 +194,20 @@ fun MediaQualityScreen(
                     VideoChoices(selected = videoDownload, onSelect = viewModel::setVideoDownload)
                 }
             }
-            if (hasMobileData) {
-                item(key = "artwork") {
-                    SettingGroup(title = stringResource(Res.string.media_quality_artwork)) {
-                        SettingItem(
-                            title = stringResource(Res.string.smaller_artwork_mobile),
-                            subtitle = stringResource(Res.string.smaller_artwork_mobile_description),
-                            smallSubtitle = true,
-                            switch = (smallerArtwork to { viewModel.setSmallerArtwork(it) }),
-                        )
-                    }
+            item(key = "artwork") {
+                SettingGroup(title = stringResource(Res.string.media_quality_artwork)) {
+                    SettingItem(
+                        title = stringResource(Res.string.smaller_artwork_mobile),
+                        subtitle = stringResource(Res.string.smaller_artwork_mobile_description),
+                        smallSubtitle = true,
+                        switch = (smallerArtwork to { viewModel.setSmallerArtwork(it) }),
+                    )
                 }
             }
             item(key = "end") {
                 EndOfPage()
             }
         }
-        VerticalScrollBar(
-            scrollState = listState,
-            modifier = Modifier.padding(top = innerPadding.calculateTopPadding(), bottom = DesktopMiniPlayerClearance),
-        )
         // The pinned copy of the toolbar once the in-list one has scrolled away, as on Settings.
         val barTint = MaterialTheme.colorScheme.background
         AnimatedVisibility(

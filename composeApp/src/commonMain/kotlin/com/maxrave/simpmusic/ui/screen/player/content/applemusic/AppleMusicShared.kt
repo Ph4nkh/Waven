@@ -19,15 +19,14 @@
 
 package com.maxrave.simpmusic.ui.screen.player.content.applemusic
 
-import com.maxrave.simpmusic.ui.tips.FeatureTip
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -129,13 +128,14 @@ import com.maxrave.simpmusic.ui.screen.player.content.YouTubeLikedGlyph
 import com.maxrave.simpmusic.ui.screen.player.content.lineSwapSpec
 import com.maxrave.simpmusic.ui.theme.ArtworkShape
 import com.maxrave.simpmusic.ui.theme.typo
+import com.maxrave.simpmusic.ui.tips.FeatureTip
 import com.maxrave.simpmusic.viewModel.UIEvent
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.from_queue
 import simpmusic.composeapp.generated.resources.live_badge
 import kotlin.math.roundToLong
-import org.koin.compose.koinInject
 
 /** Which body the dock is currently showing. Held by the top-level Apple Music composable. */
 internal enum class AppleMusicView { MAIN, LYRICS, QUEUE }
@@ -462,7 +462,14 @@ internal fun AppleMusicCompactHeader(
                     ExplicitBadge(modifier = Modifier.size(20.dp).padding(end = 4.dp))
                 }
                 Text(
-                    text = if (fromQueue) "${stringResource(Res.string.from_queue)} · ${state.screenData.artistName}" else state.screenData.artistName,
+                    text =
+                        if (fromQueue) {
+                            "${stringResource(
+                                Res.string.from_queue,
+                            )} · ${state.screenData.artistName}"
+                        } else {
+                            state.screenData.artistName
+                        },
                     style = typography.compactArtist,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -1041,15 +1048,11 @@ internal fun AppleMusicBottomCluster(
 ) {
     val localDensity = LocalDensity.current
     Column(modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = topPadding)) {
-        if (getPlatform() == Platform.Android || getPlatform() == Platform.iOS) {
-            AppleMusicPlaybackControls(state = state, actions = actions, typography = typography)
-            Spacer(modifier = Modifier.height(18.dp))
-            deviceVolumeController?.let { controller ->
-                AppleMusicVolumeRow(controller = controller)
-                Spacer(modifier = Modifier.height(24.dp))
-            }
-        } else {
-            Spacer(modifier = Modifier.height(16.dp))
+        AppleMusicPlaybackControls(state = state, actions = actions, typography = typography)
+        Spacer(modifier = Modifier.height(18.dp))
+        deviceVolumeController?.let { controller ->
+            AppleMusicVolumeRow(controller = controller)
+            Spacer(modifier = Modifier.height(24.dp))
         }
         AppleMusicActionRow(
             viewState = viewState,
@@ -1097,9 +1100,9 @@ internal fun AppleMusicBottomCluster(
                         // 8dp, so a device without the indicator keeps a gap and the height never goes negative.
                         (with(localDensity) { WindowInsets.systemBars.getBottom(localDensity).toDp() } - 7.dp).coerceAtLeast(8.dp)
                     } else {
-                    // Room under the caption, above the gesture bar — the owner asked for the whole
-                    // block to sit higher than the bare inset put it.
-                    with(localDensity) { WindowInsets.systemBars.getBottom(localDensity).toDp() } + 36.dp
+                        // Room under the caption, above the gesture bar — the owner asked for the whole
+                        // block to sit higher than the bare inset put it.
+                        with(localDensity) { WindowInsets.systemBars.getBottom(localDensity).toDp() } + 36.dp
                     },
                 ),
         )

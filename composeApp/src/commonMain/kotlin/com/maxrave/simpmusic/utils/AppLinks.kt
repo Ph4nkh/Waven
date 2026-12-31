@@ -21,12 +21,11 @@ package com.maxrave.simpmusic.utils
 
 import com.eygraber.uri.Uri
 import com.maxrave.common.LibraryChipType
-import com.maxrave.simpmusic.Platform
-import com.maxrave.simpmusic.getPlatform
 
 // Every path the deep-link router in App.kt opens; anything else gets its "link not supported" toast.
 // A path added there must be added here too, or no launch banner can point at it.
-private val APP_LINK_PATHS = setOf("notification", "watch", "playlist", "channel", "c", "album", "library", "analytics", "taste", "recognize", LISTEN_TOGETHER_APP_PATH)
+private val APP_LINK_PATHS =
+    setOf("notification", "watch", "playlist", "channel", "c", "album", "library", "analytics", "taste", "recognize", LISTEN_TOGETHER_APP_PATH)
 
 /**
  * Whether the screen a `simpmusic://` link opens exists for this user right now. Analytics, the
@@ -44,7 +43,7 @@ fun isAppLinkAvailable(
     when {
         appPath !in APP_LINK_PATHS -> false
         appPath == "analytics" || appPath == "taste" -> localTrackingOn
-        appPath == "recognize" -> getPlatform() == Platform.Android || getPlatform() == Platform.iOS
+        appPath == "recognize" -> true
         appPath == "library" && libraryTab == LibraryChipType.WRAPPED -> localTrackingOn
         appPath == "library" && libraryTab == LibraryChipType.YOUTUBE_MUSIC_PLAYLIST -> youTubeLoggedIn
         else -> true

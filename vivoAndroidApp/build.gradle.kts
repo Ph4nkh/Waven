@@ -198,3 +198,12 @@ sentry {
     }
     telemetry.set(false)
 }
+
+// Waven artifacts retain the existing application ID for update compatibility.
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            output.outputFileName.set("Waven-vivo-"+variant.name+"-"+output.filters.joinToString("-") { it.identifier }.ifEmpty { "universal" }+".apk")
+        }
+    }
+}

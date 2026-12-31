@@ -21,7 +21,6 @@
 
 package com.maxrave.simpmusic.ui.screen.player.content
 
-import com.maxrave.simpmusic.ui.tips.FeatureTip
 import androidx.compose.animation.Animatable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -123,27 +122,23 @@ import coil3.request.crossfade
 import com.kmpalette.rememberPaletteState
 import com.maxrave.common.Config.MAIN_PLAYER
 import com.maxrave.domain.mediaservice.handler.RepeatState
-import com.maxrave.simpmusic.Platform
 import com.maxrave.simpmusic.expect.ui.MediaPlayerView
 import com.maxrave.simpmusic.expect.ui.MediaPlayerViewWithSubtitle
 import com.maxrave.simpmusic.expect.ui.toImageBitmap
 import com.maxrave.simpmusic.extension.LeftToRight
 import com.maxrave.simpmusic.extension.elapsedLabel
-import com.maxrave.simpmusic.extension.formatDuration
-import com.maxrave.simpmusic.extension.lengthLabel
-import com.maxrave.simpmusic.extension.mouseDragScroll
 import com.maxrave.simpmusic.extension.getColorFromPalette
 import com.maxrave.simpmusic.extension.getScreenSizeInfo
 import com.maxrave.simpmusic.extension.isElementVisible
+import com.maxrave.simpmusic.extension.lengthLabel
 import com.maxrave.simpmusic.extension.parseTimestampToMilliseconds
 import com.maxrave.simpmusic.extension.smoothScrimBrush
 import com.maxrave.simpmusic.extension.titleMarquee
-import com.maxrave.simpmusic.getPlatform
-import com.maxrave.simpmusic.ui.component.LyricText
 import com.maxrave.simpmusic.ui.component.AIBadge
 import com.maxrave.simpmusic.ui.component.DescriptionView
 import com.maxrave.simpmusic.ui.component.ExplicitBadge
 import com.maxrave.simpmusic.ui.component.HeartCheckBox
+import com.maxrave.simpmusic.ui.component.LyricText
 import com.maxrave.simpmusic.ui.component.LyricsOffsetBar
 import com.maxrave.simpmusic.ui.component.LyricsView
 import com.maxrave.simpmusic.ui.component.PlayPauseButton
@@ -173,6 +168,7 @@ import com.maxrave.simpmusic.ui.theme.ArtworkShape
 import com.maxrave.simpmusic.ui.theme.blackMoreOverlay
 import com.maxrave.simpmusic.ui.theme.overlay
 import com.maxrave.simpmusic.ui.theme.typo
+import com.maxrave.simpmusic.ui.tips.FeatureTip
 import com.maxrave.simpmusic.viewModel.LyricsProvider
 import com.maxrave.simpmusic.viewModel.UIEvent
 import kotlinx.coroutines.delay
@@ -448,13 +444,9 @@ fun NowPlayingContentSpotify(
                                                     Modifier
                                                         .fillMaxHeight()
                                                         .then(
-                                                            if (getPlatform() == Platform.Desktop) {
-                                                                Modifier
-                                                            } else {
-                                                                Modifier
-                                                                    .wrapContentWidth(unbounded = true, align = Alignment.CenterHorizontally)
-                                                                    .align(Alignment.Center)
-                                                            },
+                                                            Modifier
+                                                                .wrapContentWidth(unbounded = true, align = Alignment.CenterHorizontally)
+                                                                .align(Alignment.Center),
                                                         ),
                                             )
                                         }
@@ -653,7 +645,10 @@ fun NowPlayingContentSpotify(
                                                         shouldScaleDownSubtitle = true,
                                                         timelineState = state.timelineState,
                                                         lyricsData = state.screenData.lyricsData?.lyrics,
-                                                        translatedLyricsData = state.screenData.lyricsData?.translatedLyrics?.first,
+                                                        translatedLyricsData =
+                                                            state.screenData.lyricsData
+                                                                ?.translatedLyrics
+                                                                ?.first,
                                                         isInPipMode = state.isInPipMode,
                                                         mainTextStyle = typo().bodyLarge,
                                                         translatedTextStyle = typo().bodyMedium,
@@ -1047,18 +1042,14 @@ fun NowPlayingContentSpotify(
                                         state = state,
                                         actions = actions,
                                     )
-                                    if (getPlatform() == Platform.Android || getPlatform() == Platform.iOS) {
-                                        SpotifyPlaybackControls(
-                                            state = state,
-                                            actions = actions,
-                                            sliderModifier =
-                                                Modifier.isElementVisible {
-                                                    actions.onToolbarVisibilityChange(!it && state.isExpanded && state.mainScrollState.value > 0)
-                                                },
-                                        )
-                                    } else {
-                                        Spacer(Modifier.height(16.dp))
-                                    }
+                                    SpotifyPlaybackControls(
+                                        state = state,
+                                        actions = actions,
+                                        sliderModifier =
+                                            Modifier.isElementVisible {
+                                                actions.onToolbarVisibilityChange(!it && state.isExpanded && state.mainScrollState.value > 0)
+                                            },
+                                    )
                                     // List Bottom Buttons - MODIFIED TO ADD PLAYLIST BUTTON
                                     LeftToRight {
                                         Row(
@@ -1339,7 +1330,10 @@ fun NowPlayingContentSpotify(
                                             style = typo().labelMedium,
                                             color = Color.White,
                                         )
-                                        if (state.screenData.lyricsData?.translatedLyrics?.second == LyricsProvider.AI) {
+                                        if (state.screenData.lyricsData
+                                                ?.translatedLyrics
+                                                ?.second == LyricsProvider.AI
+                                        ) {
                                             Spacer(modifier = Modifier.width(8.dp))
                                             AIBadge()
                                         }
@@ -1445,7 +1439,11 @@ fun NowPlayingContentSpotify(
                                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
                                         Text(
                                             text =
-                                                when (state.screenData.lyricsData?.lyrics?.syncType) {
+                                                when (
+                                                    state.screenData.lyricsData
+                                                        ?.lyrics
+                                                        ?.syncType
+                                                ) {
                                                     "LINE_SYNCED" -> stringResource(Res.string.line_synced)
                                                     "RICH_SYNCED" -> stringResource(Res.string.rich_synced)
                                                     else -> stringResource(Res.string.unsynced)
@@ -1623,7 +1621,8 @@ fun NowPlayingContentSpotify(
                                         text =
                                             stringResource(
                                                 Res.string.view_count,
-                                                com.maxrave.simpmusic.extension.formatGroupedNumber(state.screenData.songInfoData?.viewCount),
+                                                com.maxrave.simpmusic.extension
+                                                    .formatGroupedNumber(state.screenData.songInfoData?.viewCount),
                                             ),
                                         style = typo().labelMedium,
                                         color = Color.White,
@@ -1740,7 +1739,7 @@ fun NowPlayingContentSpotify(
                                 )
                                 val artistRowState = rememberLazyListState()
                                 LazyRow(
-                                    modifier = Modifier.mouseDragScroll(artistRowState),
+                                    modifier = Modifier,
                                     state = artistRowState,
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
@@ -1908,7 +1907,7 @@ internal fun NowPlayingTrackInfoRow(
             Spacer(modifier = Modifier.height(3.dp))
             val artistRowState = rememberLazyListState()
             LazyRow(
-                modifier = Modifier.fillMaxWidth().mouseDragScroll(artistRowState),
+                modifier = Modifier.fillMaxWidth(),
                 state = artistRowState,
                 verticalAlignment = Alignment.CenterVertically,
             ) {

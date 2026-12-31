@@ -137,7 +137,7 @@ struct SongEntity {
     @MainActor static func queueNow() async throws -> SongEntity {
         let answer = try await IosSiriKt.iosSiriNowPlaying()
         // Nothing plays yet when Siri has just started the app: `resume` brings back the queue saved last time.
-        if answer.failure == "NOTHING_PLAYING" { return SongEntity(SiriItem(id: queue, title: "SimpMusic", by: "")) }
+        if answer.failure == "NOTHING_PLAYING" { return SongEntity(SiriItem(id: queue, title: "Waven", by: "")) }
         guard let song = try answer.get().first else { throw SiriProblem(reason: "NOTHING_PLAYING") }
         return SongEntity(song, id: queue)
     }

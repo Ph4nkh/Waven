@@ -19,8 +19,6 @@
 
 package com.maxrave.simpmusic.ui.component
 
-import com.maxrave.simpmusic.ui.tips.FeatureTip
-import com.maxrave.simpmusic.ui.navigation.destination.list.PlaylistDestination
 import androidx.compose.animation.Animatable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -40,26 +38,21 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -99,50 +92,34 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.kyant.backdrop.highlight.Highlight
 import com.maxrave.domain.manager.DataStoreManager
-import com.maxrave.simpmusic.Platform
-import com.maxrave.simpmusic.expect.toggleMiniPlayer
 import com.maxrave.simpmusic.expect.ui.PlatformBackdrop
 import com.maxrave.simpmusic.expect.ui.isLyricsBlurSupported
 import com.maxrave.simpmusic.expect.ui.layerBackdrop
 import com.maxrave.simpmusic.expect.ui.rememberBackdrop
 import com.maxrave.simpmusic.extension.KeepScreenOn
 import com.maxrave.simpmusic.extension.LeftToRight
-import com.maxrave.simpmusic.ui.component.queue.QueueBottomSheet
 import com.maxrave.simpmusic.extension.formatDuration
 import com.maxrave.simpmusic.extension.lengthLabel
-import com.maxrave.simpmusic.extension.getScreenSizeInfo
 import com.maxrave.simpmusic.extension.titleMarquee
-import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.component.lyrics.ShareLyricsSheet
 import com.maxrave.simpmusic.ui.component.lyrics.toShareLyricsLines
-import com.maxrave.simpmusic.ui.icon.Close
+import com.maxrave.simpmusic.ui.component.queue.QueueBottomSheet
+import com.maxrave.simpmusic.ui.icon.AvTimer
 import com.maxrave.simpmusic.ui.icon.Info
 import com.maxrave.simpmusic.ui.icon.MoreVert
-import com.maxrave.simpmusic.ui.icon.PictureInPictureAlt
 import com.maxrave.simpmusic.ui.icon.QueueMusic
 import com.maxrave.simpmusic.ui.icon.Share
-import com.maxrave.simpmusic.ui.icon.AvTimer
 import com.maxrave.simpmusic.ui.icon.SimpIcons
-import com.maxrave.simpmusic.ui.icon.VolumeOff
-import com.maxrave.simpmusic.ui.icon.VolumeUp
 import com.maxrave.simpmusic.ui.navigation.destination.list.ArtistDestination
-import com.maxrave.simpmusic.ui.screen.player.content.AppleMusicArtworkBackdrop
-import com.maxrave.simpmusic.ui.screen.player.content.AppleMusicMainTitleRow
+import com.maxrave.simpmusic.ui.navigation.destination.list.PlaylistDestination
 import com.maxrave.simpmusic.ui.screen.player.content.CrossfadeLabel
-import com.maxrave.simpmusic.ui.screen.player.content.ExpressivePlaybackControls
-import com.maxrave.simpmusic.ui.screen.player.content.ExpressiveTrackInfoRow
 import com.maxrave.simpmusic.ui.screen.player.content.HandoverHalo
 import com.maxrave.simpmusic.ui.screen.player.content.NowPlayingContentActions
 import com.maxrave.simpmusic.ui.screen.player.content.NowPlayingContentState
-import com.maxrave.simpmusic.ui.screen.player.content.NowPlayingExpressiveTheme
-import com.maxrave.simpmusic.ui.screen.player.content.NowPlayingTrackInfoRow
-import com.maxrave.simpmusic.ui.screen.player.content.SpotifyPlaybackControls
-import com.maxrave.simpmusic.ui.screen.player.content.applemusic.AppleMusicPlaybackControls
-import com.maxrave.simpmusic.ui.screen.player.content.applemusic.rememberAppleMusicTypography
 import com.maxrave.simpmusic.ui.theme.ArtworkShape
 import com.maxrave.simpmusic.ui.theme.LocalLiquidGlassEnabled
-import com.maxrave.simpmusic.ui.theme.seed
 import com.maxrave.simpmusic.ui.theme.typo
+import com.maxrave.simpmusic.ui.tips.FeatureTip
 import com.maxrave.simpmusic.viewModel.NowPlayingScreenData
 import com.maxrave.simpmusic.viewModel.SharedViewModel
 import com.maxrave.simpmusic.viewModel.UIEvent
@@ -271,20 +248,12 @@ fun FullscreenLyricsContent(
                 }.sortedBy { it.startTimeMs }
         }
 
-    val screenInfo = getScreenSizeInfo()
-    val isDesktop = getPlatform() == Platform.Desktop
-    val isLandscape = isDesktop && screenInfo.wDP > screenInfo.hDP
-    // Glass source for the Desktop chrome. Each layout marks its own background with it, and the
-    // pills are always drawn as siblings of that background — nesting them inside the source is
-    // the render-feedback loop that crashes the RuntimeShader.
     val backdrop = rememberBackdrop(Color.Black)
 
     Box(
         modifier =
             Modifier
                 .fillMaxSize()
-                // The sheet host paints black under this page. The Popup host on Desktop paints
-                // nothing, and the gradient's translucent stops would let the app show through.
                 .background(Color.Black)
                 .clickable(
                     indication = null,
@@ -294,102 +263,122 @@ fun FullscreenLyricsContent(
                     showControlButtons = true
                 },
     ) {
-        if (isLandscape) {
-            FullscreenLyricsLandscape(
-                sharedViewModel = sharedViewModel,
-                color = color,
-                state = state,
-                actions = actions,
-                nowPlayingStyle = nowPlayingStyle,
-                backdrop = backdrop,
-            )
-            if (isDesktop) {
-                FullscreenLyricsDesktopChrome(
-                    sharedViewModel = sharedViewModel,
-                    backdrop = backdrop,
-                    onDismiss = onDismiss,
-                    modifier = Modifier.align(Alignment.TopCenter),
+        Box(modifier = Modifier.fillMaxSize()) {
+            // Animated gradient background, or the artwork one when that setting is on. The glass
+            // source whenever glass is on: the Desktop chrome draws from it, and so does the lyrics
+            // timing button on both platforms.
+            val backgroundModifier = if (LocalLiquidGlassEnabled.current) Modifier.layerBackdrop(backdrop) else Modifier
+            if (animatedBackground) {
+                LyricsFlowBackground(
+                    artwork = screenDataState.bitmap,
+                    videoId = state.videoId,
+                    positionMs = timelineState.current,
+                    playing = controllerState.isPlaying,
+                    modifier = backgroundModifier,
                 )
+            } else {
+                AnimatedLyricsGradientBackground(color = color, modifier = backgroundModifier)
             }
-        } else {
-            Box(modifier = Modifier.fillMaxSize()) {
-                // Animated gradient background, or the artwork one when that setting is on. The glass
-                // source whenever glass is on: the Desktop chrome draws from it, and so does the lyrics
-                // timing button on both platforms.
-                val backgroundModifier = if (LocalLiquidGlassEnabled.current) Modifier.layerBackdrop(backdrop) else Modifier
-                if (animatedBackground) {
-                    LyricsFlowBackground(
-                        artwork = screenDataState.bitmap,
-                        videoId = state.videoId,
-                        positionMs = timelineState.current,
-                        playing = controllerState.isPlaying,
-                        modifier = backgroundModifier,
-                    )
-                } else {
-                    AnimatedLyricsGradientBackground(color = color, modifier = backgroundModifier)
-                }
 
-                // ── Foreground content column ─────────────────────────────────────
-                Column(
+            // ── Foreground content column ─────────────────────────────────────
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(
+                            bottom =
+                                with(localDensity) {
+                                    windowInsets.getBottom(localDensity).toDp()
+                                },
+                            top =
+                                with(localDensity) {
+                                    windowInsets.getTop(localDensity).toDp()
+                                },
+                        ),
+            ) {
+                // New Apple Music Style Header
+                Row(
                     modifier =
                         Modifier
-                            .fillMaxSize()
-                            .padding(
-                                bottom =
-                                    with(localDensity) {
-                                        windowInsets.getBottom(localDensity).toDp()
-                                    },
-                                top =
-                                    with(localDensity) {
-                                        windowInsets.getTop(localDensity).toDp()
-                                    },
-                            ),
+                            .fillMaxWidth()
+                            .padding(horizontal = 36.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (isDesktop) {
-                        FullscreenLyricsDesktopChrome(
-                            sharedViewModel = sharedViewModel,
-                            backdrop = backdrop,
-                            onDismiss = onDismiss,
-                        )
-                    }
-
-                    // New Apple Music Style Header
-                    Row(
+                    // Song Poster (Small, Top Left)
+                    AsyncImage(
+                        model =
+                            ImageRequest
+                                .Builder(LocalPlatformContext.current)
+                                .data(screenDataState.thumbnailURL)
+                                .crossfade(300)
+                                .diskCachePolicy(CachePolicy.ENABLED)
+                                .diskCacheKey(screenDataState.thumbnailURL)
+                                .build(),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
                         modifier =
                             Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 36.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                                .size(45.dp)
+                                .clip(ArtworkShape),
+                    )
+
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    // Song Info Column
+                    Column(
+                        modifier = Modifier.weight(1f),
                     ) {
-                        // Song Poster (Small, Top Left)
-                        AsyncImage(
-                            model =
-                                ImageRequest
-                                    .Builder(LocalPlatformContext.current)
-                                    .data(screenDataState.thumbnailURL)
-                                    .crossfade(300)
-                                    .diskCachePolicy(CachePolicy.ENABLED)
-                                    .diskCacheKey(screenDataState.thumbnailURL)
-                                    .build(),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
+                        // Song Name
+                        Text(
+                            text = screenDataState.nowPlayingTitle,
+                            style = typo().labelSmall,
+                            color = Color.White,
+                            maxLines = 1,
                             modifier =
                                 Modifier
-                                    .size(45.dp)
-                                    .clip(ArtworkShape),
+                                    .titleMarquee(
+                                        iterations = Int.MAX_VALUE,
+                                        animationMode = MarqueeAnimationMode.Immediately,
+                                    ).focusable(),
                         )
 
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Spacer(modifier = Modifier.height(2.dp))
 
-                        // Song Info Column
-                        Column(
-                            modifier = Modifier.weight(1f),
+                        // Artist Name with Explicit Badge
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier =
+                                Modifier.clickable {
+                                    coroutineScope.launch {
+                                        val song = sharedViewModel.nowPlayingState.value?.songEntity
+                                        (
+                                            song?.artistId?.firstOrNull()?.takeIf { it.isNotEmpty() }
+                                                ?: screenDataState.songInfoData?.authorId
+                                        )?.let { channelId ->
+                                            // The host animates its own exit: the sheet hides
+                                            // before it leaves composition, the Popup just closes.
+                                            onDismiss()
+                                            navController.navigate(
+                                                ArtistDestination(
+                                                    channelId = channelId,
+                                                ),
+                                            )
+                                        }
+                                    }
+                                },
                         ) {
-                            // Song Name
+                            if (screenDataState.isExplicit) {
+                                ExplicitBadge(
+                                    modifier =
+                                        Modifier
+                                            .size(16.dp)
+                                            .padding(end = 4.dp),
+                                )
+                            }
                             Text(
-                                text = screenDataState.nowPlayingTitle,
-                                style = typo().labelSmall,
-                                color = Color.White,
+                                text = screenDataState.artistName,
+                                style = typo().bodySmall,
+                                color = Color.White.copy(alpha = 0.7f),
                                 maxLines = 1,
                                 modifier =
                                     Modifier
@@ -398,371 +387,329 @@ fun FullscreenLyricsContent(
                                             animationMode = MarqueeAnimationMode.Immediately,
                                         ).focusable(),
                             )
+                        }
+                    }
 
-                            Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
 
-                            // Artist Name with Explicit Badge
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier =
-                                    Modifier.clickable {
-                                        coroutineScope.launch {
-                                            val song = sharedViewModel.nowPlayingState.value?.songEntity
-                                            (
-                                                song?.artistId?.firstOrNull()?.takeIf { it.isNotEmpty() }
-                                                    ?: screenDataState.songInfoData?.authorId
-                                            )?.let { channelId ->
-                                                // The host animates its own exit: the sheet hides
-                                                // before it leaves composition, the Popup just closes.
-                                                onDismiss()
-                                                navController.navigate(
-                                                    ArtistDestination(
-                                                        channelId = channelId,
-                                                    ),
-                                                )
-                                            }
-                                        }
-                                    },
+                    // Like Button (Heart)
+                    HeartCheckBox(
+                        checked = controllerState.isLiked,
+                        size = 28,
+                    ) {
+                        sharedViewModel.onUIEvent(UIEvent.ToggleLike)
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    // Share lyrics — only when there are lyrics to share.
+                    if (screenDataState.lyricsData != null) {
+                        FeatureTip("lyrics_share") {
+                            IconButton(
+                                onClick = { showShareLyricsSheet = true },
                             ) {
-                                if (screenDataState.isExplicit) {
-                                    ExplicitBadge(
-                                        modifier =
-                                            Modifier
-                                                .size(16.dp)
-                                                .padding(end = 4.dp),
-                                    )
-                                }
-                                Text(
-                                    text = screenDataState.artistName,
-                                    style = typo().bodySmall,
-                                    color = Color.White.copy(alpha = 0.7f),
-                                    maxLines = 1,
-                                    modifier =
-                                        Modifier
-                                            .titleMarquee(
-                                                iterations = Int.MAX_VALUE,
-                                                animationMode = MarqueeAnimationMode.Immediately,
-                                            ).focusable(),
+                                Icon(
+                                    imageVector = SimpIcons.Share,
+                                    contentDescription = stringResource(Res.string.share_lyrics),
+                                    tint = Color.White,
                                 )
                             }
                         }
-
-                        Spacer(modifier = Modifier.width(12.dp))
-
-                        // Like Button (Heart)
-                        HeartCheckBox(
-                            checked = controllerState.isLiked,
-                            size = 28,
-                        ) {
-                            sharedViewModel.onUIEvent(UIEvent.ToggleLike)
-                        }
-
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        // Share lyrics — only when there are lyrics to share.
-                        if (screenDataState.lyricsData != null) {
-                            FeatureTip("lyrics_share") {
-                                IconButton(
-                                    onClick = { showShareLyricsSheet = true },
-                                ) {
-                                    Icon(
-                                        imageVector = SimpIcons.Share,
-                                        contentDescription = stringResource(Res.string.share_lyrics),
-                                        tint = Color.White,
-                                    )
-                                }
-                            }
-                        }
-
-                        // Three Dot Menu
-                        IconButton(
-                            onClick = { showNowPlayingSheet = true },
-                        ) {
-                            Icon(
-                                imageVector = SimpIcons.MoreVert,
-                                contentDescription = "",
-                                tint = Color.White,
-                            )
-                        }
                     }
 
-                    // Lyrics Content - Expands when controls are hidden
-                    Box(
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .fillMaxWidth()
-                                // Same TOTAL gutter either way, just split differently. The Apple
-                                // renderer applies AppleMusicLyricPaddingX itself so its blur has
-                                // margin to spill into, so the sheet contributes the remainder — the
-                                // text still lines up with this screen's header and slider. Dropping
-                                // the sheet's side to zero (which this did for one revision) left the
-                                // lyrics sitting further out than everything else on the page.
-                                .padding(
-                                    horizontal =
-                                        if (fullscreenAppleLyrics) {
-                                            FULLSCREEN_LYRICS_GUTTER - AppleMusicLyricPaddingX
-                                        } else {
-                                            FULLSCREEN_LYRICS_GUTTER
-                                        },
-                                ),
+                    // Three Dot Menu
+                    IconButton(
+                        onClick = { showNowPlayingSheet = true },
                     ) {
-                        FullscreenLyricsList(
-                            lyricsData = screenDataState.lyricsData,
-                            sharedViewModel = sharedViewModel,
-                            color = color,
-                            backdrop = backdrop,
+                        Icon(
+                            imageVector = SimpIcons.MoreVert,
+                            contentDescription = "",
+                            tint = Color.White,
                         )
                     }
+                }
 
-                    // Progress Bar and Time - Always visible
-                    LeftToRight {
-                        Column {
-                            // Real Slider
+                // Lyrics Content - Expands when controls are hidden
+                Box(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            // Same TOTAL gutter either way, just split differently. The Apple
+                            // renderer applies AppleMusicLyricPaddingX itself so its blur has
+                            // margin to spill into, so the sheet contributes the remainder — the
+                            // text still lines up with this screen's header and slider. Dropping
+                            // the sheet's side to zero (which this did for one revision) left the
+                            // lyrics sitting further out than everything else on the page.
+                            .padding(
+                                horizontal =
+                                    if (fullscreenAppleLyrics) {
+                                        FULLSCREEN_LYRICS_GUTTER - AppleMusicLyricPaddingX
+                                    } else {
+                                        FULLSCREEN_LYRICS_GUTTER
+                                    },
+                            ),
+                ) {
+                    FullscreenLyricsList(
+                        lyricsData = screenDataState.lyricsData,
+                        sharedViewModel = sharedViewModel,
+                        color = color,
+                        backdrop = backdrop,
+                    )
+                }
+
+                // Progress Bar and Time - Always visible
+                LeftToRight {
+                    Column {
+                        // Real Slider
+                        Box(
+                            Modifier
+                                .padding(
+                                    top = 15.dp,
+                                ).padding(horizontal = 40.dp),
+                        ) {
                             Box(
-                                Modifier
-                                    .padding(
-                                        top = 15.dp,
-                                    ).padding(horizontal = 40.dp),
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .height(24.dp),
+                                contentAlignment = Alignment.Center,
                             ) {
-                                Box(
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .height(24.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Crossfade(timelineState.loading) {
-                                        if (it) {
-                                            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-                                                LinearProgressIndicator(
-                                                    modifier =
-                                                        Modifier
-                                                            .fillMaxWidth()
-                                                            .height(4.dp)
-                                                            .padding(
-                                                                horizontal = 3.dp,
-                                                            ).clip(
-                                                                RoundedCornerShape(8.dp),
-                                                            ),
-                                                    color = Color.Gray,
-                                                    trackColor = Color.DarkGray,
-                                                    strokeCap = StrokeCap.Round,
-                                                )
-                                            }
-                                        } else {
-                                            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-                                                LinearProgressIndicator(
-                                                    progress = { timelineState.bufferedPercent.toFloat() / 100 },
-                                                    modifier =
-                                                        Modifier
-                                                            .fillMaxWidth()
-                                                            .height(4.dp)
-                                                            .padding(
-                                                                horizontal = 3.dp,
-                                                            ).clip(
-                                                                RoundedCornerShape(8.dp),
-                                                            ),
-                                                    color = Color.Gray,
-                                                    trackColor = Color.DarkGray,
-                                                    strokeCap = StrokeCap.Round,
-                                                    drawStopIndicator = {},
-                                                )
-                                            }
+                                Crossfade(timelineState.loading) {
+                                    if (it) {
+                                        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                                            LinearProgressIndicator(
+                                                modifier =
+                                                    Modifier
+                                                        .fillMaxWidth()
+                                                        .height(4.dp)
+                                                        .padding(
+                                                            horizontal = 3.dp,
+                                                        ).clip(
+                                                            RoundedCornerShape(8.dp),
+                                                        ),
+                                                color = Color.Gray,
+                                                trackColor = Color.DarkGray,
+                                                strokeCap = StrokeCap.Round,
+                                            )
+                                        }
+                                    } else {
+                                        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                                            LinearProgressIndicator(
+                                                progress = { timelineState.bufferedPercent.toFloat() / 100 },
+                                                modifier =
+                                                    Modifier
+                                                        .fillMaxWidth()
+                                                        .height(4.dp)
+                                                        .padding(
+                                                            horizontal = 3.dp,
+                                                        ).clip(
+                                                            RoundedCornerShape(8.dp),
+                                                        ),
+                                                color = Color.Gray,
+                                                trackColor = Color.DarkGray,
+                                                strokeCap = StrokeCap.Round,
+                                                drawStopIndicator = {},
+                                            )
                                         }
                                     }
                                 }
-                                CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-                                    ValueSlider(
-                                        // Fraction, not 0..100 — see the note in NowPlayingScreen:
-                                        // material3 alpha25 drops valueRange on its binary-compatibility
-                                        // overload.
-                                        value = state.sliderHandover.shown(sliderValue / 100f),
-                                        onValueChange = {
-                                            state.sliderHandover.stop()
-                                            sharedViewModel.onUIEvent(
-                                                UIEvent.UpdateProgress(it * 100f),
+                            }
+                            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                                ValueSlider(
+                                    // Fraction, not 0..100 — see the note in NowPlayingScreen:
+                                    // material3 alpha25 drops valueRange on its binary-compatibility
+                                    // overload.
+                                    value = state.sliderHandover.shown(sliderValue / 100f),
+                                    onValueChange = {
+                                        state.sliderHandover.stop()
+                                        sharedViewModel.onUIEvent(
+                                            UIEvent.UpdateProgress(it * 100f),
+                                        )
+                                    },
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .padding(top = 3.dp)
+                                            .align(
+                                                Alignment.TopCenter,
+                                            ),
+                                    track = { sliderState ->
+                                        Box(contentAlignment = Alignment.CenterStart) {
+                                            HandoverHalo(
+                                                state.sliderHandover,
+                                                fraction = sliderValue / 100f,
+                                                height = 5.dp,
+                                                light = state.crossfadeLight,
                                             )
-                                        },
-                                        modifier =
-                                            Modifier
-                                                .fillMaxWidth()
-                                                .padding(top = 3.dp)
-                                                .align(
-                                                    Alignment.TopCenter,
-                                                ),
-                                        track = { sliderState ->
-                                            Box(contentAlignment = Alignment.CenterStart) {
-                                                HandoverHalo(state.sliderHandover, fraction = sliderValue / 100f, height = 5.dp, light = state.crossfadeLight)
-                                                SliderDefaults.Track(
-                                                    modifier =
-                                                        Modifier
-                                                            .height(5.dp),
-                                                    enabled = true,
-                                                    sliderState = sliderState,
-                                                    colors =
-                                                        SliderDefaults.colors().copy(
-                                                            thumbColor = Color.White,
-                                                            activeTrackColor = Color.White,
-                                                            inactiveTrackColor = Color.Transparent,
-                                                        ),
-                                                    thumbTrackGapSize = 0.dp,
-                                                    drawTick = { _, _ -> },
-                                                    drawStopIndicator = null,
-                                                )
-                                            }
-                                        },
-                                        thumb = {
-                                            SliderDefaults.Thumb(
+                                            SliderDefaults.Track(
                                                 modifier =
                                                     Modifier
-                                                        .height(18.dp)
-                                                        .width(8.dp)
-                                                        .padding(
-                                                            vertical = 4.dp,
-                                                        ),
-                                                thumbSize = DpSize(8.dp, 8.dp),
-                                                interactionSource =
-                                                    remember {
-                                                        MutableInteractionSource()
-                                                    },
+                                                        .height(5.dp),
+                                                enabled = true,
+                                                sliderState = sliderState,
                                                 colors =
                                                     SliderDefaults.colors().copy(
                                                         thumbColor = Color.White,
                                                         activeTrackColor = Color.White,
                                                         inactiveTrackColor = Color.Transparent,
                                                     ),
-                                                enabled = true,
+                                                thumbTrackGapSize = 0.dp,
+                                                drawTick = { _, _ -> },
+                                                drawStopIndicator = null,
                                             )
-                                        },
-                                    )
-                                }
-                            }
-                            LazyColumn {
-                                item {
-                                    // Time Layout
-                                    Row(
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 40.dp),
-                                    ) {
-                                        Text(
-                                            text = if (timelineState.isLive) "" else formatDuration(timelineState.current),
-                                            style = typo().bodyMedium,
-                                            modifier = Modifier.weight(1f),
-                                            textAlign = TextAlign.Left,
-                                        )
-                                        CrossfadeLabel(
-                                            crossfading = timelineState.isCrossfading,
-                                            outgoingCover = state.outgoingCover,
-                                            incomingCover = state.incomingCover,
-                                            style = typo().bodyMedium,
-                                            light = state.crossfadeLight,
-                                        )
-                                        Text(
-                                            text = timelineState.lengthLabel(),
-                                            style = typo().bodyMedium,
-                                            modifier = Modifier.weight(1f),
-                                            textAlign = TextAlign.Right,
-                                        )
-                                    }
-
-                                    Spacer(
-                                        modifier =
-                                            Modifier
-                                                .fillMaxWidth()
-                                                .height(5.dp),
-                                    )
-                                }
-
-                                item {
-                                    // Control Buttons - Animated visibility
-                                    AnimatedVisibility(
-                                        visible = showControlButtons,
-                                        enter =
-                                            expandVertically(
-                                                tween(300),
-                                            ),
-                                        exit =
-                                            shrinkVertically(
-                                                tween(300),
-                                            ),
-                                    ) {
-                                        PlayerControlLayout(controllerState) {
-                                            sharedViewModel.onUIEvent(it)
                                         }
-                                    }
-                                    AnimatedVisibility(
-                                        visible = showControlButtons,
-                                        enter =
-                                            expandVertically(
-                                                tween(300),
-                                            ),
-                                        exit =
-                                            shrinkVertically(
-                                                tween(300),
-                                            ),
-                                    ) {
-                                        // List Bottom Buttons
-                                        Box(
+                                    },
+                                    thumb = {
+                                        SliderDefaults.Thumb(
                                             modifier =
                                                 Modifier
-                                                    .height(32.dp)
-                                                    .fillMaxWidth()
-                                                    .padding(horizontal = 40.dp),
+                                                    .height(18.dp)
+                                                    .width(8.dp)
+                                                    .padding(
+                                                        vertical = 4.dp,
+                                                    ),
+                                            thumbSize = DpSize(8.dp, 8.dp),
+                                            interactionSource =
+                                                remember {
+                                                    MutableInteractionSource()
+                                                },
+                                            colors =
+                                                SliderDefaults.colors().copy(
+                                                    thumbColor = Color.White,
+                                                    activeTrackColor = Color.White,
+                                                    inactiveTrackColor = Color.Transparent,
+                                                ),
+                                            enabled = true,
+                                        )
+                                    },
+                                )
+                            }
+                        }
+                        LazyColumn {
+                            item {
+                                // Time Layout
+                                Row(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 40.dp),
+                                ) {
+                                    Text(
+                                        text = if (timelineState.isLive) "" else formatDuration(timelineState.current),
+                                        style = typo().bodyMedium,
+                                        modifier = Modifier.weight(1f),
+                                        textAlign = TextAlign.Left,
+                                    )
+                                    CrossfadeLabel(
+                                        crossfading = timelineState.isCrossfading,
+                                        outgoingCover = state.outgoingCover,
+                                        incomingCover = state.incomingCover,
+                                        style = typo().bodyMedium,
+                                        light = state.crossfadeLight,
+                                    )
+                                    Text(
+                                        text = timelineState.lengthLabel(),
+                                        style = typo().bodyMedium,
+                                        modifier = Modifier.weight(1f),
+                                        textAlign = TextAlign.Right,
+                                    )
+                                }
+
+                                Spacer(
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .height(5.dp),
+                                )
+                            }
+
+                            item {
+                                // Control Buttons - Animated visibility
+                                AnimatedVisibility(
+                                    visible = showControlButtons,
+                                    enter =
+                                        expandVertically(
+                                            tween(300),
+                                        ),
+                                    exit =
+                                        shrinkVertically(
+                                            tween(300),
+                                        ),
+                                ) {
+                                    PlayerControlLayout(controllerState) {
+                                        sharedViewModel.onUIEvent(it)
+                                    }
+                                }
+                                AnimatedVisibility(
+                                    visible = showControlButtons,
+                                    enter =
+                                        expandVertically(
+                                            tween(300),
+                                        ),
+                                    exit =
+                                        shrinkVertically(
+                                            tween(300),
+                                        ),
+                                ) {
+                                    // List Bottom Buttons
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .height(32.dp)
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 40.dp),
+                                    ) {
+                                        IconButton(
+                                            modifier =
+                                                Modifier
+                                                    .size(24.dp)
+                                                    .aspectRatio(1f)
+                                                    .align(Alignment.CenterStart)
+                                                    .clip(
+                                                        CircleShape,
+                                                    ),
+                                            onClick = {
+                                                showInfoBottomSheet = true
+                                                showControlButtons = true
+                                            },
                                         ) {
+                                            Icon(imageVector = SimpIcons.Info, tint = Color.White, contentDescription = "")
+                                        }
+                                        Row(
+                                            Modifier.align(Alignment.CenterEnd),
+                                        ) {
+                                            Spacer(modifier = Modifier.size(8.dp))
                                             IconButton(
                                                 modifier =
                                                     Modifier
                                                         .size(24.dp)
                                                         .aspectRatio(1f)
-                                                        .align(Alignment.CenterStart)
                                                         .clip(
                                                             CircleShape,
                                                         ),
                                                 onClick = {
-                                                    showInfoBottomSheet = true
+                                                    showQueueBottomSheet = true
                                                     showControlButtons = true
                                                 },
                                             ) {
-                                                Icon(imageVector = SimpIcons.Info, tint = Color.White, contentDescription = "")
-                                            }
-                                            Row(
-                                                Modifier.align(Alignment.CenterEnd),
-                                            ) {
-                                                Spacer(modifier = Modifier.size(8.dp))
-                                                IconButton(
-                                                    modifier =
-                                                        Modifier
-                                                            .size(24.dp)
-                                                            .aspectRatio(1f)
-                                                            .clip(
-                                                                CircleShape,
-                                                            ),
-                                                    onClick = {
-                                                        showQueueBottomSheet = true
-                                                        showControlButtons = true
-                                                    },
-                                                ) {
-                                                    Icon(
-                                                        imageVector = SimpIcons.QueueMusic,
-                                                        tint = Color.White,
-                                                        contentDescription = "",
-                                                    )
-                                                }
+                                                Icon(
+                                                    imageVector = SimpIcons.QueueMusic,
+                                                    tint = Color.White,
+                                                    contentDescription = "",
+                                                )
                                             }
                                         }
-                                        Spacer(modifier = Modifier.height(20.dp))
                                     }
+                                    Spacer(modifier = Modifier.height(20.dp))
                                 }
                             }
                         }
                     }
+                }
 
-                    // When control buttons are hidden, add spacer to maintain proper spacing
-                    if (!showControlButtons) {
-                        Spacer(modifier = Modifier.height(20.dp))
-                    }
+                // When control buttons are hidden, add spacer to maintain proper spacing
+                if (!showControlButtons) {
+                    Spacer(modifier = Modifier.height(20.dp))
                 }
             }
         }
@@ -837,325 +784,6 @@ fun FullscreenLyricsContent(
     }
 }
 
-/**
- * Landscape: the artwork with the current Now Playing style's track row and playback controls under
- * it on the left, the lyrics on the right. Only the row and the controls come from the style — its
- * action row (info, cast, queue…) stays on the Now Playing page.
- */
-@Composable
-private fun FullscreenLyricsLandscape(
-    sharedViewModel: SharedViewModel,
-    color: Color,
-    state: NowPlayingContentState,
-    actions: NowPlayingContentActions,
-    nowPlayingStyle: String,
-    backdrop: PlatformBackdrop,
-) {
-    val localDensity = LocalDensity.current
-    Box(modifier = Modifier.fillMaxSize()) {
-        // The glass backdrop source. The Desktop chrome drawn over this layout is a sibling of this
-        // whole Box, never a child of it.
-        Box(modifier = Modifier.fillMaxSize().layerBackdrop(backdrop)) {
-            if (nowPlayingStyle == DataStoreManager.NOW_PLAYING_STYLE_APPLE_MUSIC) {
-                // The same seed rule the Apple Music page applies: the shell's colour starts on black
-                // and only turns into the palette colour once the palette resolves.
-                val paletteColor = state.startColor.value
-                // Switches to the animated background by itself when that setting is on.
-                AppleMusicArtworkBackdrop(
-                    state = state,
-                    actions = actions,
-                    seedColor = if (paletteColor == Color.Black) seed else paletteColor,
-                )
-            } else if (rememberAnimatedLyricsBackground()) {
-                LyricsFlowBackground(
-                    artwork = state.screenData.bitmap,
-                    videoId = state.videoId,
-                    positionMs = state.timelineState.current,
-                    playing = state.controllerState.isPlaying,
-                )
-            } else {
-                AnimatedLyricsGradientBackground(color = color)
-            }
-        }
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(
-                        top =
-                            if (getPlatform() == Platform.Desktop) {
-                                LANDSCAPE_DESKTOP_TOP_PADDING
-                            } else {
-                                LANDSCAPE_ANDROID_TOP_PADDING +
-                                    with(localDensity) { WindowInsets.statusBars.getTop(localDensity).toDp() }
-                            },
-                        bottom = LANDSCAPE_BOTTOM_PADDING,
-                    ),
-        ) {
-            Box(
-                modifier =
-                    Modifier
-                        .weight(0.45f)
-                        .fillMaxHeight(),
-                contentAlignment = Alignment.Center,
-            ) {
-                BoxWithConstraints {
-                    val artworkSize = minOf(maxWidth * 0.75f, maxHeight * 0.5f, LANDSCAPE_ARTWORK_MAX_SIZE)
-                    Column(
-                        modifier =
-                            Modifier
-                                // Every style row carries its own 20dp side gutters, so a column
-                                // 40dp wider than the artwork lines the rows up with its edges.
-                                .width(artworkSize + 40.dp)
-                                // A short landscape window — a phone on its side — cannot fit the
-                                // artwork, the row and the transport at once. Scrolling keeps every
-                                // control full size where the column would otherwise squash the last.
-                                .verticalScroll(rememberScrollState()),
-                    ) {
-                        var artworkUrl by remember(state.screenData.thumbnailURL) { mutableStateOf(state.screenData.thumbnailURL) }
-                        AsyncImage(
-                            model =
-                                ImageRequest
-                                    .Builder(LocalPlatformContext.current)
-                                    .data(artworkUrl)
-                                    .diskCachePolicy(CachePolicy.ENABLED)
-                                    .diskCacheKey(artworkUrl)
-                                    .crossfade(300)
-                                    .build(),
-                            placeholder = rememberHolderPainter(),
-                            error = rememberHolderPainter(),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            // Same fallback the player's artwork carries: maxresdefault is missing
-                            // for plenty of videos.
-                            onError = {
-                                val fallback = artworkUrl?.replace("maxresdefault", "hqdefault")
-                                if (fallback != null && fallback != artworkUrl) artworkUrl = fallback
-                            },
-                            modifier =
-                                Modifier
-                                    .padding(horizontal = 20.dp)
-                                    .size(artworkSize)
-                                    .clip(ArtworkShape),
-                        )
-                        Spacer(modifier = Modifier.height(20.dp))
-                        when (nowPlayingStyle) {
-                            DataStoreManager.NOW_PLAYING_STYLE_M3_EXPRESSIVE ->
-                                NowPlayingExpressiveTheme(state = state) {
-                                    Column {
-                                        ExpressiveTrackInfoRow(
-                                            state = state,
-                                            actions = actions,
-                                            showCanvasThumbnail = false,
-                                        )
-                                        // Shuffle and repeat live in the connected group on Now
-                                        // Playing, which this page leaves out — so the transport
-                                        // carries them here.
-                                        ExpressivePlaybackControls(
-                                            state = state,
-                                            actions = actions,
-                                            showShuffleAndRepeat = true,
-                                        )
-                                    }
-                                }
-
-                            DataStoreManager.NOW_PLAYING_STYLE_APPLE_MUSIC -> {
-                                val typography = rememberAppleMusicTypography()
-                                AppleMusicMainTitleRow(state = state, actions = actions, typography = typography)
-                                Spacer(modifier = Modifier.height(16.dp))
-                                // The gutter and top inset AppleMusicBottomCluster gives these
-                                // controls on the Now Playing page; the controls leave both to
-                                // their Column.
-                                Column(
-                                    modifier =
-                                        Modifier
-                                            .padding(horizontal = 20.dp)
-                                            .padding(top = 8.dp),
-                                ) {
-                                    // Apple's own desktop player puts shuffle and repeat at the
-                                    // two ends of this row; Now Playing keeps them in the queue.
-                                    AppleMusicPlaybackControls(
-                                        state = state,
-                                        actions = actions,
-                                        typography = typography,
-                                        showShuffleAndRepeat = true,
-                                    )
-                                }
-                            }
-
-                            else -> {
-                                NowPlayingTrackInfoRow(
-                                    state = state,
-                                    actions = actions,
-                                    showCanvasThumbnail = false,
-                                )
-                                SpotifyPlaybackControls(state = state, actions = actions)
-                            }
-                        }
-                    }
-                }
-            }
-            Box(
-                modifier =
-                    Modifier
-                        .weight(0.55f)
-                        .fillMaxHeight()
-                        .padding(end = 32.dp),
-            ) {
-                FullscreenLyricsList(
-                    lyricsData = state.screenData.lyricsData,
-                    sharedViewModel = sharedViewModel,
-                    color = color,
-                    backdrop = backdrop,
-                )
-            }
-        }
-    }
-}
-
-/**
- * Desktop's way out of the page, plus the two controls it covers up. There is no sheet to drag
- * away and no back gesture there, and the page sits over the capsule that normally carries the
- * mini-player switch and the volume.
- */
-@Composable
-private fun FullscreenLyricsDesktopChrome(
-    sharedViewModel: SharedViewModel,
-    backdrop: PlatformBackdrop,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val controllerState by sharedViewModel.controllerState.collectAsStateWithLifecycle()
-
-    // The Desktop capsule's volume state machine (MiniPlayer), unchanged.
-    var isVolumeSliding by rememberSaveable {
-        mutableStateOf(false)
-    }
-    var volumeValue by rememberSaveable {
-        mutableFloatStateOf(0f)
-    }
-    LaunchedEffect(key1 = controllerState, key2 = isVolumeSliding) {
-        if (!isVolumeSliding) {
-            volumeValue = controllerState.volume
-        }
-    }
-    // Remembers the level to come back to when unmuting, so the button restores
-    // what the user was listening at instead of jumping to full volume.
-    // Starting muted leaves nothing to restore, so full volume stays the fallback.
-    var previousVolumeValue by rememberSaveable {
-        mutableFloatStateOf(controllerState.volume.takeIf { it > 0f } ?: 1f)
-    }
-    LaunchedEffect(controllerState.volume) {
-        if (controllerState.volume > 0f) {
-            previousVolumeValue = controllerState.volume
-        }
-    }
-
-    Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(
-            modifier =
-                Modifier
-                    .height(48.dp)
-                    .liquidGlass(backdrop, RoundedCornerShape(24.dp)),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onDismiss) {
-                Icon(imageVector = SimpIcons.Close, contentDescription = "", tint = Color.White)
-            }
-            IconButton(onClick = { toggleMiniPlayer() }) {
-                Icon(
-                    imageVector = SimpIcons.PictureInPictureAlt,
-                    contentDescription = "Mini Player",
-                    tint = Color.White,
-                )
-            }
-        }
-        Spacer(modifier = Modifier.weight(1f))
-        Row(
-            modifier =
-                Modifier
-                    .height(48.dp)
-                    // Static glass: the press swell scales the whole pill, which would slide the
-                    // slider out from under a pointer that is dragging it.
-                    .liquidGlass(backdrop, RoundedCornerShape(24.dp), interactive = false)
-                    .padding(end = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(
-                onClick = {
-                    // Toggle mute/unmute
-                    if (controllerState.volume > 0f) {
-                        sharedViewModel.onUIEvent(UIEvent.UpdateVolume(0f))
-                    } else {
-                        sharedViewModel.onUIEvent(
-                            UIEvent.UpdateVolume(previousVolumeValue.coerceIn(0.1f, 1f)),
-                        )
-                    }
-                },
-            ) {
-                Icon(
-                    imageVector =
-                        if (controllerState.volume > 0f) {
-                            SimpIcons.VolumeUp
-                        } else {
-                            SimpIcons.VolumeOff
-                        },
-                    tint = Color.White,
-                    contentDescription = if (controllerState.volume > 0f) "Mute" else "Unmute",
-                )
-            }
-            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-                ValueSlider(
-                    value = volumeValue,
-                    onValueChangeFinished = {
-                        isVolumeSliding = false
-                        sharedViewModel.onUIEvent(
-                            UIEvent.UpdateVolume(volumeValue.coerceIn(0f, 1f)),
-                        )
-                    },
-                    onValueChange = {
-                        isVolumeSliding = true
-                        volumeValue = it
-                    },
-                    valueRange = 0f..1f,
-                    modifier = Modifier.width(CHROME_VOLUME_SLIDER_WIDTH),
-                    track = { sliderState ->
-                        SliderDefaults.Track(
-                            modifier =
-                                Modifier
-                                    .height(4.dp),
-                            enabled = true,
-                            sliderState = sliderState,
-                            colors =
-                                SliderDefaults.colors().copy(
-                                    thumbColor = Color.White,
-                                    activeTrackColor = Color.White,
-                                    inactiveTrackColor = Color.White.copy(alpha = 0.3f),
-                                ),
-                            thumbTrackGapSize = 0.dp,
-                            drawTick = { _, _ -> },
-                            drawStopIndicator = null,
-                        )
-                    },
-                    thumb = {
-                        // No thumb, as on the capsule's volume slider — the active/inactive split
-                        // marks the level.
-                        Spacer(Modifier.size(0.dp))
-                    },
-                )
-            }
-        }
-    }
-}
-
-// The lyrics themselves, or the "unavailable" line when the track has none. The portrait and
-// landscape layouts show exactly the same thing, only boxed differently.
 @Composable
 private fun FullscreenLyricsList(
     lyricsData: NowPlayingScreenData.LyricsData?,

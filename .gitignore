@@ -28,7 +28,6 @@ ign.md
 sentry.properties
 /composeApp/build/
 /composeApp/cache/
-/composeApp/kcef-bundle/
 /.mcp.json
 /.claude/settings.local.json
 /androidApp/build/
@@ -37,26 +36,10 @@ sentry.properties
 /lastfm/build/
 /lastfm-empty/build/
 /iosFramework/build/
-# libmpv native libraries (downloaded by `./gradlew :composeApp:mpvSetupAll`)
-/mpv-natives/
 # Agent scratch state. NOT anchored to the repo root: agents drop .omc/ next to
 # whatever directory they happen to be working in, which is how 21 of these ended
 # up committed under composeApp/src/.
 .omc/
-/desktopApp/build/
-/desktopServer/build/
-# This machine's cargo paths for desktopRust/run.sh
-/desktopRust/toolchain.local.sh
-# The Rust app built on one Mac, for desktopRust/run.sh on another
-/desktopRust/prebuilt/
-# What desktopRust/build.sh makes, and cargo's own folder
-/desktopRust/dist/
-/desktopRust/target/
-/desktopRust/mcp/target/
-# Conveyor auto-generated config (run `./gradlew :desktopApp:writeConveyorConfig`)
-/desktopApp/generated.conveyor.conf
-# Conveyor output directory
-/output/
 /.openidea/
 # What Xcode keeps for one user
 xcuserdata/

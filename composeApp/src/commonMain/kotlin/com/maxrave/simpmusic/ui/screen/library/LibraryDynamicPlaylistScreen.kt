@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -38,10 +37,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
@@ -60,7 +59,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.maxrave.common.Config
@@ -72,19 +70,18 @@ import com.maxrave.domain.mediaservice.handler.QueueData
 import com.maxrave.domain.utils.LocalResource
 import com.maxrave.domain.utils.toArrayListTrack
 import com.maxrave.domain.utils.toTrack
-import com.maxrave.simpmusic.expect.ui.DesktopMiniPlayerClearance
-import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
 import com.maxrave.simpmusic.extension.getStringBlocking
 import com.maxrave.simpmusic.extension.ultraThinBarStyle
-import com.maxrave.simpmusic.ui.component.SearchBarExit
-import com.maxrave.simpmusic.ui.component.SearchBarEnter
 import com.maxrave.simpmusic.ui.component.AddToPlaylistModalBottomSheet
 import com.maxrave.simpmusic.ui.component.ArtistFullWidthItems
 import com.maxrave.simpmusic.ui.component.CreateLocalPlaylistSheet
+import com.maxrave.simpmusic.ui.component.DownloadStatusCard
 import com.maxrave.simpmusic.ui.component.EndOfPage
 import com.maxrave.simpmusic.ui.component.NowPlayingBottomSheet
 import com.maxrave.simpmusic.ui.component.PlaylistFullWidthItems
 import com.maxrave.simpmusic.ui.component.RippleIconButton
+import com.maxrave.simpmusic.ui.component.SearchBarEnter
+import com.maxrave.simpmusic.ui.component.SearchBarExit
 import com.maxrave.simpmusic.ui.component.SleeveFan
 import com.maxrave.simpmusic.ui.component.SongFullWidthItems
 import com.maxrave.simpmusic.ui.component.selection.SelectedSongsBottomSheet
@@ -102,17 +99,6 @@ import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.navigation.destination.library.LibraryDynamicPlaylistDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.AlbumDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.ArtistDestination
-import com.maxrave.simpmusic.ui.screen.home.analytics.monthFullName
-import com.maxrave.simpmusic.ui.theme.typo
-import com.maxrave.simpmusic.viewModel.AnalyticsUiState
-import com.maxrave.simpmusic.viewModel.AnalyticsViewModel
-import com.maxrave.simpmusic.viewModel.LibraryDynamicPlaylistViewModel
-import com.maxrave.simpmusic.viewModel.SongSelectionViewModel
-import com.maxrave.simpmusic.viewModel.SharedViewModel
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.blur.hazeBlur
-import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.rememberHazeState
 import com.maxrave.simpmusic.ui.screen.home.analytics.formatChartDayShort
 import com.maxrave.simpmusic.ui.screen.home.analytics.formatClock
 import com.maxrave.simpmusic.ui.screen.home.analytics.formatDayHeading
@@ -120,6 +106,17 @@ import com.maxrave.simpmusic.ui.screen.home.analytics.formatDayLong
 import com.maxrave.simpmusic.ui.screen.home.analytics.formatListeningTime
 import com.maxrave.simpmusic.ui.screen.home.analytics.formatNumericSpan
 import com.maxrave.simpmusic.ui.screen.home.analytics.labelRes
+import com.maxrave.simpmusic.ui.screen.home.analytics.monthFullName
+import com.maxrave.simpmusic.ui.theme.typo
+import com.maxrave.simpmusic.viewModel.AnalyticsUiState
+import com.maxrave.simpmusic.viewModel.AnalyticsViewModel
+import com.maxrave.simpmusic.viewModel.LibraryDynamicPlaylistViewModel
+import com.maxrave.simpmusic.viewModel.SharedViewModel
+import com.maxrave.simpmusic.viewModel.SongSelectionViewModel
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.blur.hazeBlur
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.Month
@@ -154,7 +151,6 @@ import simpmusic.composeapp.generated.resources.wrapped_recap_subtitle
 import simpmusic.composeapp.generated.resources.your_top_albums
 import simpmusic.composeapp.generated.resources.your_top_artists
 import simpmusic.composeapp.generated.resources.your_top_tracks
-import com.maxrave.simpmusic.ui.component.DownloadStatusCard
 
 @Composable
 @ExperimentalMaterial3Api
@@ -270,7 +266,12 @@ fun LibraryDynamicPlaylistScreen(
     }
 
     // The day the session began, which the name of its first play does not tell when that was before midnight.
-    val sessionDay = (LibraryDynamicPlaylistType.toType(type) as? LibraryDynamicPlaylistType.Session)?.let { (sessionSongs?.start ?: it.firstPlay).date }
+    val sessionDay =
+        (
+            LibraryDynamicPlaylistType.toType(
+                type,
+            ) as? LibraryDynamicPlaylistType.Session
+        )?.let { (sessionSongs?.start ?: it.firstPlay).date }
     val sessionName = sessionDay?.let { stringResource(Res.string.session_playlist_name, formatChartDayShort(it)) }.orEmpty()
 
     val listState = rememberLazyListState()
@@ -454,7 +455,12 @@ fun LibraryDynamicPlaylistScreen(
                 val session = item.session
                 val day = session.start.date
                 Column {
-                    if (sessions.getOrNull(index - 1)?.session?.start?.date != day) {
+                    if (sessions
+                            .getOrNull(index - 1)
+                            ?.session
+                            ?.start
+                            ?.date != day
+                    ) {
                         Text(
                             text = formatDayHeading(day),
                             style = typo().labelSmall,
@@ -616,10 +622,6 @@ fun LibraryDynamicPlaylistScreen(
             EndOfPage()
         }
     }
-    VerticalScrollBar(
-        scrollState = listState,
-        modifier = Modifier.padding(top = innerPadding.calculateTopPadding(), bottom = DesktopMiniPlayerClearance),
-    )
     if (showSaveSession) {
         CreateLocalPlaylistSheet(
             onDismiss = { showSaveSession = false },
@@ -740,10 +742,13 @@ fun LibraryDynamicPlaylistScreen(
                 is LibraryDynamicPlaylistType.TopTracks,
                 is LibraryDynamicPlaylistType.TopArtists,
                 is LibraryDynamicPlaylistType.TopAlbums,
-                is LibraryDynamicPlaylistType.Sessions -> topListSubtitle(type)
+                is LibraryDynamicPlaylistType.Sessions,
+                -> topListSubtitle(type)
                 is LibraryDynamicPlaylistType.Session ->
                     sessionSongs?.let {
-                        "${formatClock(it.start)} – ${formatClock(it.end)} · ${pluralStringResource(Res.plurals.session_tracks, it.songs.size, it.songs.size)}"
+                        "${formatClock(
+                            it.start,
+                        )} – ${formatClock(it.end)} · ${pluralStringResource(Res.plurals.session_tracks, it.songs.size, it.songs.size)}"
                     }
                 else -> null
             }

@@ -17,6 +17,8 @@
  * hosting service or app store.
  */
 
+// Modified for Waven, maintained by ph4nkh.
+
 package com.maxrave.simpmusic.expect
 
 import android.content.ContentValues
@@ -35,7 +37,7 @@ import java.io.File
 
 private const val TAG = "ShareImage"
 private const val MIME_PNG = "image/png"
-private const val ALBUM = "SimpMusic"
+private const val ALBUM = "Waven"
 
 actual suspend fun saveImageToDevice(
     bytes: ByteArray,

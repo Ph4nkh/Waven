@@ -19,50 +19,43 @@
 
 package com.maxrave.simpmusic.di
 
-import com.maxrave.simpmusic.viewModel.AndroidAutoViewModel
 import com.maxrave.simpmusic.ui.tips.FeatureTipCoordinator
 import com.maxrave.simpmusic.viewModel.AlbumViewModel
-import com.maxrave.simpmusic.utils.VersionManager
 import com.maxrave.simpmusic.viewModel.AnalyticsViewModel
-import com.maxrave.simpmusic.viewModel.BlockedContentViewModel
-import com.maxrave.simpmusic.viewModel.ListenTogetherSettingsViewModel
-import com.maxrave.simpmusic.viewModel.ListenTogetherViewModel
+import com.maxrave.simpmusic.viewModel.AndroidAutoViewModel
 import com.maxrave.simpmusic.viewModel.ArtistViewModel
+import com.maxrave.simpmusic.viewModel.AutoEqViewModel
+import com.maxrave.simpmusic.viewModel.BlockedContentViewModel
 import com.maxrave.simpmusic.viewModel.BrowseViewModel
-import com.maxrave.simpmusic.viewModel.BrowserLoginViewModel
 import com.maxrave.simpmusic.viewModel.CommentsViewModel
 import com.maxrave.simpmusic.viewModel.FindLyricsViewModel
-import com.maxrave.simpmusic.viewModel.LyricsSourcesViewModel
-import com.maxrave.simpmusic.viewModel.RadioBuilderViewModel
-import com.maxrave.simpmusic.viewModel.RecognitionHistoryViewModel
-import com.maxrave.simpmusic.viewModel.SoundCloudPlayerViewModel
 import com.maxrave.simpmusic.viewModel.HomeViewModel
 import com.maxrave.simpmusic.viewModel.ImportViewModel
 import com.maxrave.simpmusic.viewModel.LibraryDynamicPlaylistViewModel
-import com.maxrave.simpmusic.viewModel.LibrarySidebarViewModel
 import com.maxrave.simpmusic.viewModel.LibraryViewModel
+import com.maxrave.simpmusic.viewModel.ListenTogetherSettingsViewModel
+import com.maxrave.simpmusic.viewModel.ListenTogetherViewModel
 import com.maxrave.simpmusic.viewModel.LocalPlaylistViewModel
-import com.maxrave.simpmusic.viewModel.LibrarySyncHostViewModel
-import com.maxrave.simpmusic.viewModel.LibrarySyncPhoneViewModel
 import com.maxrave.simpmusic.viewModel.LogInViewModel
-import com.maxrave.simpmusic.viewModel.LoginSyncHostViewModel
-import com.maxrave.simpmusic.viewModel.LoginSyncSenderViewModel
+import com.maxrave.simpmusic.viewModel.LyricsSourcesViewModel
+import com.maxrave.simpmusic.viewModel.MediaQualityViewModel
 import com.maxrave.simpmusic.viewModel.MoodViewModel
 import com.maxrave.simpmusic.viewModel.MoreAlbumsViewModel
 import com.maxrave.simpmusic.viewModel.NotificationViewModel
 import com.maxrave.simpmusic.viewModel.NowPlayingBottomSheetViewModel
 import com.maxrave.simpmusic.viewModel.PlaylistViewModel
 import com.maxrave.simpmusic.viewModel.PodcastViewModel
+import com.maxrave.simpmusic.viewModel.RadioBuilderViewModel
+import com.maxrave.simpmusic.viewModel.RecognitionHistoryViewModel
 import com.maxrave.simpmusic.viewModel.SearchViewModel
-import com.maxrave.simpmusic.viewModel.AutoEqViewModel
 import com.maxrave.simpmusic.viewModel.SettingsViewModel
 import com.maxrave.simpmusic.viewModel.SharedViewModel
 import com.maxrave.simpmusic.viewModel.SongSelectionViewModel
+import com.maxrave.simpmusic.viewModel.SoundCloudPlayerViewModel
 import com.maxrave.simpmusic.viewModel.TasteViewModel
 import com.maxrave.simpmusic.viewModel.WrappedViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
-import com.maxrave.simpmusic.viewModel.MediaQualityViewModel
 
 val viewModelModule =
     module {
@@ -101,11 +94,6 @@ val viewModelModule =
         }
         // Only one of these resolves on a given platform: Desktop binds the host repository, Android the
         // sender. Koin resolves dependencies when a ViewModel is created, not when it is declared.
-        viewModel { LoginSyncHostViewModel(get()) }
-        viewModel { LoginSyncSenderViewModel(get(), get()) }
-        viewModel { LibrarySyncHostViewModel(get()) }
-        viewModel { LibrarySyncPhoneViewModel(get()) }
-        viewModel { BrowserLoginViewModel(get()) }
         viewModel { CommentsViewModel(get(), get()) }
         viewModel { LyricsSourcesViewModel(get()) }
         viewModel { BlockedContentViewModel(get(), get()) }
@@ -228,17 +216,6 @@ val viewModelModule =
             )
         }
         viewModel {
-            LibrarySidebarViewModel(
-                get(),
-                get(),
-                get(),
-                get(),
-                get(),
-                get(),
-                get(),
-            )
-        }
-        viewModel {
             LocalPlaylistViewModel(
                 get(),
                 get(),
@@ -299,5 +276,4 @@ val viewModelModule =
                 bridge = get(),
             )
         }
-
     }

@@ -88,9 +88,6 @@ import com.maxrave.domain.data.model.mediaService.QueueSource
 import com.maxrave.domain.mediaservice.handler.MediaPlayerHandler
 import com.maxrave.domain.mediaservice.handler.QueueData
 import com.maxrave.domain.mediaservice.handler.playFromQueue
-import com.maxrave.simpmusic.Platform
-import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
-import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.component.CenterLoadingBox
 import com.maxrave.simpmusic.ui.component.SongFullWidthItems
 import com.maxrave.simpmusic.ui.icon.Close
@@ -167,7 +164,6 @@ internal fun QueueList(
 
     val undoCount = data?.undoCount ?: 0
     val showReshuffle = shuffle && !state.editing && undoCount == 0
-    val desktop = getPlatform() == Platform.Desktop
     val dragLabel = stringResource(Res.string.drag_to_reorder_queue)
     val text = queueTextColor(forceDark)
     val liftedColor = if (forceDark) MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f) else MaterialTheme.colorScheme.surfaceContainerHigh
@@ -175,17 +171,32 @@ internal fun QueueList(
         Box(listModifier.fillMaxSize()) {
             LazyColumn(
                 state = scroll,
-                contentPadding = PaddingValues(
-                    top = topPadding,
-                    bottom = bottomPadding + if (undoCount > 0 || showReshuffle) 54.dp else 0.dp,
-                ),
+                contentPadding =
+                    PaddingValues(
+                        top = topPadding,
+                        bottom = bottomPadding + if (undoCount > 0 || showReshuffle) 54.dp else 0.dp,
+                    ),
                 modifier = Modifier.fillMaxSize(),
             ) {
                 if (divider >= 0) {
                     itemsIndexed(
                         upcoming.subList(0, divider),
                         key = { index, track -> queueKey(track, current + 1 + index) },
-                    ) { index, track -> QueueRow(index, track, current, state, handler, drag, liftedColor, dragLabel, desktop, forceDark, playingIndex >= 0, onMore) }
+                    ) { index, track ->
+                        QueueRow(
+                            index,
+                            track,
+                            current,
+                            state,
+                            handler,
+                            drag,
+                            liftedColor,
+                            dragLabel,
+                            forceDark,
+                            playingIndex >= 0,
+                            onMore,
+                        )
+                    }
                     item(key = QUEUE_DIVIDER_KEY) {
                         Column(Modifier.animateItem().fillMaxWidth().height(46.dp)) {
                             HorizontalDivider(color = if (forceDark) text.copy(alpha = 0.18f) else MaterialTheme.colorScheme.outlineVariant)
@@ -202,12 +213,25 @@ internal fun QueueList(
                 itemsIndexed(
                     upcoming.subList(start, upcoming.size),
                     key = { index, track -> queueKey(track, current + 1 + start + index) },
-                ) { index, track -> QueueRow(start + index, track, current, state, handler, drag, liftedColor, dragLabel, desktop, forceDark, playingIndex >= 0, onMore) }
+                ) { index, track ->
+                    QueueRow(
+                        start + index,
+                        track,
+                        current,
+                        state,
+                        handler,
+                        drag,
+                        liftedColor,
+                        dragLabel,
+                        forceDark,
+                        playingIndex >= 0,
+                        onMore,
+                    )
+                }
                 if (queue?.queueState == QueueData.StateSource.STATE_INITIALIZING) {
                     item(key = "loading") { CenterLoadingBox(Modifier.animateItem().fillMaxWidth().height(80.dp)) }
                 }
             }
-            VerticalScrollBar(scroll, modifier = Modifier.padding(top = topPadding, bottom = bottomPadding))
         }
         val rise = fadeIn(tween(QUEUE_SWAP)) + slideInVertically(tween(QUEUE_SWAP)) { it }
         val sink = fadeOut(tween(QUEUE_SWAP)) + slideOutVertically(tween(QUEUE_SWAP)) { it }
@@ -222,14 +246,15 @@ internal fun QueueList(
         val removed = lastAboveZero(undoCount)
         AnimatedVisibility(undoCount > 0, Modifier.align(Alignment.BottomCenter), rise, sink) {
             Row(
-                modifier = Modifier
-                    .padding(start = 12.dp, end = 12.dp, bottom = 6.dp)
-                    .fillMaxWidth()
-                    .heightIn(min = 46.dp)
-                    .background(MaterialTheme.colorScheme.inverseSurface, RoundedCornerShape(8.dp))
-                    // Or a tap on its words would play the song underneath.
-                    .pointerInput(Unit) {}
-                    .padding(start = 16.dp, end = 6.dp),
+                modifier =
+                    Modifier
+                        .padding(start = 12.dp, end = 12.dp, bottom = 6.dp)
+                        .fillMaxWidth()
+                        .heightIn(min = 46.dp)
+                        .background(MaterialTheme.colorScheme.inverseSurface, RoundedCornerShape(8.dp))
+                        // Or a tap on its words would play the song underneath.
+                        .pointerInput(Unit) {}
+                        .padding(start = 16.dp, end = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val undoText = MaterialTheme.colorScheme.inverseOnSurface
@@ -258,8 +283,10 @@ private fun lastAboveZero(count: Int): Int {
     return last[0]
 }
 
-private fun queueKey(track: Track, index: Int): Any =
-    if (track.rowId != 0L) track.rowId else "${track.videoId}#$index"
+private fun queueKey(
+    track: Track,
+    index: Int,
+): Any = if (track.rowId != 0L) track.rowId else "${track.videoId}#$index"
 
 @Composable
 private fun LazyItemScope.QueueRow(
@@ -271,7 +298,6 @@ private fun LazyItemScope.QueueRow(
     drag: QueueDragState,
     liftedColor: Color,
     dragLabel: String,
-    desktop: Boolean,
     forceDark: Boolean,
     canEdit: Boolean,
     onMore: (Track) -> Unit,
@@ -300,7 +326,7 @@ private fun LazyItemScope.QueueRow(
             forceDark = forceDark,
             onClickListener = { handler.playFromQueue(track, current + 1 + index) },
             onLongClick = { onMore(track) },
-            onMoreClickListener = if (desktop) ({ onMore(track) }) else null,
+            onMoreClickListener = null,
             onSwipeAway = remove.takeIf { editable },
             shouldShowDragHandle = editable,
             dragHandleDescription = dragLabel,
@@ -369,8 +395,11 @@ internal fun QueueHeader(
                             count.toString(),
                             color = text,
                             style = typo().bodySmall,
-                            modifier = Modifier.padding(start = 4.dp).background(queuePillColor(forceDark), CircleShape)
-                                .padding(horizontal = 6.dp, vertical = 1.dp),
+                            modifier =
+                                Modifier
+                                    .padding(start = 4.dp)
+                                    .background(queuePillColor(forceDark), CircleShape)
+                                    .padding(horizontal = 6.dp, vertical = 1.dp),
                         )
                     }
                 }
@@ -494,14 +523,16 @@ private fun QueuePill(
         colors = ButtonDefaults.filledTonalButtonColors(containerColor = container, disabledContainerColor = container),
     ) {
         val color = text.copy(alpha = strength)
-        if (icon == null) Text(label, style = typo().bodySmall, color = color, maxLines = 1)
-        else Icon(icon, label, modifier = Modifier.size(20.dp), tint = color)
+        if (icon == null) {
+            Text(label, style = typo().bodySmall, color = color, maxLines = 1)
+        } else {
+            Icon(icon, label, modifier = Modifier.size(20.dp), tint = color)
+        }
     }
 }
 
 @Composable
-private fun queueTextColor(forceDark: Boolean): Color =
-    if (forceDark) Color.White else MaterialTheme.colorScheme.onSurface
+private fun queueTextColor(forceDark: Boolean): Color = if (forceDark) Color.White else MaterialTheme.colorScheme.onSurface
 
 @Composable
 private fun queuePillColor(forceDark: Boolean): Color =

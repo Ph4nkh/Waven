@@ -84,9 +84,7 @@ import com.kyant.backdrop.highlight.Highlight
 import com.maxrave.domain.data.model.browse.album.Track
 import com.maxrave.domain.utils.toSongEntity
 import com.maxrave.domain.utils.toTrack
-import com.maxrave.simpmusic.expect.ui.DesktopMiniPlayerClearance
 import com.maxrave.simpmusic.expect.ui.PlatformBackdrop
-import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
 import com.maxrave.simpmusic.expect.ui.layerBackdrop
 import com.maxrave.simpmusic.expect.ui.rememberBackdrop
 import com.maxrave.simpmusic.expect.ui.toImageBitmap
@@ -458,10 +456,6 @@ fun PodcastScreen(
                         EndOfPage()
                     }
                 }
-                VerticalScrollBar(
-                    scrollState = lazyState,
-                    modifier = Modifier.padding(bottom = DesktopMiniPlayerClearance),
-                )
                 // Animated TopAppBar when scrolling
                 AnimatedVisibility(
                     visible = shouldHideTopBar,

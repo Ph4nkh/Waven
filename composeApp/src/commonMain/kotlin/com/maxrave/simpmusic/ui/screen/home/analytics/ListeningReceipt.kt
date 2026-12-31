@@ -17,6 +17,8 @@
  * hosting service or app store.
  */
 
+// Modified for Waven, maintained by ph4nkh.
+
 package com.maxrave.simpmusic.ui.screen.home.analytics
 
 import androidx.compose.foundation.Canvas
@@ -133,7 +135,7 @@ internal fun ShareReceiptSheet(
     ShareImageSheet(
         title = stringResource(Res.string.receipt_share_title),
         seedColor = seedColor,
-        fileNamePrefix = "SimpMusic_receipt",
+        fileNamePrefix = "Waven_receipt",
         onDismiss = onDismiss,
     ) { captureModifier ->
         // The shadow sits outside the captured node: it belongs to the sheet, not to the image.
@@ -190,7 +192,10 @@ private fun listeningReceipt(
     uiState: AnalyticsUiState,
     accountName: String?,
 ): ListeningReceipt {
-    val top = uiState.topTracks.data.orEmpty().take(RECEIPT_LINES)
+    val top =
+        uiState.topTracks.data
+            .orEmpty()
+            .take(RECEIPT_LINES)
     val start = uiState.periodStart
     val end = uiState.periodEnd
     // At the present the range's own name says it. Once the navigator has stepped back, "Last 30
@@ -229,8 +234,7 @@ private val FEATURING = Regex("""\s*[(\[](feat\.?|ft\.?|featuring)\s[^)\]]*[)\]]
 private fun String.withoutFeaturing(): String = replace(FEATURING, "").trim().ifBlank { this }
 
 /** `3:20`, the price column. A song whose length was never stored prints as dashes. */
-private fun receiptClock(seconds: Int): String =
-    if (seconds <= 0) "--:--" else "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+private fun receiptClock(seconds: Int): String = if (seconds <= 0) "--:--" else "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
 
 /** `3:17:23` — hours always shown, as the total line of a Receiptify receipt prints them. */
 private fun receiptTotal(seconds: Long): String =
@@ -255,6 +259,7 @@ private fun barcodeBars(
     width: Int,
 ): List<Pair<Int, Int>> {
     var state = seed
+
     fun next(): Float {
         state = state xor (state shl 13)
         state = state xor (state ushr 17)
@@ -296,7 +301,7 @@ private fun ListeningReceiptPaper(
                 .padding(start = 20.dp, top = 40.dp, end = 20.dp, bottom = 16.dp),
     ) {
         Text(
-            text = "SIMPMUSIC",
+            text = "Waven",
             modifier = Modifier.fillMaxWidth(),
             style =
                 TextStyle(

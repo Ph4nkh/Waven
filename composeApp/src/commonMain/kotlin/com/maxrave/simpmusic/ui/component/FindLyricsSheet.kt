@@ -76,7 +76,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.maxrave.domain.data.model.lyrics.LyricsCandidate
 import com.maxrave.domain.extension.decodeHtmlEntities
 import com.maxrave.domain.utils.toSyncedLyrics
-import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
 import com.maxrave.simpmusic.extension.formatDuration
 import com.maxrave.simpmusic.ui.icon.Check
 import com.maxrave.simpmusic.ui.icon.Refresh
@@ -240,7 +239,6 @@ fun FindLyricsSheet(
                             }
                             item(key = "status") { SearchStatus(uiState, candidates.isEmpty(), colors) }
                         }
-                        VerticalScrollBar(scrollState = listState)
                     }
                 }
             }

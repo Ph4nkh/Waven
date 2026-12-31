@@ -19,25 +19,6 @@
 
 package com.maxrave.simpmusic.ui.screen.other
 
-import com.maxrave.simpmusic.ui.tips.FeatureTip
-import simpmusic.composeapp.generated.resources.artist
-import simpmusic.composeapp.generated.resources.share_as_image
-import simpmusic.composeapp.generated.resources.share_link
-import simpmusic.composeapp.generated.resources.artist_you_top_song_plays
-import simpmusic.composeapp.generated.resources.artist_you_top_song
-import simpmusic.composeapp.generated.resources.artist_you_first
-import simpmusic.composeapp.generated.resources.artist_you_time
-import simpmusic.composeapp.generated.resources.artist_you_plays
-import simpmusic.composeapp.generated.resources.you_and_artist
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenu
-import com.maxrave.simpmusic.viewModel.ArtistYou
-import com.maxrave.simpmusic.ui.theme.ArtworkShape
-import com.maxrave.simpmusic.ui.screen.home.analytics.formatListeningTime
-import com.maxrave.simpmusic.ui.screen.home.analytics.formatChartDay
-import com.maxrave.simpmusic.ui.component.share.ShareItemSheet
-import com.maxrave.simpmusic.ui.component.share.ShareCardItem
-import com.maxrave.domain.data.entities.SongEntity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
@@ -80,6 +61,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -111,7 +94,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -125,17 +107,13 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.kyant.backdrop.highlight.Highlight
 import com.maxrave.common.Config
+import com.maxrave.domain.data.entities.SongEntity
 import com.maxrave.domain.data.model.browse.album.Track
 import com.maxrave.domain.data.model.home.Content
 import com.maxrave.domain.data.model.searchResult.songs.Artist
 import com.maxrave.domain.mediaservice.handler.PlaylistType
 import com.maxrave.domain.mediaservice.handler.QueueData
 import com.maxrave.domain.utils.toSongEntity
-import com.maxrave.simpmusic.Platform
-import com.maxrave.simpmusic.expect.ui.DesktopMiniPlayerClearance
-import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
-import com.maxrave.simpmusic.extension.titleMarquee
-import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.expect.shareUrl
 import com.maxrave.simpmusic.expect.ui.MediaPlayerView
 import com.maxrave.simpmusic.expect.ui.layerBackdrop
@@ -145,15 +123,14 @@ import com.maxrave.simpmusic.extension.artworkScrimBrush
 import com.maxrave.simpmusic.extension.barBlurStyle
 import com.maxrave.simpmusic.extension.getColorFromPalette
 import com.maxrave.simpmusic.extension.getScreenSizeInfo
-import com.maxrave.simpmusic.extension.mouseDragScroll
 import com.maxrave.simpmusic.extension.getStringBlocking
 import com.maxrave.simpmusic.extension.hexToColorOrNull
-import com.maxrave.simpmusic.extension.rgbFactor
 import com.maxrave.simpmusic.extension.rememberPaletteColor
+import com.maxrave.simpmusic.extension.rgbFactor
+import com.maxrave.simpmusic.extension.titleMarquee
 import com.maxrave.simpmusic.extension.toSquareThumbnailUrl
 import com.maxrave.simpmusic.ui.component.AddToPlaylistModalBottomSheet
 import com.maxrave.simpmusic.ui.component.CenterLoadingBox
-import com.maxrave.simpmusic.ui.component.rememberHolderPainter
 import com.maxrave.simpmusic.ui.component.DescriptionView
 import com.maxrave.simpmusic.ui.component.EndOfPage
 import com.maxrave.simpmusic.ui.component.HomeItemArtist
@@ -163,10 +140,13 @@ import com.maxrave.simpmusic.ui.component.LiquidGlassIconButton
 import com.maxrave.simpmusic.ui.component.NowPlayingBottomSheet
 import com.maxrave.simpmusic.ui.component.SongFullWidthItems
 import com.maxrave.simpmusic.ui.component.liquidGlass
+import com.maxrave.simpmusic.ui.component.rememberHolderPainter
 import com.maxrave.simpmusic.ui.component.selection.SelectedSongsBottomSheet
 import com.maxrave.simpmusic.ui.component.selection.SongSelectionState
 import com.maxrave.simpmusic.ui.component.selection.SongSelectionTopAppBar
 import com.maxrave.simpmusic.ui.component.selection.rememberSongSelectionState
+import com.maxrave.simpmusic.ui.component.share.ShareCardItem
+import com.maxrave.simpmusic.ui.component.share.ShareItemSheet
 import com.maxrave.simpmusic.ui.icon.ArrowBackIosNew
 import com.maxrave.simpmusic.ui.icon.Check
 import com.maxrave.simpmusic.ui.icon.IosShare
@@ -181,10 +161,15 @@ import com.maxrave.simpmusic.ui.navigation.destination.list.AlbumDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.ArtistDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.MoreAlbumsDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.PlaylistDestination
+import com.maxrave.simpmusic.ui.screen.home.analytics.formatChartDay
+import com.maxrave.simpmusic.ui.screen.home.analytics.formatListeningTime
 import com.maxrave.simpmusic.ui.screen.library.LibraryDynamicPlaylistType
+import com.maxrave.simpmusic.ui.theme.ArtworkShape
 import com.maxrave.simpmusic.ui.theme.typo
+import com.maxrave.simpmusic.ui.tips.FeatureTip
 import com.maxrave.simpmusic.viewModel.ArtistScreenState
 import com.maxrave.simpmusic.viewModel.ArtistViewModel
+import com.maxrave.simpmusic.viewModel.ArtistYou
 import com.maxrave.simpmusic.viewModel.SharedViewModel
 import com.maxrave.simpmusic.viewModel.SongSelectionViewModel
 import dev.chrisbanes.haze.HazeInput
@@ -193,7 +178,6 @@ import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
-import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -202,6 +186,12 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.albums
+import simpmusic.composeapp.generated.resources.artist
+import simpmusic.composeapp.generated.resources.artist_you_first
+import simpmusic.composeapp.generated.resources.artist_you_plays
+import simpmusic.composeapp.generated.resources.artist_you_time
+import simpmusic.composeapp.generated.resources.artist_you_top_song
+import simpmusic.composeapp.generated.resources.artist_you_top_song_plays
 import simpmusic.composeapp.generated.resources.baseline_favorite_24
 import simpmusic.composeapp.generated.resources.description
 import simpmusic.composeapp.generated.resources.error
@@ -214,9 +204,12 @@ import simpmusic.composeapp.generated.resources.no_description
 import simpmusic.composeapp.generated.resources.popular
 import simpmusic.composeapp.generated.resources.related_artists
 import simpmusic.composeapp.generated.resources.share
+import simpmusic.composeapp.generated.resources.share_as_image
+import simpmusic.composeapp.generated.resources.share_link
 import simpmusic.composeapp.generated.resources.singles
 import simpmusic.composeapp.generated.resources.unknown
 import simpmusic.composeapp.generated.resources.videos
+import simpmusic.composeapp.generated.resources.you_and_artist
 
 @Composable
 @ExperimentalMaterial3Api
@@ -551,7 +544,7 @@ fun ArtistScreen(
                                                         // Desktop already receives animated widths from the
                                                         // Now Playing panel. A second size animation lags
                                                         // behind the image and makes it slide down.
-                                                        if (getPlatform() == Platform.Desktop) Modifier else Modifier.animateContentSize(),
+                                                        Modifier.animateContentSize(),
                                                     ),
                                                 contentAlignment = Alignment.Center,
                                             ) {
@@ -576,29 +569,8 @@ fun ArtistScreen(
                                                         modifier =
                                                             Modifier
                                                                 .then(
-                                                                    if (getPlatform() == Platform.Desktop) {
-                                                                        // Follow the panel's animated width in measure only;
-                                                                        // do not recompose the video/blur/glass header.
-                                                                        Modifier.layout { measurable, constraints ->
-                                                                            val panelWidth = constraints.maxWidth + (nameHorizontalPadding * 2).roundToPx()
-                                                                            val scale = (panelWidth.toFloat() / screenInfo.wPX.coerceAtLeast(1)).coerceIn(0f, 1f)
-                                                                            val maxHeight = minOf(constraints.maxHeight, (84.dp.toPx() * scale).roundToInt())
-                                                                            val placeable =
-                                                                                measurable.measure(
-                                                                                    constraints.copy(
-                                                                                        minHeight = constraints.minHeight.coerceAtMost(maxHeight),
-                                                                                        maxHeight = maxHeight,
-                                                                                    ),
-                                                                                )
-                                                                            layout(placeable.width, placeable.height) {
-                                                                                placeable.placeRelative(0, 0)
-                                                                            }
-                                                                        }
-                                                                    } else {
-                                                                        Modifier
-                                                                    },
-                                                                )
-                                                                .fillMaxWidth(0.7f)
+                                                                    Modifier,
+                                                                ).fillMaxWidth(0.7f)
                                                                 .heightIn(max = 84.dp)
                                                                 .graphicsLayer { alpha = logoAlpha },
                                                     )
@@ -791,10 +763,6 @@ fun ArtistScreen(
                             )
                         }
                     }
-                    VerticalScrollBar(
-                        scrollState = lazyState,
-                        modifier = Modifier.padding(bottom = DesktopMiniPlayerClearance),
-                    )
 
                     // Haze top bar appears once the header scrolls away.
                     AnimatedVisibility(
@@ -1006,7 +974,8 @@ private fun ArtistSections(
                 }
                 state.data.popularSongs.forEach { song ->
                     SongFullWidthItems(
-                        forceDark = true,                        track = song,
+                        forceDark = true,
+                        track = song,
                         isPlaying = song.videoId == playingTrack,
                         modifier = Modifier.fillMaxWidth(),
                         onMoreClickListener = {
@@ -1087,7 +1056,7 @@ private fun ArtistSections(
                 }
                 val singlesRowState = rememberLazyListState()
                 LazyRow(
-                    modifier = Modifier.mouseDragScroll(singlesRowState),
+                    modifier = Modifier,
                     state = singlesRowState,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -1096,7 +1065,8 @@ private fun ArtistSections(
                     }
                     items(state.data.singles?.results ?: emptyList()) { single ->
                         HomeItemContentPlaylist(
-                            forceDark = true,                            onClick = {
+                            forceDark = true,
+                            onClick = {
                                 navController.navigate(
                                     AlbumDestination(
                                         single.browseId,
@@ -1158,7 +1128,7 @@ private fun ArtistSections(
                 }
                 val albumsRowState = rememberLazyListState()
                 LazyRow(
-                    modifier = Modifier.mouseDragScroll(albumsRowState),
+                    modifier = Modifier,
                     state = albumsRowState,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -1167,7 +1137,8 @@ private fun ArtistSections(
                     }
                     items(state.data.albums?.results ?: emptyList()) { album ->
                         HomeItemContentPlaylist(
-                            forceDark = true,                            onClick = {
+                            forceDark = true,
+                            onClick = {
                                 navController.navigate(
                                     AlbumDestination(
                                         browseId = album.browseId,
@@ -1228,7 +1199,7 @@ private fun ArtistSections(
                 }
                 val videosRowState = rememberLazyListState()
                 LazyRow(
-                    modifier = Modifier.mouseDragScroll(videosRowState),
+                    modifier = Modifier,
                     state = videosRowState,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -1237,7 +1208,8 @@ private fun ArtistSections(
                     }
                     items(state.data.video?.video ?: emptyList()) { video ->
                         HomeItemVideo(
-                            forceDark = true,                            onClick = {
+                            forceDark = true,
+                            onClick = {
                                 val firstQueue: Track = video
                                 viewModel.setQueueData(
                                     QueueData.Data(
@@ -1298,7 +1270,7 @@ private fun ArtistSections(
                 }
                 val featuredRowState = rememberLazyListState()
                 LazyRow(
-                    modifier = Modifier.mouseDragScroll(featuredRowState),
+                    modifier = Modifier,
                     state = featuredRowState,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -1307,7 +1279,8 @@ private fun ArtistSections(
                     }
                     items(state.data.featuredOn) { feature ->
                         HomeItemContentPlaylist(
-                            forceDark = true,                            onClick = {
+                            forceDark = true,
+                            onClick = {
                                 navController.navigate(
                                     PlaylistDestination(
                                         feature.id,
@@ -1349,7 +1322,7 @@ private fun ArtistSections(
                 }
                 val relatedRowState = rememberLazyListState()
                 LazyRow(
-                    modifier = Modifier.mouseDragScroll(relatedRowState),
+                    modifier = Modifier,
                     state = relatedRowState,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -1358,7 +1331,8 @@ private fun ArtistSections(
                     }
                     items(state.data.related?.results ?: emptyList()) { related ->
                         HomeItemArtist(
-                            forceDark = true,                            onClick = {
+                            forceDark = true,
+                            onClick = {
                                 navController.navigate(
                                     ArtistDestination(
                                         channelId = related.browseId,

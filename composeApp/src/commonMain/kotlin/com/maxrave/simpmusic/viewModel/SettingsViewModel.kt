@@ -34,10 +34,10 @@ import com.maxrave.domain.data.entities.GoogleAccountEntity
 import com.maxrave.domain.data.model.aitools.AiToolsSettings
 import com.maxrave.domain.data.model.lyrics.RomanizationDictionaryState
 import com.maxrave.domain.data.player.CrossfeedLevel
-import com.maxrave.domain.data.player.EqualizerSettings
-import com.maxrave.domain.data.player.GenericCastState
 import com.maxrave.domain.data.player.EightDDirection
 import com.maxrave.domain.data.player.EightDEffect
+import com.maxrave.domain.data.player.EqualizerSettings
+import com.maxrave.domain.data.player.GenericCastState
 import com.maxrave.domain.data.player.ModulationEffect
 import com.maxrave.domain.data.player.ModulationType
 import com.maxrave.domain.data.player.NightLevel
@@ -46,26 +46,27 @@ import com.maxrave.domain.data.player.ReverbPreset
 import com.maxrave.domain.extension.toNetScapeString
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.manager.NetworkPrefs
-import com.maxrave.ktorext.network.AppNetwork
-import com.maxrave.ktorext.network.DohProbe
-import com.maxrave.ktorext.network.DohProbeResult
+import com.maxrave.domain.manager.TealSessionData
 import com.maxrave.domain.mediaservice.handler.DownloadHandler
 import com.maxrave.domain.repository.AccountRepository
 import com.maxrave.domain.repository.AiToolsRepository
 import com.maxrave.domain.repository.ArtistRepository
 import com.maxrave.domain.repository.CacheRepository
+import com.maxrave.domain.repository.CommonRepository
 import com.maxrave.domain.repository.DiscordRepository
 import com.maxrave.domain.repository.EqualizerRepository
 import com.maxrave.domain.repository.LibrarySyncRepository
-import com.maxrave.domain.data.model.librarysync.LibrarySyncState
-import com.maxrave.domain.repository.CommonRepository
 import com.maxrave.domain.repository.LyricsRomanizerRepository
 import com.maxrave.domain.repository.PlaybackPositionRepository
 import com.maxrave.domain.repository.SongRepository
 import com.maxrave.domain.utils.LocalResource
+import com.maxrave.ktorext.network.AppNetwork
+import com.maxrave.ktorext.network.DohProbe
+import com.maxrave.ktorext.network.DohProbeResult
 import com.maxrave.logger.LogLevel
 import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.expect.isOnUnmeteredNetwork
+import com.maxrave.simpmusic.expect.openUrl
 import com.maxrave.simpmusic.ui.component.LiquidGlassLook
 import com.maxrave.simpmusic.ui.theme.TEXT_SIZE_KEY
 import com.maxrave.simpmusic.ui.theme.TextSize
@@ -88,38 +89,30 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.DrawableResource
 import org.koin.core.component.inject
 import org.simpmusic.lastfm.isLastfmAvailable
 import org.simpmusic.librefm.completeLibrefmLogin
 import org.simpmusic.librefm.librefmAuthorizeUrl
 import org.simpmusic.listenbrainz.ListenBrainzTokenCheck
-import org.simpmusic.listenbrainz.OFFICIAL_API_BASE as OFFICIAL_LISTENBRAINZ_API
-import org.simpmusic.listenbrainz.normalizeApiBase as normalizeListenBrainzApiBase
 import org.simpmusic.teal.TealOutcome
 import org.simpmusic.teal.checkTealLogin
 import org.simpmusic.teal.resolveTealAccount
-import com.maxrave.domain.manager.TealSessionData
-import com.maxrave.simpmusic.expect.openUrl
-import simpmusic.composeapp.generated.resources.librefm_login_failed
-import simpmusic.composeapp.generated.resources.listenbrainz_server_invalid
-import simpmusic.composeapp.generated.resources.teal_handle_not_found
-import simpmusic.composeapp.generated.resources.teal_login_failed
-import org.simpmusic.listenbrainz.validateToken as validateListenBrainzToken
-import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.getString as formatString
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.backup_create_failed
 import simpmusic.composeapp.generated.resources.backup_create_success
 import simpmusic.composeapp.generated.resources.backup_in_progress
 import simpmusic.composeapp.generated.resources.cancel
 import simpmusic.composeapp.generated.resources.clear_canvas_cache
-import simpmusic.composeapp.generated.resources.clear_listening_history
 import simpmusic.composeapp.generated.resources.clear_downloaded_cache
+import simpmusic.composeapp.generated.resources.clear_listening_history
 import simpmusic.composeapp.generated.resources.clear_listening_history_done
 import simpmusic.composeapp.generated.resources.clear_player_cache
 import simpmusic.composeapp.generated.resources.clear_thumbnail_cache
 import simpmusic.composeapp.generated.resources.downloading_liked_songs
 import simpmusic.composeapp.generated.resources.error
+import simpmusic.composeapp.generated.resources.librefm_login_failed
+import simpmusic.composeapp.generated.resources.listenbrainz_server_invalid
 import simpmusic.composeapp.generated.resources.listenbrainz_token_check_failed
 import simpmusic.composeapp.generated.resources.listenbrainz_token_invalid
 import simpmusic.composeapp.generated.resources.log_out_confirm_message
@@ -130,9 +123,15 @@ import simpmusic.composeapp.generated.resources.romanization_japanese_dict_faile
 import simpmusic.composeapp.generated.resources.romanization_japanese_dict_ready
 import simpmusic.composeapp.generated.resources.smart_downloads_downloading
 import simpmusic.composeapp.generated.resources.smart_downloads_waiting_for_wifi
+import simpmusic.composeapp.generated.resources.teal_handle_not_found
+import simpmusic.composeapp.generated.resources.teal_login_failed
 import simpmusic.composeapp.generated.resources.warning
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock
+import org.jetbrains.compose.resources.getString as formatString
+import org.simpmusic.listenbrainz.OFFICIAL_API_BASE as OFFICIAL_LISTENBRAINZ_API
+import org.simpmusic.listenbrainz.normalizeApiBase as normalizeListenBrainzApiBase
+import org.simpmusic.listenbrainz.validateToken as validateListenBrainzToken
 
 /** DataStore key of the "Scroll long text" setting, read by [SharedViewModel.getTitleMarquee] too. */
 const val TITLE_MARQUEE_KEY = "title_marquee"
@@ -175,7 +174,6 @@ class SettingsViewModel(
 
     /** Library sync (#2663): clearing history and restoring a backup both leave the pairing. */
     val librarySyncPaired: Boolean get() = librarySyncRepository.state.value.isPaired
-    val librarySyncState: StateFlow<LibrarySyncState> get() = librarySyncRepository.state
 
     /** READY everywhere the dictionary is bundled (Desktop), so only Android ever leaves it. */
     val japaneseDictionaryState: StateFlow<RomanizationDictionaryState> =
@@ -216,6 +214,7 @@ class SettingsViewModel(
     val radioAudioOnly: StateFlow<String?> = _radioAudioOnly
     private var _skipAiArtists: MutableStateFlow<String?> = MutableStateFlow(null)
     val skipAiArtists: StateFlow<String?> = _skipAiArtists
+
     // What Siri may do on an iPhone: the switches the Desktop app has for AI apps.
     private val _aiTools = MutableStateFlow(AiToolsSettings())
     val aiTools: StateFlow<AiToolsSettings> = _aiTools
@@ -403,9 +402,6 @@ class SettingsViewModel(
     private val _localTrackingEnabled = MutableStateFlow<Boolean>(false)
     val localTrackingEnabled: StateFlow<Boolean> = _localTrackingEnabled
 
-    private val _blogNotificationEnabled = MutableStateFlow(true)
-    val blogNotificationEnabled: StateFlow<Boolean> = _blogNotificationEnabled
-
     // Auto Backup
     private val _autoBackupEnabled = MutableStateFlow<Boolean>(false)
     val autoBackupEnabled: StateFlow<Boolean> = _autoBackupEnabled
@@ -545,7 +541,6 @@ class SettingsViewModel(
         getDownloadQuality()
         getVideoDownloadQuality()
         getLocalTrackingEnabled()
-        getBlogNotificationEnabled()
         getAutoBackupEnabled()
         getAutoBackupFrequency()
         getAutoBackupMaxFiles()
@@ -571,21 +566,6 @@ class SettingsViewModel(
         viewModelScope.launch {
             dataStoreManager.setLocalTrackingEnabled(enabled)
             getLocalTrackingEnabled()
-        }
-    }
-
-    private fun getBlogNotificationEnabled() {
-        viewModelScope.launch {
-            dataStoreManager.blogNotificationEnabled.collect { enabled ->
-                _blogNotificationEnabled.value = enabled == DataStoreManager.TRUE
-            }
-        }
-    }
-
-    fun setBlogNotificationEnabled(enabled: Boolean) {
-        viewModelScope.launch {
-            dataStoreManager.setBlogNotificationEnabled(enabled)
-            getBlogNotificationEnabled()
         }
     }
 
@@ -885,17 +865,11 @@ class SettingsViewModel(
         }
     }
 
-    /** The Scrobbling page has its own instance of this view model and never calls [getData]. */
-    fun loadScrobblingState() {
-        getLastfmSession()
-        getLastfmScrobbleEnabled()
-        getListenBrainzSession()
-        getScrobbleServices()
-    }
-
     private fun getScrobbleServices() {
         viewModelScope.launch { dataStoreManager.listenBrainzApiBase.collect { _listenBrainzServer.value = it } }
-        viewModelScope.launch { dataStoreManager.librefmSession.collect { _librefmUsername.value = if (it.sessionKey.isEmpty()) "" else it.username } }
+        viewModelScope.launch {
+            dataStoreManager.librefmSession.collect { _librefmUsername.value = if (it.sessionKey.isEmpty()) "" else it.username }
+        }
         viewModelScope.launch { dataStoreManager.librefmScrobbleEnabled.collect { _librefmScrobbleEnabled.value = it == DataStoreManager.TRUE } }
         viewModelScope.launch { dataStoreManager.tealSession.collect { _tealHandle.value = if (it.did.isEmpty()) "" else it.handle } }
         viewModelScope.launch { dataStoreManager.tealScrobbleEnabled.collect { _tealScrobbleEnabled.value = it == DataStoreManager.TRUE } }
@@ -1588,17 +1562,18 @@ class SettingsViewModel(
         ) {
             return
         }
-        japaneseDictionaryWaiter = viewModelScope.launch {
-            // The state the download settled on, as the repository saw it end. Reading
-            // japaneseDictionaryState back afterwards could already show the next attempt.
-            when (lyricsRomanizerRepository.downloadJapaneseDictionary()) {
-                RomanizationDictionaryState.READY ->
-                    makeToast(getString(Res.string.romanization_japanese_dict_ready))
-                RomanizationDictionaryState.FAILED ->
-                    makeToast(getString(Res.string.romanization_japanese_dict_failed))
-                else -> {}
+        japaneseDictionaryWaiter =
+            viewModelScope.launch {
+                // The state the download settled on, as the repository saw it end. Reading
+                // japaneseDictionaryState back afterwards could already show the next attempt.
+                when (lyricsRomanizerRepository.downloadJapaneseDictionary()) {
+                    RomanizationDictionaryState.READY ->
+                        makeToast(getString(Res.string.romanization_japanese_dict_ready))
+                    RomanizationDictionaryState.FAILED ->
+                        makeToast(getString(Res.string.romanization_japanese_dict_failed))
+                    else -> {}
+                }
             }
-        }
     }
 
     fun getLocation() {
@@ -2050,7 +2025,10 @@ class SettingsViewModel(
                                         }
                                     getAllGoogleAccount()
                                 } else {
-                                    Logger.w("Auth", "YouTube: marked signed in, but the saved cookie returned no account — likely signed out or expired")
+                                    Logger.w(
+                                        "Auth",
+                                        "YouTube: marked signed in, but the saved cookie returned no account — likely signed out or expired",
+                                    )
                                     _googleAccounts.emit(LocalResource.Success(emptyList()))
                                 }
                             }
@@ -2448,9 +2426,21 @@ class SettingsViewModel(
             launch { dataStoreManager.eightDDirection.collect { _eightDDirection.value = EightDDirection.fromStored(it) } }
             launch { dataStoreManager.eightDPeriodSeconds.collect { _eightDPeriodSeconds.value = EightDEffect.normalizePeriod(it) } }
             launch { dataStoreManager.modulationEnabled.collect { on -> _toneSettings.update { it.copy(modulationOn = on) } } }
-            launch { dataStoreManager.modulationType.collect { type -> _toneSettings.update { it.copy(modulation = it.modulation.copy(type = type)) } } }
-            launch { dataStoreManager.modulationSpeedHz.collect { hz -> _toneSettings.update { it.copy(modulation = it.modulation.copy(speedHz = hz)) } } }
-            launch { dataStoreManager.modulationDepth.collect { depth -> _toneSettings.update { it.copy(modulation = it.modulation.copy(depth = depth)) } } }
+            launch {
+                dataStoreManager.modulationType.collect { type ->
+                    _toneSettings.update { it.copy(modulation = it.modulation.copy(type = type)) }
+                }
+            }
+            launch {
+                dataStoreManager.modulationSpeedHz.collect { hz ->
+                    _toneSettings.update { it.copy(modulation = it.modulation.copy(speedHz = hz)) }
+                }
+            }
+            launch {
+                dataStoreManager.modulationDepth.collect { depth ->
+                    _toneSettings.update { it.copy(modulation = it.modulation.copy(depth = depth)) }
+                }
+            }
             launch { dataStoreManager.modulationMix.collect { mix -> _toneSettings.update { it.copy(modulation = it.modulation.copy(mix = mix)) } } }
             launch { dataStoreManager.distortionEnabled.collect { on -> _toneSettings.update { it.copy(distortionOn = on) } } }
             launch { dataStoreManager.distortionAmount.collect { amount -> _toneSettings.update { it.copy(distortion = amount) } } }
@@ -2460,7 +2450,11 @@ class SettingsViewModel(
             launch { dataStoreManager.nightModeLevel.collect { level -> _toneSettings.update { it.copy(night = level) } } }
             launch { dataStoreManager.outputMixEnabled.collect { on -> _toneSettings.update { it.copy(outputMixOn = on) } } }
             launch { dataStoreManager.outputMono.collect { mono -> _toneSettings.update { it.copy(outputMix = it.outputMix.copy(mono = mono)) } } }
-            launch { dataStoreManager.outputBalance.collect { balance -> _toneSettings.update { it.copy(outputMix = it.outputMix.copy(balance = balance)) } } }
+            launch {
+                dataStoreManager.outputBalance.collect { balance ->
+                    _toneSettings.update { it.copy(outputMix = it.outputMix.copy(balance = balance)) }
+                }
+            }
         }
     }
 

@@ -61,11 +61,7 @@ import com.maxrave.domain.utils.connectArtists
 import com.maxrave.domain.utils.toListName
 import com.maxrave.domain.utils.toSongEntity
 import com.maxrave.domain.utils.toTrack
-import com.maxrave.simpmusic.Platform
-import com.maxrave.simpmusic.expect.ui.HorizontalScrollBar
-import com.maxrave.simpmusic.extension.mouseDragScroll
 import com.maxrave.simpmusic.extension.smoothScrimBrush
-import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.theme.ForceDarkContent
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.HomeViewModel
@@ -121,8 +117,7 @@ fun HomeDiscoverSection(
                         .fillMaxWidth()
                         // The gap other shelves get from their cards' own 10dp top padding.
                         .padding(top = 10.dp)
-                        .height(320.dp)
-                        .mouseDragScroll(state, flingBehavior),
+                        .height(320.dp),
             ) { index ->
                 val song = songs[index]
                 val info = carouselItemDrawInfo
@@ -204,25 +199,12 @@ fun HomeDiscoverSection(
                 }
             }
         }
-        if (getPlatform() == Platform.Desktop) {
-            HorizontalScrollBar(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        // The cards end flush with the carousel, so the gap other shelves get from their
-                        // cards' own bottom padding is added here.
-                        .padding(start = 16.dp, top = 10.dp, end = 16.dp),
-                scrollState = state,
-                itemCount = songs.size,
-            )
-        }
     }
 }
 
 // 0 while the item sits in a narrow neighbour slot, 1 once it is the full-size middle card.
 @OptIn(ExperimentalMaterial3Api::class)
-private fun CarouselItemDrawInfo.heroFraction(): Float =
-    if (maxSize <= minSize) 1f else ((size - minSize) / (maxSize - minSize)).coerceIn(0f, 1f)
+private fun CarouselItemDrawInfo.heroFraction(): Float = if (maxSize <= minSize) 1f else ((size - minSize) / (maxSize - minSize)).coerceIn(0f, 1f)
 
 @OptIn(ExperimentalMaterial3Api::class)
 private fun CarouselItemDrawInfo.isHero(): Boolean = heroFraction() > 0.9f

@@ -17,15 +17,10 @@
  * hosting service or app store.
  */
 
+// Modified for Waven, maintained by ph4nkh.
+
 package com.maxrave.simpmusic.ui.component.share
 
-import com.maxrave.simpmusic.expect.ui.toImageBitmap
-import com.maxrave.simpmusic.expect.ui.toReadableBitmap
-import androidx.compose.ui.graphics.ImageBitmap
-import kotlin.coroutines.cancellation.CancellationException
-import com.maxrave.simpmusic.ui.theme.typo
-import com.maxrave.simpmusic.ui.component.painterPlaylistThumbnail
-import com.maxrave.logger.Logger
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -47,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -55,15 +51,21 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.kmpalette.rememberDominantColorState
+import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.expect.ui.toImageBitmap
+import com.maxrave.simpmusic.expect.ui.toReadableBitmap
 import com.maxrave.simpmusic.ui.component.ShareImageSheet
 import com.maxrave.simpmusic.ui.component.lyrics.ShareCardSignature
 import com.maxrave.simpmusic.ui.component.lyrics.ShareLyricsCardMaxWidth
 import com.maxrave.simpmusic.ui.component.lyrics.ShareLyricsPalette
 import com.maxrave.simpmusic.ui.component.lyrics.shareCardContentColor
+import com.maxrave.simpmusic.ui.component.painterPlaylistThumbnail
 import com.maxrave.simpmusic.ui.theme.ArtworkShape
+import com.maxrave.simpmusic.ui.theme.typo
 import org.jetbrains.compose.resources.stringResource
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.share_as_image
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * What a share card shows: a song, an album, a playlist or an artist. [circle] draws the picture
@@ -118,7 +120,7 @@ fun ShareItemSheet(
     ShareImageSheet(
         title = stringResource(Res.string.share_as_image),
         seedColor = seedColor,
-        fileNamePrefix = "SimpMusic_share",
+        fileNamePrefix = "Waven_share",
         onDismiss = onDismiss,
         belowImage = { content ->
             ShareLyricsPalette(

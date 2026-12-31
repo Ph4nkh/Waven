@@ -19,7 +19,6 @@
 
 package com.maxrave.simpmusic.ui.screen.player.content
 
-import com.maxrave.simpmusic.ui.tips.FeatureTip
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
@@ -97,16 +96,13 @@ import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.maxrave.common.Config.MAIN_PLAYER
-import com.maxrave.simpmusic.Platform
 import com.maxrave.simpmusic.expect.ui.MediaPlayerView
 import com.maxrave.simpmusic.expect.ui.MediaPlayerViewWithSubtitle
 import com.maxrave.simpmusic.expect.ui.toImageBitmap
 import com.maxrave.simpmusic.extension.LeftToRight
 import com.maxrave.simpmusic.extension.parseTimestampToMilliseconds
-import com.maxrave.simpmusic.extension.mouseDragScroll
 import com.maxrave.simpmusic.extension.smoothScrimBrush
 import com.maxrave.simpmusic.extension.titleMarquee
-import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.component.AIBadge
 import com.maxrave.simpmusic.ui.component.DescriptionView
 import com.maxrave.simpmusic.ui.component.ExplicitBadge
@@ -130,6 +126,7 @@ import com.maxrave.simpmusic.ui.icon.ThumbsUpDown
 import com.maxrave.simpmusic.ui.theme.blackMoreOverlay
 import com.maxrave.simpmusic.ui.theme.overlay
 import com.maxrave.simpmusic.ui.theme.typo
+import com.maxrave.simpmusic.ui.tips.FeatureTip
 import com.maxrave.simpmusic.viewModel.LyricsProvider
 import com.maxrave.simpmusic.viewModel.UIEvent
 import org.jetbrains.compose.resources.stringResource
@@ -169,8 +166,7 @@ private val ArtworkCardShape = RoundedCornerShape(28.dp)
  * one plays, capped at square so a tall video is never taller than a song's card. The one
  * expression both the drawn card and the measuring spacer in `NowPlayingContentM3Expressive` use.
  */
-internal fun NowPlayingContentState.expressiveCardSlotRatio(): Float =
-    if (screenData.isVideo && shouldShowVideo) maxOf(videoAspectRatio, 1f) else 1f
+internal fun NowPlayingContentState.expressiveCardSlotRatio(): Float = if (screenData.isVideo && shouldShowVideo) maxOf(videoAspectRatio, 1f) else 1f
 
 /**
  * One pager page: a rounded square card (width = screen − 40dp, 1:1, 28dp corners).
@@ -243,13 +239,9 @@ internal fun ExpressiveArtworkCardPage(
                                 Modifier
                                     .fillMaxHeight()
                                     .then(
-                                        if (getPlatform() == Platform.Desktop) {
-                                            Modifier
-                                        } else {
-                                            Modifier
-                                                .wrapContentWidth(unbounded = true, align = Alignment.CenterHorizontally)
-                                                .align(Alignment.Center)
-                                        },
+                                        Modifier
+                                            .wrapContentWidth(unbounded = true, align = Alignment.CenterHorizontally)
+                                            .align(Alignment.Center),
                                     ),
                         )
                     }
@@ -410,7 +402,10 @@ internal fun ExpressiveArtworkCardPage(
                                     shouldScaleDownSubtitle = true,
                                     timelineState = state.timelineState,
                                     lyricsData = state.screenData.lyricsData?.lyrics,
-                                    translatedLyricsData = state.screenData.lyricsData?.translatedLyrics?.first,
+                                    translatedLyricsData =
+                                        state.screenData.lyricsData
+                                            ?.translatedLyrics
+                                            ?.first,
                                     isInPipMode = state.isInPipMode,
                                     mainTextStyle = typo().bodyLarge,
                                     translatedTextStyle = typo().bodyMedium,
@@ -611,7 +606,10 @@ internal fun ExpressiveBelowTheFold(
                             style = typo().labelMedium,
                             color = Color.White,
                         )
-                        if (state.screenData.lyricsData?.translatedLyrics?.second == LyricsProvider.AI) {
+                        if (state.screenData.lyricsData
+                                ?.translatedLyrics
+                                ?.second == LyricsProvider.AI
+                        ) {
                             Spacer(modifier = Modifier.width(8.dp))
                             AIBadge()
                         }
@@ -718,7 +716,11 @@ internal fun ExpressiveBelowTheFold(
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
                         Text(
                             text =
-                                when (state.screenData.lyricsData?.lyrics?.syncType) {
+                                when (
+                                    state.screenData.lyricsData
+                                        ?.lyrics
+                                        ?.syncType
+                                ) {
                                     "LINE_SYNCED" -> stringResource(Res.string.line_synced)
                                     "RICH_SYNCED" -> stringResource(Res.string.rich_synced)
                                     else -> stringResource(Res.string.unsynced)
@@ -886,7 +888,8 @@ internal fun ExpressiveBelowTheFold(
                         text =
                             stringResource(
                                 Res.string.view_count,
-                                com.maxrave.simpmusic.extension.formatGroupedNumber(state.screenData.songInfoData?.viewCount),
+                                com.maxrave.simpmusic.extension
+                                    .formatGroupedNumber(state.screenData.songInfoData?.viewCount),
                             ),
                         style = typo().labelMedium,
                         color = Color.White,
@@ -1023,7 +1026,7 @@ internal fun ExpressiveCollapsedToolbar(
                             )
                             val artistRowState = rememberLazyListState()
                             LazyRow(
-                                modifier = Modifier.mouseDragScroll(artistRowState),
+                                modifier = Modifier,
                                 state = artistRowState,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {

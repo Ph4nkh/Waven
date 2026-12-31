@@ -59,13 +59,10 @@ gemini-kotlin = "4.2.0"
 slf4j = "1.7.36"
 sentry-android = "8.68.0"
 sentry-gradle-android = "6.27.0"
-sentry-jvm = "8.68.0"
 # iOS crash reporting; its sentry-cocoa must match the SPM package in iosApp (9.35.0).
 sentry-kmp = "0.30.0"
 newpipe = "v0.26.1"
 brave-newpipe = "405cae1209"
-# org.json ships with the Android SDK but is absent on JVM desktop; PipePipeExtractor references it.
-org-json = "20231013" # pin version
 pipepipe = "78e6f0d162"
 # QuickJS binding for KMP — runs YouTube's player JS to solve sig/n challenges locally.
 quickjs = "1.1.3"
@@ -88,15 +85,10 @@ componentsResources = "1.13.0"
 cmptoast = "1.0.71"
 uri = "0.0.21"
 buildkonfig = "0.24.1"
-jna = "5.19.1"
-jnaPlatform = "5.19.1"
 material = "1.14.0"
 osdetector = "1.7.3"
-tray = "2.1.7"
-nucleus-notification = "3.0.6"
 commonsIo = "2.5"
 packagedeps = "0.2.5"
-conveyor = "2.0"
 # QR codes (Login sync, Listen Together): encode + decode on both platforms, and the Android scanner's camera
 zxing = "3.5.4"
 camerax = "1.7.0"
@@ -113,12 +105,6 @@ compose-material3 = { group = "org.jetbrains.compose.material3", name = "materia
 compose-material3-adaptive = { group = "org.jetbrains.compose.material3.adaptive", name = "adaptive", version.ref = "adaptive" }
 compose-ui = { group = "org.jetbrains.compose.ui", name = "ui", version.ref = "composeMultiplatform" }
 compose-material-ripple = { group = "org.jetbrains.compose.material", name = "material-ripple", version.ref = "composeMultiplatform" }
-compose-linux-arm64 = { module = "org.jetbrains.compose.desktop:desktop-jvm-linux-arm64", version.ref = "composeMultiplatform" }
-compose-linux-x64 = { module = "org.jetbrains.compose.desktop:desktop-jvm-linux-x64", version.ref = "composeMultiplatform" }
-compose-macos-arm64 = { module = "org.jetbrains.compose.desktop:desktop-jvm-macos-arm64", version.ref = "composeMultiplatform" }
-compose-macos-x64 = { module = "org.jetbrains.compose.desktop:desktop-jvm-macos-x64", version.ref = "composeMultiplatform" }
-compose-windows-arm64 = { module = "org.jetbrains.compose.desktop:desktop-jvm-windows-arm64", version.ref = "composeMultiplatform" }
-compose-windows-x64 = { module = "org.jetbrains.compose.desktop:desktop-jvm-windows-x64", version.ref = "composeMultiplatform" }
 constraintlayout-compose = { group = "androidx.constraintlayout", name = "constraintlayout-compose", version.ref = "constraintlayout-compose" }
 foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "composeMultiplatform" }
 components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "componentsResources" }
@@ -208,7 +194,6 @@ gemini-kotlin = { module = "org.simpmusic.gemini-kotlin:openai-client", version.
 logging = { module = "org.slf4j:slf4j-android", version.ref = "slf4j" }
 newpipe-extractor = { module = "com.github.teamnewpipe:NewPipeExtractor", version.ref = "newpipe" }
 brave-extractor = { module = "com.github.maxrave-dev:BravePipeExtractor", version.ref = "brave-newpipe" }
-org-json = { module = "org.json:json", version.ref = "org-json" }
 pipepipe-extractor = { module = "com.github.maxrave-dev:PipePipeExtractor", version.ref = "pipepipe" }
 quickjs = { module = "io.github.dokar3:quickjs-kt", version.ref = "quickjs" }
 #leak-canary = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leakcanary" }
@@ -233,23 +218,12 @@ uri = { module = "com.eygraber:uri-kmp", version.ref = "uri" }
 #CMP
 androidx-lifecycle-viewmodelCompose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 androidx-lifecycle-runtimeCompose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
-kotlinx-coroutinesSwing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "coroutines-android" }
 cmptoast = { module = "network.chaintech:cmptoast", version.ref = "cmptoast" }
-native-tray = { module = "dev.nucleusframework:composenativetray", version.ref = "tray" }
-# SingleInstanceManager moved here from the tray in 2.0; the tray only pulls it at runtime.
-nucleus-core-runtime = { module = "dev.nucleusframework:nucleus.core-runtime", version.ref = "nucleus-notification" }
-nucleus-notification = { module = "dev.nucleusframework:nucleus.notification-common", version.ref = "nucleus-notification" }
 
-#JVM
-jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
-jna-platform = { module = "net.java.dev.jna:jna-platform", version.ref = "jnaPlatform" }
-nowplaying = { module = "org.simpmusic:nowplayingcenter", version = "0.0.3" }
-jmtc = { module = "org.simpmusic:jmtc", version = "0.0.3" }
 
 #Koin
 koin-bom = { module = "io.insert-koin:koin-bom", version.ref = "koin-bom" }
 koin-core = { module = "io.insert-koin:koin-core" }
-koin-jvm = { module = "io.insert-koin:koin-core-jvm" }
 koin-compose = { module = "io.insert-koin:koin-compose" }
 koin-compose-viewmodel = { module = "io.insert-koin:koin-compose-viewmodel" }
 koin-androidx-compose = { module = "io.insert-koin:koin-androidx-compose" }
@@ -257,7 +231,6 @@ koin-android = { module = "io.insert-koin:koin-android"}
 
 #Sentry
 sentry-android = { module = "io.sentry:sentry-android", version.ref = "sentry-android"}
-sentry-jvm = { module = "io.sentry:sentry", version.ref = "sentry-jvm"}
 sentry-kmp = { module = "io.sentry:sentry-kotlin-multiplatform", version.ref = "sentry-kmp"}
 
 androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }
@@ -287,10 +260,8 @@ compose-hotReload = { id = "org.jetbrains.compose.hot-reload", version.ref = "co
 compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "android" }
-jetbrains-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 build-config = { id = "com.codingfeline.buildkonfig", version.ref = "buildkonfig" }
 packagedeps = { id = "io.github.kdroidfilter.compose.linux.packagedeps", version.ref = "packagedeps"}
 
 # JVM
 osdetector = { id = "com.google.osdetector", version.ref = "osdetector" }
-conveyor = { id = "dev.hydraulic.conveyor", version.ref = "conveyor" }

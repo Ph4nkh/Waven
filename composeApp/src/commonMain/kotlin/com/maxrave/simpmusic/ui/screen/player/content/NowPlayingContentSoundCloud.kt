@@ -19,7 +19,6 @@
 
 package com.maxrave.simpmusic.ui.screen.player.content
 
-import com.maxrave.simpmusic.ui.tips.FeatureTip
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
@@ -106,7 +105,6 @@ import com.kyant.backdrop.highlight.Highlight
 import com.maxrave.common.Config.MAIN_PLAYER
 import com.maxrave.domain.data.model.comments.YouTubeComment
 import com.maxrave.domain.mediaservice.handler.RepeatState
-import com.maxrave.simpmusic.Platform
 import com.maxrave.simpmusic.expect.ui.MediaPlayerView
 import com.maxrave.simpmusic.expect.ui.MediaPlayerViewWithSubtitle
 import com.maxrave.simpmusic.expect.ui.PlatformBackHandler
@@ -118,7 +116,6 @@ import com.maxrave.simpmusic.extension.LeftToRight
 import com.maxrave.simpmusic.extension.formatDuration
 import com.maxrave.simpmusic.extension.lengthLabel
 import com.maxrave.simpmusic.extension.smoothScrimBrush
-import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.component.BlurredPicture
 import com.maxrave.simpmusic.ui.component.LiquidGlassContainer
 import com.maxrave.simpmusic.ui.component.LiquidGlassIconButton
@@ -157,6 +154,7 @@ import com.maxrave.simpmusic.ui.theme.LocalLiquidGlassEnabled
 import com.maxrave.simpmusic.ui.theme.scaledSp
 import com.maxrave.simpmusic.ui.theme.seed
 import com.maxrave.simpmusic.ui.theme.typo
+import com.maxrave.simpmusic.ui.tips.FeatureTip
 import com.maxrave.simpmusic.viewModel.SoundCloudPlayerViewModel
 import com.maxrave.simpmusic.viewModel.UIEvent
 import kotlinx.coroutines.delay
@@ -254,27 +252,25 @@ private fun SoundCloudLyricsPage(
         )
         // The Apple Music style's grabber, which this page leaves room for; Desktop draws none on its
         // Lyrics page either.
-        if (getPlatform() != Platform.Desktop) {
+        Box(
+            modifier =
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = with(localDensity) { WindowInsets.statusBars.getTop(localDensity).toDp() })
+                    .size(width = 64.dp, height = SOUNDCLOUD_GRABBER_HEIGHT)
+                    .clickable(
+                        indication = null,
+                        interactionSource = remember { MutableInteractionSource() },
+                    ) { actions.onDismiss() },
+            contentAlignment = Alignment.Center,
+        ) {
             Box(
                 modifier =
                     Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = with(localDensity) { WindowInsets.statusBars.getTop(localDensity).toDp() })
-                        .size(width = 64.dp, height = SOUNDCLOUD_GRABBER_HEIGHT)
-                        .clickable(
-                            indication = null,
-                            interactionSource = remember { MutableInteractionSource() },
-                        ) { actions.onDismiss() },
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    modifier =
-                        Modifier
-                            .size(width = 36.dp, height = 5.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(Color.White.copy(alpha = 0.35f)),
-                )
-            }
+                        .size(width = 36.dp, height = 5.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.White.copy(alpha = 0.35f)),
+            )
         }
     }
 }
@@ -418,39 +414,28 @@ private fun NowPlayingSoundCloudLayout(
                     .background(colors.surfaceContainer)
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = togglePlayPause),
         ) {
-            if (getPlatform() == Platform.Android || getPlatform() == Platform.iOS) {
-                LeftToRight {
-                    HorizontalPager(
-                        state = state.artworkPagerState,
-                        // Record the visible pager once, not each neighboring page, for the glass.
-                        modifier = artworkModifier.fillMaxSize(),
-                        beyondViewportPageCount = 1,
-                        userScrollEnabled = state.controllerState.repeatState !is RepeatState.One && state.artworkQueue.isNotEmpty(),
-                        key = { page ->
-                            val track = state.artworkQueue.getOrNull(page)
-                            track?.rowId?.takeIf { it != 0L } ?: "soundCloudArtwork_${track?.videoId.orEmpty()}_$page"
-                        },
-                    ) { page ->
-                        SoundCloudArtwork(
-                            state = state,
-                            actions = actions,
-                            showVideo = showVideo,
-                            showSubtitle = showSubtitle,
-                            lowerBlockHeight = lowerBlockHeight,
-                            modifier = Modifier.clipToBounds(),
-                            page = page,
-                        )
-                    }
+            LeftToRight {
+                HorizontalPager(
+                    state = state.artworkPagerState,
+                    // Record the visible pager once, not each neighboring page, for the glass.
+                    modifier = artworkModifier.fillMaxSize(),
+                    beyondViewportPageCount = 1,
+                    userScrollEnabled = state.controllerState.repeatState !is RepeatState.One && state.artworkQueue.isNotEmpty(),
+                    key = { page ->
+                        val track = state.artworkQueue.getOrNull(page)
+                        track?.rowId?.takeIf { it != 0L } ?: "soundCloudArtwork_${track?.videoId.orEmpty()}_$page"
+                    },
+                ) { page ->
+                    SoundCloudArtwork(
+                        state = state,
+                        actions = actions,
+                        showVideo = showVideo,
+                        showSubtitle = showSubtitle,
+                        lowerBlockHeight = lowerBlockHeight,
+                        modifier = Modifier.clipToBounds(),
+                        page = page,
+                    )
                 }
-            } else {
-                SoundCloudArtwork(
-                    state = state,
-                    actions = actions,
-                    showVideo = showVideo,
-                    showSubtitle = showSubtitle,
-                    lowerBlockHeight = lowerBlockHeight,
-                    modifier = artworkModifier,
-                )
             }
 
             androidx.compose.animation.AnimatedVisibility(
@@ -482,7 +467,10 @@ private fun NowPlayingSoundCloudLayout(
                     // Hidden until the track's info has arrived, then faded in. AnimatedContent, so
                     // the outgoing chip keeps its own count while it fades.
                     AnimatedContent(
-                        targetState = state.screenData.songInfoData?.viewCount?.toCompactCount(),
+                        targetState =
+                            state.screenData.songInfoData
+                                ?.viewCount
+                                ?.toCompactCount(),
                         transitionSpec = { fadeIn() togetherWith fadeOut() },
                         label = "soundCloudPlayCount",
                     ) { count ->
@@ -828,7 +816,11 @@ private fun SoundCloudArtwork(
         if (isCurrentPage) {
             state.screenData.thumbnailURL
         } else {
-            page?.let { state.artworkQueue.getOrNull(it) }?.thumbnails?.maxByOrNull { it.width * it.height }?.url
+            page
+                ?.let { state.artworkQueue.getOrNull(it) }
+                ?.thumbnails
+                ?.maxByOrNull { it.width * it.height }
+                ?.url
         }
     Box(modifier = modifier.fillMaxSize()) {
         var canvasReady by remember(canvas?.url) { mutableStateOf(false) }
@@ -889,7 +881,13 @@ private fun SoundCloudArtwork(
                         drawContent()
                         val lineY = lyricLineY(lowerBlockHeight.intValue)
                         drawRect(
-                            brush = smoothScrimBrush(from = scrim.copy(alpha = 0f), to = scrim, startY = lineY - LOWER_FADE_BAND.toPx(), endY = lineY),
+                            brush =
+                                smoothScrimBrush(
+                                    from = scrim.copy(alpha = 0f),
+                                    to = scrim,
+                                    startY = lineY - LOWER_FADE_BAND.toPx(),
+                                    endY = lineY,
+                                ),
                             blendMode = BlendMode.DstIn,
                         )
                     }
@@ -923,7 +921,10 @@ private fun SoundCloudArtwork(
                         isInPipMode = state.isInPipMode,
                         timelineState = state.timelineState,
                         lyricsData = state.screenData.lyricsData?.lyrics,
-                        translatedLyricsData = state.screenData.lyricsData?.translatedLyrics?.first,
+                        translatedLyricsData =
+                            state.screenData.lyricsData
+                                ?.translatedLyrics
+                                ?.first,
                         mainTextStyle = typo().bodyLarge,
                         translatedTextStyle = typo().bodyMedium,
                     )

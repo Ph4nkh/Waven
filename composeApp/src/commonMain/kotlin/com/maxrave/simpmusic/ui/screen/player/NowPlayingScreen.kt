@@ -21,21 +21,11 @@
 
 package com.maxrave.simpmusic.ui.screen.player
 
-import com.maxrave.simpmusic.ui.tips.TipLayer
-import com.maxrave.simpmusic.ui.navigation.destination.list.PlaylistDestination
 import androidx.compose.animation.Animatable
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
@@ -62,25 +52,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntRect
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupPositionProvider
-import androidx.compose.ui.window.PopupProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.kmpalette.rememberPaletteState
 import com.maxrave.common.Config.MAIN_PLAYER
 import com.maxrave.common.MERGING_DATA_TYPE
+import com.maxrave.domain.data.model.browse.album.Track
 import com.maxrave.domain.extension.isVideo
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.mediaservice.handler.MediaPlayerHandler
+import com.maxrave.domain.mediaservice.handler.playFromQueue
+import com.maxrave.domain.utils.YouTubeLikeStatus
+import com.maxrave.domain.utils.toSongEntity
 import com.maxrave.logger.Logger
-import com.maxrave.simpmusic.Platform
 import com.maxrave.simpmusic.expect.ui.rememberVideoAspectRatio
 import com.maxrave.simpmusic.extension.GradientAngle
 import com.maxrave.simpmusic.extension.GradientOffset
@@ -88,32 +72,27 @@ import com.maxrave.simpmusic.extension.KeepScreenOn
 import com.maxrave.simpmusic.extension.getColorFromPalette
 import com.maxrave.simpmusic.extension.parseTimestampToMilliseconds
 import com.maxrave.simpmusic.extension.rememberIsInPipMode
-import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.component.AddLyricsSheet
 import com.maxrave.simpmusic.ui.component.AddToPlaylistModalBottomSheet
-import com.maxrave.simpmusic.ui.component.FindLyricsSheet
-import com.maxrave.simpmusic.ui.component.FullscreenLyricsContent
-import com.maxrave.simpmusic.ui.component.FullscreenLyricsSheet
 import com.maxrave.simpmusic.ui.component.CommentsBottomSheet
+import com.maxrave.simpmusic.ui.component.FindLyricsSheet
+import com.maxrave.simpmusic.ui.component.FullscreenLyricsSheet
 import com.maxrave.simpmusic.ui.component.InfoPlayerBottomSheet
-import com.maxrave.domain.data.model.browse.album.Track
-import com.maxrave.domain.mediaservice.handler.playFromQueue
-import com.maxrave.domain.utils.YouTubeLikeStatus
-import com.maxrave.domain.utils.toSongEntity
 import com.maxrave.simpmusic.ui.component.NowPlayingBottomSheet
-import com.maxrave.simpmusic.ui.component.queue.QueueBottomSheet
 import com.maxrave.simpmusic.ui.component.VoteLyricsDialog
 import com.maxrave.simpmusic.ui.component.YouTubeDislikeState
+import com.maxrave.simpmusic.ui.component.queue.QueueBottomSheet
 import com.maxrave.simpmusic.ui.icon.KeyboardArrowDown
 import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.navigation.destination.home.ListenTogetherDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.ArtistDestination
+import com.maxrave.simpmusic.ui.navigation.destination.list.PlaylistDestination
 import com.maxrave.simpmusic.ui.navigation.destination.login.LoginDestination
 import com.maxrave.simpmusic.ui.navigation.destination.player.FullscreenDestination
 import com.maxrave.simpmusic.ui.screen.player.content.NowPlayingContentActions
 import com.maxrave.simpmusic.ui.screen.player.content.NowPlayingContentAppleMusic
-import com.maxrave.simpmusic.ui.screen.player.content.NowPlayingContentSoundCloud
 import com.maxrave.simpmusic.ui.screen.player.content.NowPlayingContentM3Expressive
+import com.maxrave.simpmusic.ui.screen.player.content.NowPlayingContentSoundCloud
 import com.maxrave.simpmusic.ui.screen.player.content.NowPlayingContentSpotify
 import com.maxrave.simpmusic.ui.screen.player.content.NowPlayingContentState
 import com.maxrave.simpmusic.ui.screen.player.content.PlayerBackdropColor
@@ -122,6 +101,7 @@ import com.maxrave.simpmusic.ui.screen.player.content.rememberCrossfadeCovers
 import com.maxrave.simpmusic.ui.screen.player.content.rememberCrossfadeLight
 import com.maxrave.simpmusic.ui.screen.player.content.rememberSliderHandover
 import com.maxrave.simpmusic.ui.screen.player.content.toAudioQualityLabel
+import com.maxrave.simpmusic.ui.tips.TipLayer
 import com.maxrave.simpmusic.viewModel.LyricsProvider
 import com.maxrave.simpmusic.viewModel.NowPlayingBottomSheetUIEvent
 import com.maxrave.simpmusic.viewModel.NowPlayingBottomSheetViewModel
@@ -412,13 +392,6 @@ fun NowPlayingScreenContent(
 
     var showFullscreenLyrics by rememberSaveable {
         mutableStateOf(false)
-    }
-    val fullscreenLyricsRequested by sharedViewModel.fullscreenLyricsRequest.collectAsStateWithLifecycle()
-    LaunchedEffect(fullscreenLyricsRequested) {
-        if (fullscreenLyricsRequested) {
-            showFullscreenLyrics = true
-            sharedViewModel.consumeFullscreenLyricsRequest()
-        }
     }
 
     var showQueueBottomSheet by rememberSaveable {
@@ -751,80 +724,15 @@ fun NowPlayingScreenContent(
     // Below `state`/`actions`: the landscape lyrics layout renders the current style's own track row
     // and playback controls, so it takes the same contract the style content does.
     if (showFullscreenLyrics) {
-        if (getPlatform() == Platform.Desktop) {
-            // Desktop's Now Playing is a side panel, not a sheet, so the page opens as a Popup over
-            // the whole window content.
-            val windowSize = LocalWindowInfo.current.containerSize
-            val density = LocalDensity.current
-            val popupPositionProvider =
-                remember {
-                    object : PopupPositionProvider {
-                        override fun calculatePosition(
-                            anchorBounds: IntRect,
-                            windowSize: IntSize,
-                            layoutDirection: LayoutDirection,
-                            popupContentSize: IntSize,
-                        ): IntOffset = IntOffset.Zero
-                    }
-                }
-            // A Popup appears in a single frame, which reads as a flash over the whole window. The
-            // page fades and scales in instead, and a close plays the reverse first: the flag only
-            // drops once the exit has finished, or the Popup would leave mid-animation.
-            val pageVisibility = remember { MutableTransitionState(false).apply { targetState = true } }
-            val closePage = { pageVisibility.targetState = false }
-            LaunchedEffect(pageVisibility.currentState, pageVisibility.isIdle) {
-                if (pageVisibility.isIdle && !pageVisibility.currentState) {
-                    showFullscreenLyrics = false
-                }
-            }
-            Popup(
-                popupPositionProvider = popupPositionProvider,
-                onDismissRequest = closePage,
-                properties = PopupProperties(focusable = true),
-            ) {
-                AnimatedVisibility(
-                    visibleState = pageVisibility,
-                    enter =
-                        fadeIn(tween(FULLSCREEN_LYRICS_ENTER_MS)) +
-                            scaleIn(tween(FULLSCREEN_LYRICS_ENTER_MS, easing = FastOutSlowInEasing), initialScale = 0.96f),
-                    exit =
-                        fadeOut(tween(FULLSCREEN_LYRICS_EXIT_MS)) +
-                            scaleOut(tween(FULLSCREEN_LYRICS_EXIT_MS, easing = FastOutSlowInEasing), targetScale = 0.96f),
-                ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(
-                                    with(density) { windowSize.width.toDp() },
-                                    with(density) { windowSize.height.toDp() },
-                                ),
-                    ) {
-                        // A tip layer of its own: it covers the player, whose tips must wait.
-                        TipLayer {
-                            FullscreenLyricsContent(
-                                sharedViewModel = sharedViewModel,
-                                navController = navController,
-                                color = startColor.value,
-                                state = state,
-                                actions = actions,
-                                nowPlayingStyle = nowPlayingStyle,
-                                onDismiss = closePage,
-                            )
-                        }
-                    }
-                }
-            }
-        } else {
-            FullscreenLyricsSheet(
-                sharedViewModel = sharedViewModel,
-                navController = navController,
-                color = startColor.value,
-                state = state,
-                actions = actions,
-                nowPlayingStyle = nowPlayingStyle,
-            ) {
-                showFullscreenLyrics = false
-            }
+        FullscreenLyricsSheet(
+            sharedViewModel = sharedViewModel,
+            navController = navController,
+            color = startColor.value,
+            state = state,
+            actions = actions,
+            nowPlayingStyle = nowPlayingStyle,
+        ) {
+            showFullscreenLyrics = false
         }
     }
 

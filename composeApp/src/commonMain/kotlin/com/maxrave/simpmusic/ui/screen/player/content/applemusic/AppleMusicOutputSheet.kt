@@ -19,23 +19,6 @@
 
 package com.maxrave.simpmusic.ui.screen.player.content.applemusic
 
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import com.maxrave.domain.mediaservice.player.OutputSwitcher
-import com.maxrave.domain.mediaservice.player.RemoteKind
-import com.maxrave.domain.mediaservice.player.RemoteOutputs
-import com.maxrave.simpmusic.expect.ui.rememberLocalNetworkPermission
-import org.jetbrains.compose.resources.StringResource
-import org.koin.compose.koinInject
-import simpmusic.composeapp.generated.resources.cast_local_network_denied
-import simpmusic.composeapp.generated.resources.cast_protocol_dlna
-import simpmusic.composeapp.generated.resources.cast_protocol_fcast
-import simpmusic.composeapp.generated.resources.cast_protocol_google
-import simpmusic.composeapp.generated.resources.cast_protocol_sonos
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -43,8 +26,6 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,7 +37,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -64,8 +47,14 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -77,15 +66,17 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.maxrave.domain.data.player.AudioOutput
 import com.maxrave.domain.data.player.AudioOutputKind
-import com.maxrave.domain.data.player.OutputRef
 import com.maxrave.domain.data.player.GenericCastState
+import com.maxrave.domain.data.player.OutputRef
 import com.maxrave.domain.mediaservice.handler.MediaPlayerHandler
-import com.maxrave.simpmusic.Platform
+import com.maxrave.domain.mediaservice.player.OutputSwitcher
+import com.maxrave.domain.mediaservice.player.RemoteKind
+import com.maxrave.domain.mediaservice.player.RemoteOutputs
 import com.maxrave.simpmusic.expect.ui.DeviceVolumeController
 import com.maxrave.simpmusic.expect.ui.rememberCastReceivers
 import com.maxrave.simpmusic.expect.ui.rememberDeviceVolumeController
+import com.maxrave.simpmusic.expect.ui.rememberLocalNetworkPermission
 import com.maxrave.simpmusic.expect.ui.rememberSystemRoutePicker
-import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.component.SheetSurface
 import com.maxrave.simpmusic.ui.component.SurfaceDarkColors
 import com.maxrave.simpmusic.ui.component.rememberSurfaceDarkColors
@@ -99,7 +90,9 @@ import com.maxrave.simpmusic.ui.icon.Speaker
 import com.maxrave.simpmusic.ui.theme.SheetTheme
 import com.maxrave.simpmusic.ui.theme.typo
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.audio_output
 import simpmusic.composeapp.generated.resources.audio_output_airplay_bluetooth
@@ -111,6 +104,11 @@ import simpmusic.composeapp.generated.resources.audio_output_playing_here
 import simpmusic.composeapp.generated.resources.audio_output_system_default
 import simpmusic.composeapp.generated.resources.audio_output_usb
 import simpmusic.composeapp.generated.resources.audio_output_wired
+import simpmusic.composeapp.generated.resources.cast_local_network_denied
+import simpmusic.composeapp.generated.resources.cast_protocol_dlna
+import simpmusic.composeapp.generated.resources.cast_protocol_fcast
+import simpmusic.composeapp.generated.resources.cast_protocol_google
+import simpmusic.composeapp.generated.resources.cast_protocol_sonos
 
 /**
  * [AppleMusicOutputSheet] wired straight to the player, for the Now Playing styles that only need
@@ -409,7 +407,7 @@ private fun AudioOutput.kindLabel(): String? =
 private fun AudioOutput.icon(): ImageVector =
     when (kind) {
         // The phone's own speaker on Android; the system default on desktop, which is a computer.
-        AudioOutputKind.DEVICE_SPEAKER -> if (getPlatform() == Platform.Android || getPlatform() == Platform.iOS) SimpIcons.Smartphone else SimpIcons.Speaker
+        AudioOutputKind.DEVICE_SPEAKER -> SimpIcons.Smartphone
         AudioOutputKind.WIRED, AudioOutputKind.BLUETOOTH, AudioOutputKind.USB -> SimpIcons.Headphones
         AudioOutputKind.HDMI, AudioOutputKind.OTHER -> SimpIcons.Speaker
     }

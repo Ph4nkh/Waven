@@ -19,22 +19,21 @@
 
 package com.maxrave.simpmusic.ui.component
 
-import com.maxrave.simpmusic.ui.component.share.ShareCardItem
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
-import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
-import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -57,7 +56,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
@@ -82,6 +80,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -127,32 +126,30 @@ import com.maxrave.domain.utils.toListName
 import com.maxrave.domain.utils.toSongEntity
 import com.maxrave.domain.utils.toTrack
 import com.maxrave.simpmusic.Platform
-import com.maxrave.simpmusic.expect.ui.HorizontalScrollBar
 import com.maxrave.simpmusic.extension.getStringBlocking
-import com.maxrave.simpmusic.extension.mouseDragScroll
 import com.maxrave.simpmusic.extension.titleMarquee
 import com.maxrave.simpmusic.getPlatform
+import com.maxrave.simpmusic.ui.component.share.ShareCardItem
+import com.maxrave.simpmusic.ui.icon.PlayArrow
+import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.navigation.destination.list.AlbumDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.ArtistDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.BrowseDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.PlaylistDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.PodcastDestination
-import com.maxrave.simpmusic.ui.icon.PlayArrow
-import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.theme.ArtworkShape
 import com.maxrave.simpmusic.ui.theme.LocalForceDarkText
 import com.maxrave.simpmusic.ui.theme.scaledSp
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.HomeViewModel
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.album
 import simpmusic.composeapp.generated.resources.app_name
-import simpmusic.composeapp.generated.resources.live_badge
 import simpmusic.composeapp.generated.resources.description
+import simpmusic.composeapp.generated.resources.live_badge
 import simpmusic.composeapp.generated.resources.more
 import simpmusic.composeapp.generated.resources.play_all
 import simpmusic.composeapp.generated.resources.playlist
@@ -185,7 +182,7 @@ fun HomeItem(
     Column {
         HomeSectionHeader(data = data, navController = navController, onPlayAll = { homeViewModel.playAll(data) })
         LazyRow(
-            modifier = Modifier.mouseDragScroll(lazyListState, snapperFlingBehavior),
+            modifier = Modifier,
             state = lazyListState,
             flingBehavior = snapperFlingBehavior,
         ) {
@@ -202,16 +199,6 @@ fun HomeItem(
                     )
                 }
             }
-        }
-        if (getPlatform() == Platform.Desktop) {
-            HorizontalScrollBar(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                scrollState = lazyListState,
-                flingBehavior = snapperFlingBehavior,
-            )
         }
     }
 }
@@ -392,7 +379,11 @@ fun HomeContentCard(
                             // The card's own subtitle is every run YouTube sent joined ("Thế Anh Trần •
                             // 9.8K views"); the author is its first part. `artists` cannot be used here:
                             // on playlist cards it holds the view count.
-                            author = temp.description?.substringBefore(" • ")?.trim()?.takeIf { it.isNotEmpty() },
+                            author =
+                                temp.description
+                                    ?.substringBefore(" • ")
+                                    ?.trim()
+                                    ?.takeIf { it.isNotEmpty() },
                             thumbnails = temp.thumbnails.lastOrNull()?.url ?: "",
                         ),
                     shareCard =
@@ -401,7 +392,10 @@ fun HomeContentCard(
                             subtitle =
                                 listOfNotNull(
                                     stringResource(Res.string.playlist),
-                                    temp.description?.substringBefore(" • ")?.trim()?.takeIf { it.isNotEmpty() },
+                                    temp.description
+                                        ?.substringBefore(" • ")
+                                        ?.trim()
+                                        ?.takeIf { it.isNotEmpty() },
                                 ).joinToString(" · "),
                             artworkUrl = temp.thumbnails.lastOrNull()?.url,
                         ),
@@ -487,8 +481,19 @@ private fun cardTextBlockFloor(): Dp {
     val subtitle = typo().bodySmall
     return remember(measurer, density, title, subtitle) {
         with(density) {
-            val titleLines = measurer.measure("A\nA", title).size.height.toDp()
-            val subtitleRow = maxOf(measurer.measure("A", subtitle).size.height.toDp() + 6.dp, 20.dp)
+            val titleLines =
+                measurer
+                    .measure("A\nA", title)
+                    .size.height
+                    .toDp()
+            val subtitleRow =
+                maxOf(
+                    measurer
+                        .measure("A", subtitle)
+                        .size.height
+                        .toDp() + 6.dp,
+                    20.dp,
+                )
             8.dp + titleLines + subtitleRow
         }
     }
@@ -976,7 +981,7 @@ fun QuickPicksItem(
                 )
                 val subtitleRowState = rememberLazyListState()
                 LazyRow(
-                    modifier = Modifier.mouseDragScroll(subtitleRowState),
+                    modifier = Modifier,
                     state = subtitleRowState,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -1713,7 +1718,7 @@ fun MoodAndGenresContentItem(
                 Modifier
                     .padding(
                         10.dp,
-                    ).mouseDragScroll(rowState),
+                    ),
             state = rowState,
         ) {
             val itemList =

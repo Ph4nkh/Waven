@@ -280,3 +280,11 @@ if (!isFullBuild) {
         finalizedBy(cleanSentryMetaTask)
     }
 }
+// Waven artifacts retain the existing application ID for update compatibility.
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            output.outputFileName.set("Waven-"+variant.name+"-"+output.filters.joinToString("-") { it.identifier }.ifEmpty { "universal" }+".apk")
+        }
+    }
+}

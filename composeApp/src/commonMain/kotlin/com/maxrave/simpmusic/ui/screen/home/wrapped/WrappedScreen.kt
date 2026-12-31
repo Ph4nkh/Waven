@@ -17,9 +17,10 @@
  * hosting service or app store.
  */
 
+// Modified for Waven, maintained by ph4nkh.
+
 package com.maxrave.simpmusic.ui.screen.home.wrapped
 
-import com.maxrave.ktorext.getEngine
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
@@ -75,7 +76,7 @@ import com.kyant.backdrop.highlight.Highlight
 import com.materialkolor.PaletteStyle
 import com.materialkolor.rememberDynamicColorScheme
 import com.maxrave.domain.utils.Telemetry
-import com.maxrave.simpmusic.Platform
+import com.maxrave.ktorext.getEngine
 import com.maxrave.simpmusic.expect.saveImageToDevice
 import com.maxrave.simpmusic.expect.shareImage
 import com.maxrave.simpmusic.expect.ui.PlatformBackdrop
@@ -84,7 +85,6 @@ import com.maxrave.simpmusic.expect.ui.rememberBackdrop
 import com.maxrave.simpmusic.expect.ui.rememberSaveImagePermission
 import com.maxrave.simpmusic.expect.ui.toPngByteArray
 import com.maxrave.simpmusic.extension.LeftToRight
-import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.component.CenterLoadingBox
 import com.maxrave.simpmusic.ui.component.LiquidGlassIconButton
 import com.maxrave.simpmusic.ui.component.capture.CaptureController
@@ -123,7 +123,6 @@ import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.share_lyrics_permission_denied
 import simpmusic.composeapp.generated.resources.share_lyrics_save_failed
 import simpmusic.composeapp.generated.resources.share_lyrics_saved
-import simpmusic.composeapp.generated.resources.share_lyrics_saved_desktop
 import simpmusic.composeapp.generated.resources.share_lyrics_share_failed
 import simpmusic.composeapp.generated.resources.wrapped_share
 import simpmusic.composeapp.generated.resources.wrapped_tap_to_begin
@@ -160,7 +159,13 @@ fun WrappedScreen(
     }
 
     WrappedTheme(
-        artworkUrl = (state as? WrappedUiState.Ready)?.wrapped?.topTracks?.firstOrNull()?.song?.thumbnails,
+        artworkUrl =
+            (state as? WrappedUiState.Ready)
+                ?.wrapped
+                ?.topTracks
+                ?.firstOrNull()
+                ?.song
+                ?.thumbnails,
     ) {
         Box(
             modifier =
@@ -643,7 +648,7 @@ private fun rememberWrappedShare(
 
     val savedMessage =
         stringResource(
-            if (getPlatform() == Platform.Desktop) Res.string.share_lyrics_saved_desktop else Res.string.share_lyrics_saved,
+            Res.string.share_lyrics_saved,
         )
     val saveFailedMessage = stringResource(Res.string.share_lyrics_save_failed)
     val shareFailedMessage = stringResource(Res.string.share_lyrics_share_failed)
@@ -654,7 +659,7 @@ private fun rememberWrappedShare(
     // reel must not silently overwrite the first.
     val fileName =
         remember(wrapped.year) {
-            "SimpMusic_Wrapped_${wrapped.year}_${Random.nextInt(100_000, 999_999)}.png"
+            "Waven_Wrapped_${wrapped.year}_${Random.nextInt(100_000, 999_999)}.png"
         }
 
     // Only saving can be refused; sharing goes through the app's own cache and needs nothing. On
@@ -714,7 +719,6 @@ private val CLOSE_BUTTON_SIZE = 48.dp
 
 /** Matches the footer band's 40dp remainder after its 34dp bottom inset. */
 private val SHARE_PILL_HEIGHT = 40.dp
-
 
 /** Spent and unspent segments are the same ink; the unspent ones are simply held back. */
 private const val SEGMENT_TRACK_ALPHA = 0.24f

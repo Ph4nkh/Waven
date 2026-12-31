@@ -29,15 +29,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.MarqueeAnimationMode
 import androidx.compose.foundation.MarqueeDefaults
 import androidx.compose.foundation.MarqueeSpacing
-import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
-import androidx.compose.foundation.gestures.FlingBehavior
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.ScrollableDefaults
-import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.animateScrollBy
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -70,21 +63,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.DrawModifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -97,8 +86,6 @@ import androidx.compose.ui.unit.dp
 import com.kmpalette.palette.graphics.Palette
 import com.maxrave.domain.data.model.ui.ScreenSizeInfo
 import com.maxrave.logger.Logger
-import com.maxrave.simpmusic.Platform
-import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.theme.LocalTitleMarquee
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.HazeColorEffect
@@ -159,7 +146,14 @@ fun Modifier.titleMarquee(
 ): Modifier =
     composed {
         if (LocalTitleMarquee.current) {
-            Modifier.basicMarquee(minOf(iterations, MarqueeDefaults.Iterations), animationMode, repeatDelayMillis, initialDelayMillis, spacing, velocity)
+            Modifier.basicMarquee(
+                minOf(iterations, MarqueeDefaults.Iterations),
+                animationMode,
+                repeatDelayMillis,
+                initialDelayMillis,
+                spacing,
+                velocity,
+            )
         } else {
             Modifier
         }
@@ -179,7 +173,9 @@ private fun easedColorStops(
     return Array(total + 1) { i ->
         val segment = minOf(i / stepsPerSegment, segments - 1)
         val t = (i - segment * stepsPerSegment) / stepsPerSegment.toFloat()
-        i / total.toFloat() to androidx.compose.ui.graphics.lerp(colors[segment], colors[segment + 1], t * t * (3f - 2f * t))
+        i / total.toFloat() to
+            androidx.compose.ui.graphics
+                .lerp(colors[segment], colors[segment + 1], t * t * (3f - 2f * t))
     }
 }
 
@@ -366,9 +362,7 @@ fun NonLazyGrid(
     columns: Int,
     itemCount: Int,
     modifier: Modifier = Modifier,
-    content:
-        @Composable()
-        (Int) -> Unit,
+    content: @Composable (Int) -> Unit,
 ) {
     Column(modifier = modifier) {
         var rows = (itemCount / columns)
@@ -690,7 +684,8 @@ fun Palette?.toImmersiveBackground(): Color {
     val luminance = 0.299f * base.red + 0.587f * base.green + 0.114f * base.blue
     // Darken more for lighter artwork so the page stays dark enough for white text.
     val darkenFactor = 0.35f + 0.45f * luminance
-    return androidx.compose.ui.graphics.lerp(base, Color.Black, darkenFactor)
+    return androidx.compose.ui.graphics
+        .lerp(base, Color.Black, darkenFactor)
 }
 
 /**
@@ -776,7 +771,9 @@ fun smoothScrimBrush(
             Array(steps + 1) { i ->
                 val t = i / steps.toFloat()
                 val position = startFraction + (endFraction - startFraction) * t
-                position to androidx.compose.ui.graphics.lerp(from, to, t * t * (3f - 2f * t))
+                position to
+                    androidx.compose.ui.graphics
+                        .lerp(from, to, t * t * (3f - 2f * t))
             },
         startY = startY,
         endY = endY,
@@ -867,27 +864,6 @@ fun PaddingValues.copy(
 @Composable
 fun LeftToRight(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr, content = content)
-}
-
-/**
- * Lets a mouse drag a horizontal list, on Desktop only. `scrollable` turns every mouse drag down (its
- * CanDragCalculation is internal and has no switch), so the drag reaches [state] through this instead. A
- * touchscreen laptop is unchanged: the list's own `scrollable` sits inside this modifier, takes a finger
- * drag first and consumes it, and a consumed drag also cancels the click on the card under the pointer.
- * On release the list flings with [flingBehavior], so a list that snaps to its cards settles on one.
- */
-@Composable
-fun Modifier.mouseDragScroll(
-    state: ScrollableState,
-    flingBehavior: FlingBehavior = ScrollableDefaults.flingBehavior(),
-): Modifier {
-    if (getPlatform() != Platform.Desktop) return this
-    return draggable(
-        state = rememberDraggableState { state.dispatchRawDelta(-it) },
-        orientation = Orientation.Horizontal,
-        reverseDirection = LocalLayoutDirection.current == LayoutDirection.Rtl,
-        onDragStopped = { velocity -> state.scroll { with(flingBehavior) { performFling(-velocity) } } },
-    )
 }
 
 fun ImageBitmap.toResizedBitmap(

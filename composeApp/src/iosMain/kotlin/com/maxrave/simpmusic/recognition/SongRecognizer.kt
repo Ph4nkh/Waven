@@ -21,6 +21,8 @@
 
 @file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
 
+// Modified for Waven, maintained by ph4nkh.
+
 package com.maxrave.simpmusic.recognition
 
 import com.maxrave.ktorext.getEngine
@@ -36,8 +38,11 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
@@ -48,10 +53,6 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
-import kotlin.random.Random
-import kotlinx.cinterop.addressOf
-import kotlinx.cinterop.usePinned
-import kotlinx.coroutines.currentCoroutineContext
 import platform.AVFAudio.AVAudioRecorder
 import platform.AVFAudio.AVAudioSession
 import platform.AVFAudio.AVAudioSessionCategoryOptionAllowBluetoothA2DP
@@ -76,6 +77,7 @@ import platform.Foundation.NSUUID
 import platform.Foundation.dataWithContentsOfFile
 import platform.Foundation.timeIntervalSince1970
 import platform.posix.memcpy
+import kotlin.random.Random
 
 /** What the recognition sheet shows; [SongRecognizer.recognize] returns one of the last three. */
 internal sealed interface Recognition {
@@ -139,9 +141,13 @@ internal object SongRecognizer {
      * pass only once the microphone is allowed.
      */
     private suspend fun record(): ShortArray {
-        val path = NSTemporaryDirectory() + "simpmusic-recognition.wav"
+        val path = NSTemporaryDirectory() + "Waven-recognition.wav"
         val session = AVAudioSession.sharedInstance()
-        session.setCategory(AVAudioSessionCategoryPlayAndRecord, AVAudioSessionCategoryOptionDefaultToSpeaker or AVAudioSessionCategoryOptionAllowBluetoothA2DP, null)
+        session.setCategory(
+            AVAudioSessionCategoryPlayAndRecord,
+            AVAudioSessionCategoryOptionDefaultToSpeaker or AVAudioSessionCategoryOptionAllowBluetoothA2DP,
+            null,
+        )
         session.setActive(true, null)
         val settings =
             mapOf<Any?, Any?>(
@@ -173,8 +179,9 @@ internal object SongRecognizer {
 
     /** The samples of a 16-bit PCM WAV: walks the RIFF chunks to "data" (AVAudioRecorder adds others). */
     private fun wavSamples(bytes: ByteArray): ShortArray {
-        fun int32(at: Int) = (bytes[at].toInt() and 0xff) or ((bytes[at + 1].toInt() and 0xff) shl 8) or
-            ((bytes[at + 2].toInt() and 0xff) shl 16) or ((bytes[at + 3].toInt() and 0xff) shl 24)
+        fun int32(at: Int) =
+            (bytes[at].toInt() and 0xff) or ((bytes[at + 1].toInt() and 0xff) shl 8) or
+                ((bytes[at + 2].toInt() and 0xff) shl 16) or ((bytes[at + 3].toInt() and 0xff) shl 24)
         var offset = 12
         while (offset + 8 <= bytes.size) {
             val id = bytes.decodeToString(offset, offset + 4)

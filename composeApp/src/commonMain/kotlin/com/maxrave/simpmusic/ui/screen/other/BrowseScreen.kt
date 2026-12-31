@@ -19,7 +19,6 @@
 
 package com.maxrave.simpmusic.ui.screen.other
 
-import com.maxrave.ktorext.getEngine
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
@@ -76,15 +75,12 @@ import com.maxrave.domain.data.model.browse.album.Track
 import com.maxrave.domain.data.model.home.Content
 import com.maxrave.domain.utils.toSongEntity
 import com.maxrave.domain.utils.toTrack
-import com.maxrave.simpmusic.Platform
-import com.maxrave.simpmusic.expect.ui.DesktopMiniPlayerClearance
-import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
+import com.maxrave.ktorext.getEngine
 import com.maxrave.simpmusic.extension.angledGradientBackground
 import com.maxrave.simpmusic.extension.artworkScrimBrush
 import com.maxrave.simpmusic.extension.barBlurStyle
 import com.maxrave.simpmusic.extension.rgbFactor
 import com.maxrave.simpmusic.extension.titleMarquee
-import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.component.AmbientGlowHeight
 import com.maxrave.simpmusic.ui.component.CenterLoadingBox
 import com.maxrave.simpmusic.ui.component.EndOfPage
@@ -96,7 +92,6 @@ import com.maxrave.simpmusic.ui.component.homeCardAspectRatio
 import com.maxrave.simpmusic.ui.icon.ArrowBackIosNew
 import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.navigation.destination.home.MoodDestination
-import com.maxrave.simpmusic.ui.theme.desktopPanelDark
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.BrowseUIState
 import com.maxrave.simpmusic.viewModel.BrowseViewModel
@@ -151,11 +146,7 @@ fun BrowseScreen(
     val backgroundColor = MaterialTheme.colorScheme.background
     val isLightTheme = backgroundColor.luminance() > 0.5f
     val pageBackground =
-        if (getPlatform() == Platform.Desktop) {
-            if (isLightTheme) MaterialTheme.colorScheme.surfaceContainer else desktopPanelDark
-        } else {
-            backgroundColor
-        }
+        backgroundColor
     var topHeaderColor by remember { mutableStateOf(backgroundColor) }
     val animatedColor by animateColorAsState(topHeaderColor, tween(500))
     val httpClient = remember { HttpClient(getEngine()) }
@@ -288,10 +279,6 @@ fun BrowseScreen(
                                     EndOfPage()
                                 }
                             }
-                            VerticalScrollBar(
-                                scrollState = listState,
-                                modifier = Modifier.padding(top = innerPadding.calculateTopPadding() + 64.dp, bottom = DesktopMiniPlayerClearance),
-                            )
                         }
                     }
 
@@ -374,13 +361,14 @@ private data class JustifiedCard(
     val width: Dp,
 )
 
-/**
+/*
  * Packs [contents] into rows that fill [rowWidth] exactly, each card keeping its own thumbnail shape,
  * so every thumbnail in a row is the same height and the number of cards per row follows the shapes
  * in it. A row closes when the next card would take its height below [TargetThumbnailHeight] —
  * with or without that card, whichever lands closer. The last row keeps the target height instead
  * of stretching to fill.
  */
+
 // ponytail: greedy one-pass line breaking; a globally balanced break (Knuth–Plass style) only if
 // uneven row heights ever show.
 private fun justifyRows(

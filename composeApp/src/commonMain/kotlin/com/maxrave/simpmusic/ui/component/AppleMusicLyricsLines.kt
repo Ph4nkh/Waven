@@ -30,23 +30,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.BlurredEdgeTreatment
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import com.maxrave.simpmusic.Platform
-import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.ui.theme.scaledSp
 import com.maxrave.simpmusic.ui.theme.typo
 import kotlin.math.abs
 
-/**
+/*
  * Apple Music renders EVERY lyric line at the same size — what separates the line being sung from
  * the rest is focus, not scale: the active line is opaque and sharp, its neighbours dim and
  * progressively blurred with distance, as if the page had a shallow depth of field.
@@ -54,6 +52,7 @@ import kotlin.math.abs
  * That is the whole trick, and it is why the style is gated on blur support: without the blur the
  * lines merely fade, which the app's Classic renderer already does better by changing size too.
  */
+
 // The DISTANCE rule is AMLL's (resolveBlurLevel in base/index.ts): the sung line is exempt
 // outright, and lines already sung carry a +1 so the page behind the singer recedes faster than
 // the page ahead — you are meant to read forward, not back.
@@ -70,6 +69,7 @@ import kotlin.math.abs
 // depth of field proportional.
 private const val BLUR_PER_LINE_EM = 0.095f
 private const val BLUR_MAX_EM = 0.45f
+
 // AMLL's resolveOpacity returns a flat 1 for unsung lines, but the reference screenshots plainly
 // fade with distance — the line under the sung one sits at roughly half, the next at a third, and
 // beyond that they all but vanish. AMLL is reproducing Apple, not defining it, and on this point
@@ -78,6 +78,7 @@ private const val BLUR_MAX_EM = 0.45f
 // Blur and this work together rather than either doing the job alone: blur alone leaves far lines
 // as bright smears, fade alone leaves them sharp and readable when they should not be.
 private const val ACTIVE_LINE_ALPHA = 1f
+
 // Measured off the same screenshot: one line out still reads clearly, two is noticeably dimmer,
 // and past three they level off — blur is doing most of the work by then, so driving opacity any
 // harder just turns the far lines black.
@@ -252,11 +253,7 @@ fun Modifier.appleMusicLyricFocus(
                 // being sung. Rectangle keeps every pixel inside the item, which is what that clip
                 // wants. The trade is softer-looking edges, only on lines already out of focus.
                 val edge =
-                    if (getPlatform() == Platform.Desktop) {
-                        BlurredEdgeTreatment.Rectangle
-                    } else {
-                        BlurredEdgeTreatment.Unbounded
-                    }
+                    BlurredEdgeTreatment.Unbounded
                 Modifier.blur(blurRadius, edge)
             } else {
                 Modifier

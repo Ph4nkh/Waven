@@ -61,8 +61,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.maxrave.domain.extension.now
 import com.maxrave.simpmusic.expect.openUrl
-import com.maxrave.simpmusic.expect.ui.DesktopMiniPlayerClearance
-import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
 import com.maxrave.simpmusic.extension.titleMarquee
 import com.maxrave.simpmusic.extension.ultraThinBarStyle
 import com.maxrave.simpmusic.ui.component.RippleIconButton
@@ -127,18 +125,22 @@ fun CreditScreen(
             fontSize = scaledSp(13),
         )
 
-        // Developer - clickable, opens dev blog
         Text(
-            text = stringResource(Res.string.maxrave_dev),
+            text = stringResource(Res.string.waven_author),
+            modifier = Modifier.clickable { openUrl("https://github.com/Ph4nkh") },
             style = typo().bodyMedium,
-            textDecoration = TextDecoration.Underline,
-            modifier =
-                Modifier.clickable {
-                    openUrl("https://maxrave.dev")
-                },
         )
 
         Spacer(modifier = Modifier.height(20.dp))
+
+        Text(
+            text = "Based on SimpMusic by maxrave-dev - https://github.com/maxrave-dev/SimpMusic",
+            style = typo().bodySmall,
+            modifier =
+                Modifier
+                    .padding(horizontal = 25.dp)
+                    .clickable { openUrl("https://github.com/maxrave-dev/SimpMusic") },
+        )
 
         // App description
         Text(
@@ -157,7 +159,7 @@ fun CreditScreen(
             // Website button
             TextButton(
                 onClick = {
-                    openUrl("https://simpmusic.org")
+                    openUrl("https://github.com/Ph4nkh/Waven")
                 },
                 modifier =
                     Modifier
@@ -168,30 +170,10 @@ fun CreditScreen(
                 Text(text = stringResource(Res.string.website))
             }
 
-            // Developer blog button
-            TextButton(
-                onClick = {
-                    openUrl("https://www.simpmusic.org/blogs")
-                },
-                modifier =
-                    Modifier
-                        .align(Alignment.Start)
-                        .padding(horizontal = 25.dp)
-                        .defaultMinSize(minHeight = 1.dp, minWidth = 1.dp),
-            ) {
-                Column {
-                    Text(text = stringResource(Res.string.developer_blog))
-                    Text(
-                        text = stringResource(Res.string.developer_blog_tagline),
-                        style = typo().bodySmall,
-                    )
-                }
-            }
-
             // GitHub button
             TextButton(
                 onClick = {
-                    openUrl("https://github.com/maxrave-dev/SimpMusic")
+                    openUrl("https://github.com/Ph4nkh/Waven")
                 },
                 modifier =
                     Modifier
@@ -205,7 +187,7 @@ fun CreditScreen(
             // Issue tracker button
             TextButton(
                 onClick = {
-                    openUrl("https://github.com/maxrave-dev/SimpMusic/issues")
+                    openUrl(com.maxrave.simpmusic.ui.component.HelpLinks.GITHUB_ISSUES)
                 },
                 modifier =
                     Modifier
@@ -214,20 +196,6 @@ fun CreditScreen(
                         .defaultMinSize(minHeight = 1.dp, minWidth = 1.dp),
             ) {
                 Text(text = stringResource(Res.string.issue_tracker))
-            }
-
-            // Buy me a coffee button
-            TextButton(
-                onClick = {
-                    openUrl("https://github.com/sponsors/maxrave-dev")
-                },
-                modifier =
-                    Modifier
-                        .align(Alignment.Start)
-                        .padding(horizontal = 25.dp)
-                        .defaultMinSize(minHeight = 1.dp, minWidth = 1.dp),
-            ) {
-                Text(text = stringResource(Res.string.buy_me_a_coffee))
             }
         }
 
@@ -271,10 +239,6 @@ fun CreditScreen(
         // Bottom spacing
         Spacer(modifier = Modifier.height(200.dp))
     }
-    VerticalScrollBar(
-        scrollState = scrollState,
-        modifier = Modifier.padding(top = paddingValues.calculateTopPadding() + 64.dp, bottom = DesktopMiniPlayerClearance),
-    )
     TopAppBar(
         modifier =
             Modifier

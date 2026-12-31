@@ -19,6 +19,7 @@
 
 package com.maxrave.simpmusic.ui.component
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -28,11 +29,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,8 +47,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.font.FontWeight
@@ -53,12 +60,8 @@ import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.maxrave.common.searchKey
-import com.maxrave.simpmusic.Platform
 import com.maxrave.simpmusic.extension.greyScale
-import com.maxrave.simpmusic.getPlatform
-import com.maxrave.simpmusic.ui.theme.LocalIsDarkTheme
 import com.maxrave.simpmusic.ui.theme.typo
-import androidx.compose.material3.RadioButton
 
 @Composable
 fun SettingItem(
@@ -72,6 +75,7 @@ fun SettingItem(
     // One choice of a list shown on the page itself (Media quality): a radio at the end, picked with
     // [onClick]. A choice may have no subtitle; only such rows drop the subtitle line.
     selected: Boolean? = null,
+    provider: String? = null,
 ) {
     // While Settings is searched, a row that answers nothing typed is not drawn at all; a group left
     // with no rows then folds itself away (SettingGroup).
@@ -108,7 +112,7 @@ fun SettingItem(
                 )
             }.then(
                 if (onClick != null && isEnable) {
-                    Modifier.clickable { onClick.invoke() }
+                    Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { onClick.invoke() }
                 } else {
                     Modifier
                 },
@@ -124,20 +128,27 @@ fun SettingItem(
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .heightIn(min = if (provider != null) 64.dp else 0.dp)
                     .padding(
                         vertical = 12.dp,
                         horizontal = SettingRowPaddingHorizontal,
                     ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (provider != null) ProviderIcon(provider)
             Column(
                 modifier = Modifier.weight(1f),
                 horizontalAlignment = Alignment.Start,
             ) {
                 Text(
                     text = title,
-                    style = typo().labelMedium,
-                    color = if (isEnable) MaterialTheme.colorScheme.onSurface else disabledContentColor,
+                    style = if (provider != null) typo().titleMedium else typo().labelMedium,
+                    color =
+                        when {
+                            !isEnable -> disabledContentColor
+                            provider != null -> MaterialTheme.colorScheme.primary
+                            else -> MaterialTheme.colorScheme.onSurface
+                        },
                 )
                 if (selected == null || subtitle.isNotEmpty()) {
                     Spacer(Modifier.height(4.dp))
@@ -269,12 +280,7 @@ fun settingShown(vararg texts: String): Boolean {
 // #FAFAFA); Desktop's is a panel, and its light panel is already surfaceContainer — the card's
 // own colour — so there the card lifts to white instead.
 @Composable
-private fun settingGroupColor(): Color =
-    if (getPlatform() == Platform.Desktop && !LocalIsDarkTheme.current) {
-        MaterialTheme.colorScheme.surfaceContainerLowest
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
+private fun settingGroupColor(): Color = MaterialTheme.colorScheme.surfaceContainer
 
 /** The group card's fill, translucent over the page; the settings search field wears it too. */
 @Composable
@@ -284,3 +290,88 @@ internal val SettingGroupShape = RoundedCornerShape(20.dp)
 private val SettingRowPaddingHorizontal = 16.dp
 private val SettingDividerThickness = 0.5.dp
 private val SettingGroupTopPadding = 24.dp
+
+// Decorative marks. The row supplies the localized action and provider name to TalkBack.
+@Composable
+private fun ProviderIcon(provider: String) {
+    val ink = MaterialTheme.colorScheme.primary
+    val paper = MaterialTheme.colorScheme.surface
+    when (provider) {
+        "YouTube", "Spotify", "Discord", "ListenBrainz" ->
+            Canvas(Modifier.padding(end = 16.dp).size(28.dp)) {
+                val u = size.width / 28
+                when (provider) {
+                    "YouTube" -> {
+                        drawRoundRect(
+                            ink,
+                            Offset(0f, 4 * u),
+                            androidx.compose.ui.geometry
+                                .Size(28 * u, 20 * u),
+                            CornerRadius(5 * u),
+                        )
+                        drawPath(
+                            Path().apply {
+                                moveTo(11 * u, 9 * u)
+                                lineTo(20 * u, 14 * u)
+                                lineTo(11 * u, 19 * u)
+                                close()
+                            },
+                            paper,
+                        )
+                    }
+                    "Spotify" -> {
+                        drawCircle(ink)
+                        repeat(3) { i ->
+                            val y = (9 + i * 5) * u
+                            drawPath(
+                                Path().apply {
+                                    moveTo((5 + i) * u, y)
+                                    quadraticTo(14 * u, y - 3 * u, (23 - i) * u, y + 2 * u)
+                                },
+                                paper,
+                                style = Stroke(2 * u),
+                            )
+                        }
+                    }
+                    "Discord" -> {
+                        drawPath(
+                            Path().apply {
+                                moveTo(0f, 20 * u)
+                                lineTo(4 * u, 6 * u)
+                                lineTo(10 * u, 4 * u)
+                                lineTo(11 * u, 6 * u)
+                                lineTo(17 * u, 6 * u)
+                                lineTo(18 * u, 4 * u)
+                                lineTo(24 * u, 6 * u)
+                                lineTo(28 * u, 20 * u)
+                                lineTo(21 * u, 24 * u)
+                                lineTo(19 * u, 21 * u)
+                                lineTo(9 * u, 21 * u)
+                                lineTo(7 * u, 24 * u)
+                                close()
+                            },
+                            ink,
+                        )
+                        for (x in listOf(9, 19)) drawCircle(paper, 2.5f * u, Offset(x * u, 14 * u))
+                    }
+                    else ->
+                        listOf(4, 8, 12, 6, 9, 4).forEachIndexed { i, h ->
+                            val x = (4 * i + 4) * u
+                            drawLine(ink, Offset(x, (14 - h) * u), Offset(x, (14 + h) * u), 2 * u)
+                        }
+                }
+            }
+        else ->
+            Text(
+                text =
+                    when (provider) {
+                        "Last.fm" -> "as"
+                        "Libre.fm" -> "L"
+                        else -> "t"
+                    },
+                modifier = Modifier.padding(end = 16.dp).size(28.dp),
+                color = ink,
+                style = typo().titleMedium,
+            )
+    }
+}

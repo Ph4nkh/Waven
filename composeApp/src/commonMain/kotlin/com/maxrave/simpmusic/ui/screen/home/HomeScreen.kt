@@ -19,9 +19,6 @@
 
 package com.maxrave.simpmusic.ui.screen.home
 
-import com.maxrave.simpmusic.ui.tips.FeatureTip
-import com.maxrave.simpmusic.ui.tips.FeatureTipCoordinator
-import com.maxrave.ktorext.getEngine
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -128,32 +125,28 @@ import com.kmpalette.loader.rememberNetworkLoader
 import com.kmpalette.rememberDominantColorState
 import com.maxrave.common.CHART_SUPPORTED_COUNTRY
 import com.maxrave.domain.data.model.browse.album.Track
-import com.maxrave.domain.utils.Telemetry
 import com.maxrave.domain.data.model.home.HomeItem
 import com.maxrave.domain.data.model.home.chart.Chart
 import com.maxrave.domain.data.model.intent.GenericIntent
 import com.maxrave.domain.data.model.mood.Mood
 import com.maxrave.domain.extension.now
 import com.maxrave.domain.manager.DataStoreManager.Values.TRUE
+import com.maxrave.domain.utils.Telemetry
 import com.maxrave.domain.utils.toSongEntity
 import com.maxrave.domain.utils.toTrack
+import com.maxrave.ktorext.getEngine
 import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.Platform
 import com.maxrave.simpmusic.expect.openUrl
-import com.maxrave.simpmusic.expect.ui.DesktopMiniPlayerClearance
-import com.maxrave.simpmusic.expect.ui.HorizontalScrollBar
-import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
 import com.maxrave.simpmusic.expect.ui.layerBackdrop
 import com.maxrave.simpmusic.expect.ui.rememberBackdrop
 import com.maxrave.simpmusic.extension.angledGradientBackground
 import com.maxrave.simpmusic.extension.artworkScrimBrush
 import com.maxrave.simpmusic.extension.getScreenSizeInfo
 import com.maxrave.simpmusic.extension.isScrollingUp
-import com.maxrave.simpmusic.extension.mouseDragScroll
 import com.maxrave.simpmusic.extension.rgbFactor
 import com.maxrave.simpmusic.extension.ultraThinBarStyle
 import com.maxrave.simpmusic.getPlatform
-import com.maxrave.simpmusic.ui.component.BlogPromoDialog
 import com.maxrave.simpmusic.ui.component.CenterLoadingBox
 import com.maxrave.simpmusic.ui.component.Chip
 import com.maxrave.simpmusic.ui.component.CreateActions
@@ -192,14 +185,15 @@ import com.maxrave.simpmusic.ui.navigation.destination.home.NotificationDestinat
 import com.maxrave.simpmusic.ui.navigation.destination.home.SettingsDestination
 import com.maxrave.simpmusic.ui.navigation.destination.library.LibraryDynamicPlaylistDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.ArtistDestination
-import com.maxrave.simpmusic.ui.navigation.destination.list.PodcastDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.PlaylistDestination
+import com.maxrave.simpmusic.ui.navigation.destination.list.PodcastDestination
 import com.maxrave.simpmusic.ui.navigation.destination.login.LoginDestination
 import com.maxrave.simpmusic.ui.screen.library.LibraryDynamicPlaylistType
 import com.maxrave.simpmusic.ui.theme.ArtworkShape
 import com.maxrave.simpmusic.ui.theme.LocalLiquidGlassEnabled
-import com.maxrave.simpmusic.ui.theme.desktopPanelDark
 import com.maxrave.simpmusic.ui.theme.typo
+import com.maxrave.simpmusic.ui.tips.FeatureTip
+import com.maxrave.simpmusic.ui.tips.FeatureTipCoordinator
 import com.maxrave.simpmusic.utils.VersionManager
 import com.maxrave.simpmusic.utils.eligiblePromos
 import com.maxrave.simpmusic.utils.osRequirementOf
@@ -226,7 +220,6 @@ import io.ktor.http.Url
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -245,13 +238,13 @@ import simpmusic.composeapp.generated.resources.good_evening
 import simpmusic.composeapp.generated.resources.good_morning
 import simpmusic.composeapp.generated.resources.good_night
 import simpmusic.composeapp.generated.resources.guest
+import simpmusic.composeapp.generated.resources.help_and_feedback
 import simpmusic.composeapp.generated.resources.let_s_pick_a_playlist_for_you
 import simpmusic.composeapp.generated.resources.let_s_start_with_a_radio
 import simpmusic.composeapp.generated.resources.log_in_to_YouTube
 import simpmusic.composeapp.generated.resources.log_in_warning
 import simpmusic.composeapp.generated.resources.mood
 import simpmusic.composeapp.generated.resources.notification
-import simpmusic.composeapp.generated.resources.help_and_feedback
 import simpmusic.composeapp.generated.resources.party
 import simpmusic.composeapp.generated.resources.play_all
 import simpmusic.composeapp.generated.resources.quick_picks
@@ -263,9 +256,6 @@ import simpmusic.composeapp.generated.resources.top_artists
 import simpmusic.composeapp.generated.resources.warning
 import simpmusic.composeapp.generated.resources.what_is_best_choice_today
 import simpmusic.composeapp.generated.resources.workout
-
-// DataStore key for blog-promo one-shot dialog. Bump the suffix (v2, v3, …) to re-promote.
-private const val BLOG_PROMO_KEY = "blog_promo_v1_seen"
 
 // Launch banner timing: how long Home's own launch dialogs get to settle, and how long the screen must
 // stay free of other dialogs before the banner draws.
@@ -361,11 +351,7 @@ fun HomeScreen(
     // wrong colour and draws a seam where the first item stops. Same light check as App.kt's
     // isLightScheme.
     val pageBackground =
-        if (getPlatform() == Platform.Desktop) {
-            if (isLightTheme) MaterialTheme.colorScheme.surfaceContainer else desktopPanelDark
-        } else {
-            backgroundColor
-        }
+        backgroundColor
     var topHeaderColor by remember {
         mutableStateOf(backgroundColor)
     }
@@ -402,9 +388,6 @@ fun HomeScreen(
         mutableStateOf(false)
     }
     var showRequestShareLyricsPermissions by rememberSaveable {
-        mutableStateOf(false)
-    }
-    var showBlogPromoDialog by rememberSaveable {
         mutableStateOf(false)
     }
     var showFootgunsDialog by rememberSaveable {
@@ -482,17 +465,12 @@ fun HomeScreen(
             showReviewDialog = true
         } else if ((openAppTime == 1 || openAppTime % 15 == 0) && openAppTime <= 60 && !shareLyricsPermissions) {
             showRequestShareLyricsPermissions = true
-        } else if (openAppTime == 5) {
-            // Blog promo: one-shot after 5 app opens, bump key suffix to re-promote later
-            if (sharedViewModel.getString(BLOG_PROMO_KEY) != "true") {
-                showBlogPromoDialog = true
-            }
         } else if (openAppTime % 10 == 6 &&
             openAppTime <= 46 &&
             sharedViewModel.getString(FOOTGUNS_STAR_KEY) != "true"
         ) {
             // kotlin-footguns star prompt: 6, 16, 26, 36, 46 - one open after each review milestone,
-            // and clear of the share-lyrics (15, 45) and blog-promo (5) milestones
+            // and clear of the share-lyrics (15, 45) milestones
             showFootgunsDialog = true
         } else {
             showReviewDialog = false
@@ -567,19 +545,6 @@ fun HomeScreen(
         )
     }
 
-    if (showBlogPromoDialog) {
-        BlogPromoDialog(
-            onDismissRequest = {
-                sharedViewModel.putString(BLOG_PROMO_KEY, "true")
-                showBlogPromoDialog = false
-            },
-            onVisitBlog = {
-                sharedViewModel.putString(BLOG_PROMO_KEY, "true")
-                showBlogPromoDialog = false
-            },
-        )
-    }
-
     if (showRequestShareLyricsPermissions) {
         ShareSavedLyricsDialog(
             onDismissRequest = {
@@ -597,7 +562,7 @@ fun HomeScreen(
     }
 
     val otherDialogOpen =
-        appDialogOpen || showReviewDialog || showRequestShareLyricsPermissions || showBlogPromoDialog ||
+        appDialogOpen || showReviewDialog || showRequestShareLyricsPermissions ||
             showFootgunsDialog || shouldShowLogInAlert
     // The launch banner, decided once per launch. It waits for Home to settle on its own dialogs (the
     // open count and the lyrics-sharing flag load just after the first frame) and for the update check
@@ -645,7 +610,6 @@ fun HomeScreen(
                     promoBanner = banner
                 }
             }
-    
         } finally {
             promoDecisionDone = true
         }
@@ -656,7 +620,7 @@ fun HomeScreen(
     // count as the user starting, so the banner would never get its turn.
     val homeInFront =
         homeLifecycle.isAtLeast(
-            if (getPlatform() == Platform.Desktop) Lifecycle.State.STARTED else Lifecycle.State.RESUMED,
+            Lifecycle.State.RESUMED,
         )
     val promoBlocked = otherDialogOpen || nowPlayingOpen || !homeInFront
     val tipCoordinator = koinInject<FeatureTipCoordinator>()
@@ -1035,14 +999,6 @@ fun HomeScreen(
                             EndOfPage()
                         }
                     }
-                    VerticalScrollBar(
-                        scrollState = scrollState,
-                        modifier =
-                            Modifier.padding(
-                                top = with(LocalDensity.current) { topAppBarHeightPx.toDp() },
-                                bottom = DesktopMiniPlayerClearance,
-                            ),
-                    )
                 } else {
                     CenterLoadingBox(Modifier.fillMaxSize())
                 }
@@ -1086,7 +1042,7 @@ fun HomeScreen(
                 // strip, so at rest Create sits at the right edge, and a Mood that opens wide pushes it
                 // along instead of sliding under it. On Desktop and in landscape Create stays put at the
                 // right edge, like the avatar.
-                val createPinned = getPlatform() == Platform.Desktop || getScreenSizeInfo().let { it.wDP >= it.hDP }
+                val createPinned = getScreenSizeInfo().let { it.wDP >= it.hDP }
                 val chipHeadFade by animateFloatAsState(if (chipRowState.canScrollBackward) 1f else 0f)
                 val chipTailFade by animateFloatAsState(if (chipRowState.canScrollForward) 1f else 0f)
                 // Notifications moved into the avatar menu, Listen Together into the Create sheet.
@@ -1123,7 +1079,6 @@ fun HomeScreen(
                                 Modifier
                                     .fillMaxHeight()
                                     .chipStripEdgeFades(32.dp, start = { chipHeadFade }, end = { chipTailFade })
-                                    .mouseDragScroll(chipRowState)
                                     .horizontalScroll(chipRowState)
                                     .widthIn(min = maxWidth)
                                     .padding(end = if (createPinned) 0.dp else 16.dp),
@@ -1457,8 +1412,7 @@ fun SongRowsShelf(
             // Rows of 64dp; 56dp on Android, where Home packs tighter (QuickPicksItem pads to match).
             modifier =
                 Modifier
-                    .height((if (compact) 56.dp else 64.dp) * rows)
-                    .mouseDragScroll(lazyListState, snapperFlingBehavior),
+                    .height((if (compact) 56.dp else 64.dp) * rows),
             state = lazyListState,
             flingBehavior = snapperFlingBehavior,
         ) {
@@ -1476,11 +1430,6 @@ fun SongRowsShelf(
                 }
             }
         }
-        HorizontalScrollBar(
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-            scrollState = lazyListState,
-            flingBehavior = snapperFlingBehavior,
-        )
     }
 }
 
@@ -1516,7 +1465,7 @@ fun MoodMomentAndGenre(
             )
             LazyHorizontalGrid(
                 rows = GridCells.Fixed(3),
-                modifier = Modifier.height(210.dp).mouseDragScroll(gridState, flingBehavior),
+                modifier = Modifier.height(210.dp),
                 state = gridState,
                 flingBehavior = flingBehavior,
             ) {
@@ -1533,11 +1482,6 @@ fun MoodMomentAndGenre(
                     }
                 }
             }
-            HorizontalScrollBar(
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                scrollState = gridState,
-                flingBehavior = flingBehavior,
-            )
         }
     }
 }
@@ -1599,7 +1543,7 @@ fun ChartData(
             val lazyListState = rememberLazyListState()
             val snapperFlingBehavior = rememberSnapFlingBehavior(SnapLayoutInfoProvider(lazyListState = lazyListState))
             LazyRow(
-                modifier = Modifier.mouseDragScroll(lazyListState, snapperFlingBehavior),
+                modifier = Modifier,
                 state = lazyListState,
                 flingBehavior = snapperFlingBehavior,
             ) {
@@ -1633,7 +1577,7 @@ fun ChartData(
         )
         LazyHorizontalGrid(
             rows = GridCells.Fixed(3),
-            modifier = Modifier.height(240.dp).mouseDragScroll(lazyListState2, snapperFlingBehavior2),
+            modifier = Modifier.height(240.dp),
             state = lazyListState2,
             flingBehavior = snapperFlingBehavior2,
         ) {
@@ -1655,11 +1599,6 @@ fun ChartData(
                 )
             }
         }
-        HorizontalScrollBar(
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-            scrollState = lazyListState2,
-            flingBehavior = snapperFlingBehavior2,
-        )
         // Ranked podcast shows, laid out exactly like the artist chart above.
         chart.podcasts?.let { podcasts ->
             Text(
@@ -1677,7 +1616,7 @@ fun ChartData(
                 rememberSnapFlingBehavior(SnapLayoutInfoProvider(lazyGridState = podcastGridState, snapPosition = SnapPosition.Start))
             LazyHorizontalGrid(
                 rows = GridCells.Fixed(3),
-                modifier = Modifier.height(240.dp).mouseDragScroll(podcastGridState, podcastFlingBehavior),
+                modifier = Modifier.height(240.dp),
                 state = podcastGridState,
                 flingBehavior = podcastFlingBehavior,
             ) {
@@ -1692,11 +1631,6 @@ fun ChartData(
                     )
                 }
             }
-            HorizontalScrollBar(
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                scrollState = podcastGridState,
-                flingBehavior = podcastFlingBehavior,
-            )
         }
     }
 }

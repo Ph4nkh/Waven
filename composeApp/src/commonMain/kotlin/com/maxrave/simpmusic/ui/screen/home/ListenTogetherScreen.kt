@@ -17,6 +17,8 @@
  * hosting service or app store.
  */
 
+// Modified for Waven, maintained by ph4nkh.
+
 package com.maxrave.simpmusic.ui.screen.home
 
 import androidx.compose.animation.AnimatedVisibility
@@ -74,9 +76,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -104,10 +106,8 @@ import com.maxrave.domain.data.model.listentogether.RoomMember
 import com.maxrave.domain.data.model.listentogether.RoomSuggestion
 import com.maxrave.simpmusic.Platform
 import com.maxrave.simpmusic.expect.shareUrl
-import com.maxrave.simpmusic.expect.ui.DesktopMiniPlayerClearance
 import com.maxrave.simpmusic.expect.ui.PlatformBackdrop
 import com.maxrave.simpmusic.expect.ui.RoomQrScanner
-import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
 import com.maxrave.simpmusic.expect.ui.layerBackdrop
 import com.maxrave.simpmusic.expect.ui.rememberBackdrop
 import com.maxrave.simpmusic.extension.angledGradientBackground
@@ -331,10 +331,6 @@ fun ListenTogetherScreen(
                             RoomCodePoster(state, copyCode, shareCode, showQr)
                         }
                     }
-                    VerticalScrollBar(
-                        scrollState = identityScroll,
-                        modifier = Modifier.padding(bottom = DesktopMiniPlayerClearance),
-                    )
                 }
 
                 val workScroll = rememberScrollState()
@@ -350,10 +346,6 @@ fun ListenTogetherScreen(
                     ) {
                         WorkArea(state, displayName, codeInput, viewModel, { managing = it }, openSettings)
                     }
-                    VerticalScrollBar(
-                        scrollState = workScroll,
-                        modifier = Modifier.padding(bottom = DesktopMiniPlayerClearance),
-                    )
                 }
             }
         } else {
@@ -376,10 +368,6 @@ fun ListenTogetherScreen(
                 }
                 WorkArea(state, displayName, codeInput, viewModel, { managing = it }, openSettings)
             }
-            VerticalScrollBar(
-                scrollState = pageScroll,
-                modifier = Modifier.padding(top = innerPadding.calculateTopPadding(), bottom = DesktopMiniPlayerClearance),
-            )
         }
 
         BackButton(backdrop) { navController.navigateUp() }
@@ -565,7 +553,7 @@ private fun CreditFooter() {
 }
 
 /** Prefix for the share button; the code alone means nothing to the recipient. */
-private const val SHARE_PREFIX = "Join my SimpMusic room with code "
+private const val SHARE_PREFIX = "Join my Waven room with code "
 
 // ───────────────────────────────── structure ─────────────────────────────────
 

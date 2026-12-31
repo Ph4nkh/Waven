@@ -17,30 +17,18 @@
  * hosting service or app store.
  */
 
+// Modified for Waven, maintained by ph4nkh.
+
 package com.maxrave.simpmusic.ui.screen.home
 
-import com.maxrave.simpmusic.ui.tips.FeatureTip
-import simpmusic.composeapp.generated.resources.android_auto_summary_none
-import simpmusic.composeapp.generated.resources.android_auto
-import com.maxrave.simpmusic.ui.navigation.destination.home.AndroidAutoDestination
-import simpmusic.composeapp.generated.resources.tips_show_again_info
-import simpmusic.composeapp.generated.resources.tips_show_again
-import simpmusic.composeapp.generated.resources.tips_turn_off_info
-import simpmusic.composeapp.generated.resources.tips_turn_off
-import com.maxrave.simpmusic.ui.tips.FeatureTipCoordinator
-import simpmusic.composeapp.generated.resources.teal
-import simpmusic.composeapp.generated.resources.librefm
-import simpmusic.composeapp.generated.resources.scrobbling_summary_none
-import simpmusic.composeapp.generated.resources.scrobbling
-import com.maxrave.simpmusic.ui.navigation.destination.home.ScrobblingDestination
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.MarqueeAnimationMode
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.MarqueeAnimationMode
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -70,8 +58,10 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
@@ -81,11 +71,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -98,6 +89,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -120,6 +112,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -139,34 +132,32 @@ import com.maxrave.common.SUPPORTED_LANGUAGE
 import com.maxrave.common.SUPPORTED_LOCATION
 import com.maxrave.common.SponsorBlockType
 import com.maxrave.common.searchKey
-import com.maxrave.domain.extension.now
 import com.maxrave.domain.data.model.lyrics.RomanizationDictionaryState
 import com.maxrave.domain.data.model.lyrics.RomanizationLanguage
-import com.maxrave.domain.data.model.librarysync.LibrarySyncProblem
+import com.maxrave.domain.extension.now
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.manager.DataStoreManager.Values.TRUE
 import com.maxrave.domain.repository.ImportProgress
 import com.maxrave.domain.utils.LocalResource
+import com.maxrave.domain.utils.Telemetry
+import com.maxrave.ktorext.network.DohProbeFailure
+import com.maxrave.ktorext.network.DohProbeResult
+import com.maxrave.ktorext.network.DohProvider
 import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.Platform
 import com.maxrave.simpmusic.expect.AppIconStyle
 import com.maxrave.simpmusic.expect.currentAppIcon
 import com.maxrave.simpmusic.expect.setAppIcon
-import com.maxrave.simpmusic.expect.ui.DesktopMiniPlayerClearance
-import com.maxrave.simpmusic.expect.ui.LibrarySyncDialog
-import com.maxrave.simpmusic.expect.ui.LoginSyncDialog
-import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
-import com.maxrave.simpmusic.expect.ui.syncedAgo
 import com.maxrave.simpmusic.expect.ui.filePickerResult
 import com.maxrave.simpmusic.expect.ui.fileSaverResult
 import com.maxrave.simpmusic.expect.ui.isLyricsBlurSupported
 import com.maxrave.simpmusic.expect.ui.isWallpaperDynamicColorSupported
 import com.maxrave.simpmusic.expect.ui.openEqResult
 import com.maxrave.simpmusic.expect.ui.rememberLocalNetworkPermission
-import com.maxrave.simpmusic.extension.formatLocalTimestamp
 import com.maxrave.simpmusic.extension.barBlurStyle
 import com.maxrave.simpmusic.extension.bytesToMB
 import com.maxrave.simpmusic.extension.displayString
+import com.maxrave.simpmusic.extension.formatLocalTimestamp
 import com.maxrave.simpmusic.extension.isTwoLetterCode
 import com.maxrave.simpmusic.extension.isValidProxyHost
 import com.maxrave.simpmusic.extension.titleMarquee
@@ -176,40 +167,43 @@ import com.maxrave.simpmusic.ui.component.AmbientThemeGlow
 import com.maxrave.simpmusic.ui.component.BlockedContentSheet
 import com.maxrave.simpmusic.ui.component.CenterLoadingBox
 import com.maxrave.simpmusic.ui.component.EndOfPage
+import com.maxrave.simpmusic.ui.component.HelpLinks
+import com.maxrave.simpmusic.ui.component.LiquidGlassLook
 import com.maxrave.simpmusic.ui.component.LoadingDialog
 import com.maxrave.simpmusic.ui.component.LocalSettingSearch
 import com.maxrave.simpmusic.ui.component.LyricsSourcesSheet
 import com.maxrave.simpmusic.ui.component.RippleIconButton
-import com.maxrave.simpmusic.ui.component.HelpLinks
 import com.maxrave.simpmusic.ui.component.SearchTextField
 import com.maxrave.simpmusic.ui.component.SettingGroup
 import com.maxrave.simpmusic.ui.component.SettingGroupShape
-import com.maxrave.simpmusic.ui.component.settingGroupBackground
 import com.maxrave.simpmusic.ui.component.SettingItem
-import com.maxrave.simpmusic.ui.component.LiquidGlassLook
-import com.maxrave.simpmusic.ui.component.summary
-import com.maxrave.simpmusic.ui.theme.TextSize
-import com.maxrave.simpmusic.viewModel.BlockedContentViewModel
-import com.maxrave.simpmusic.viewModel.LyricsSourcesViewModel
-import kotlin.math.abs
+import com.maxrave.simpmusic.ui.component.settingGroupBackground
 import com.maxrave.simpmusic.ui.component.settingShown
+import com.maxrave.simpmusic.ui.component.summary
 import com.maxrave.simpmusic.ui.icon.ArrowBackIosNew
 import com.maxrave.simpmusic.ui.icon.Close
 import com.maxrave.simpmusic.ui.icon.Error
 import com.maxrave.simpmusic.ui.icon.PeopleAlt
 import com.maxrave.simpmusic.ui.icon.PlaylistAdd
+import com.maxrave.simpmusic.ui.icon.Search
 import com.maxrave.simpmusic.ui.icon.SimpIcons
-import com.maxrave.simpmusic.ui.navigation.destination.home.AppLogDestination
+import com.maxrave.simpmusic.ui.navigation.destination.home.AndroidAutoDestination
 import com.maxrave.simpmusic.ui.navigation.destination.home.CreditDestination
+import com.maxrave.simpmusic.ui.navigation.destination.home.MediaQualityDestination
 import com.maxrave.simpmusic.ui.navigation.destination.login.DiscordLoginDestination
-import com.maxrave.simpmusic.ui.navigation.destination.login.LastfmLoginDestination
 import com.maxrave.simpmusic.ui.navigation.destination.login.LoginDestination
 import com.maxrave.simpmusic.ui.navigation.destination.login.SpotifyLoginDestination
+import com.maxrave.simpmusic.ui.theme.TextSize
 import com.maxrave.simpmusic.ui.theme.md_theme_dark_primary
 import com.maxrave.simpmusic.ui.theme.parseThemeColorHex
 import com.maxrave.simpmusic.ui.theme.typo
+import com.maxrave.simpmusic.ui.tips.FeatureTip
+import com.maxrave.simpmusic.ui.tips.FeatureTipCoordinator
 import com.maxrave.simpmusic.utils.VersionManager
+import com.maxrave.simpmusic.viewModel.AiModelsState
+import com.maxrave.simpmusic.viewModel.BlockedContentViewModel
 import com.maxrave.simpmusic.viewModel.ImportViewModel
+import com.maxrave.simpmusic.viewModel.LyricsSourcesViewModel
 import com.maxrave.simpmusic.viewModel.SettingAlertState
 import com.maxrave.simpmusic.viewModel.SettingBasicAlertState
 import com.maxrave.simpmusic.viewModel.SettingsViewModel
@@ -225,6 +219,8 @@ import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -232,6 +228,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -239,13 +236,21 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import simpmusic.composeapp.generated.resources.Res
-import simpmusic.composeapp.generated.resources.help_and_feedback
-import simpmusic.composeapp.generated.resources.help_discord
-import simpmusic.composeapp.generated.resources.help_discord_description
-import simpmusic.composeapp.generated.resources.help_reddit
-import simpmusic.composeapp.generated.resources.help_reddit_description
-import simpmusic.composeapp.generated.resources.help_report_bug
-import simpmusic.composeapp.generated.resources.help_report_bug_description
+import simpmusic.composeapp.generated.resources.about_us
+import simpmusic.composeapp.generated.resources.accounts
+import simpmusic.composeapp.generated.resources.add_an_account
+import simpmusic.composeapp.generated.resources.ai
+import simpmusic.composeapp.generated.resources.ai_api_key
+import simpmusic.composeapp.generated.resources.ai_model_id
+import simpmusic.composeapp.generated.resources.ai_model_id_required
+import simpmusic.composeapp.generated.resources.ai_model_list_unavailable
+import simpmusic.composeapp.generated.resources.ai_provider
+import simpmusic.composeapp.generated.resources.android_auto
+import simpmusic.composeapp.generated.resources.android_auto_summary_none
+import simpmusic.composeapp.generated.resources.animated_artwork_info
+import simpmusic.composeapp.generated.resources.animated_lyrics_background
+import simpmusic.composeapp.generated.resources.animated_lyrics_background_description
+import simpmusic.composeapp.generated.resources.anonymous
 import simpmusic.composeapp.generated.resources.app_icon_close_warning
 import simpmusic.composeapp.generated.resources.app_icon_liquid_glass
 import simpmusic.composeapp.generated.resources.app_icon_minimalism_dark
@@ -258,112 +263,41 @@ import simpmusic.composeapp.generated.resources.app_icon_option_old_school
 import simpmusic.composeapp.generated.resources.app_icon_option_pixel
 import simpmusic.composeapp.generated.resources.app_icon_pixel
 import simpmusic.composeapp.generated.resources.app_icon_title
+import simpmusic.composeapp.generated.resources.app_name
+import simpmusic.composeapp.generated.resources.audio
 import simpmusic.composeapp.generated.resources.audio_crossfeed
 import simpmusic.composeapp.generated.resources.audio_crossfeed_description
+import simpmusic.composeapp.generated.resources.audio_delay
+import simpmusic.composeapp.generated.resources.audio_delay_description
 import simpmusic.composeapp.generated.resources.audio_distortion
 import simpmusic.composeapp.generated.resources.audio_distortion_description
+import simpmusic.composeapp.generated.resources.audio_eight_d
+import simpmusic.composeapp.generated.resources.audio_eight_d_description
 import simpmusic.composeapp.generated.resources.audio_modulation
 import simpmusic.composeapp.generated.resources.audio_modulation_description
 import simpmusic.composeapp.generated.resources.audio_mono_balance
 import simpmusic.composeapp.generated.resources.audio_mono_balance_description
 import simpmusic.composeapp.generated.resources.audio_night_mode
 import simpmusic.composeapp.generated.resources.audio_night_mode_description
-import simpmusic.composeapp.generated.resources.base_url
-import simpmusic.composeapp.generated.resources.blocked_none
-import simpmusic.composeapp.generated.resources.blocked_songs_and_artists
-import simpmusic.composeapp.generated.resources.configured
-import simpmusic.composeapp.generated.resources.custom_base_url
-import simpmusic.composeapp.generated.resources.custom_base_url_message
-import simpmusic.composeapp.generated.resources.custom_headers
-import simpmusic.composeapp.generated.resources.custom_headers_json
-import simpmusic.composeapp.generated.resources.custom_headers_message
-import simpmusic.composeapp.generated.resources.default_model_kilo
-import simpmusic.composeapp.generated.resources.headers_json
-import simpmusic.composeapp.generated.resources.intro_login_to_listenbrainz
-import simpmusic.composeapp.generated.resources.invalid_json_format
-import simpmusic.composeapp.generated.resources.invalid_url_format
-import simpmusic.composeapp.generated.resources.library_artist_count
-import simpmusic.composeapp.generated.resources.liked_songs_count
-import simpmusic.composeapp.generated.resources.listenbrainz
-import simpmusic.composeapp.generated.resources.listenbrainz_scrobbling_info
-import simpmusic.composeapp.generated.resources.listenbrainz_token_empty
-import simpmusic.composeapp.generated.resources.listenbrainz_token_message
-import simpmusic.composeapp.generated.resources.listenbrainz_user_token
-import simpmusic.composeapp.generated.resources.log_in_to_listenbrainz
-import simpmusic.composeapp.generated.resources.log_out_from_listenbrainz
-import simpmusic.composeapp.generated.resources.lyrics_sources
-import simpmusic.composeapp.generated.resources.not_set
-import simpmusic.composeapp.generated.resources.about_us
-import simpmusic.composeapp.generated.resources.add_an_account
-import simpmusic.composeapp.generated.resources.ai
-import simpmusic.composeapp.generated.resources.ai_api_key
-import simpmusic.composeapp.generated.resources.back_to_list
-import simpmusic.composeapp.generated.resources.other_ai_model
-import simpmusic.composeapp.generated.resources.pause_when_muted
-import simpmusic.composeapp.generated.resources.pause_when_muted_description
-import simpmusic.composeapp.generated.resources.resume_long_tracks
-import simpmusic.composeapp.generated.resources.resume_long_tracks_description
-import simpmusic.composeapp.generated.resources.romanization_bengali
-import simpmusic.composeapp.generated.resources.romanization_georgian
-import simpmusic.composeapp.generated.resources.romanization_greek
-import simpmusic.composeapp.generated.resources.romanization_gujarati
-import simpmusic.composeapp.generated.resources.romanization_kannada
-import simpmusic.composeapp.generated.resources.romanization_malayalam
-import simpmusic.composeapp.generated.resources.romanization_tamil
-import simpmusic.composeapp.generated.resources.romanization_telugu
-import simpmusic.composeapp.generated.resources.search_ai_models
-import simpmusic.composeapp.generated.resources.search_settings
-import simpmusic.composeapp.generated.resources.ai_model_list_unavailable
-import simpmusic.composeapp.generated.resources.ai_model_id
-import com.maxrave.simpmusic.viewModel.AiModelsState
-import com.maxrave.simpmusic.ui.icon.Search
-import androidx.compose.ui.text.style.TextOverflow
-import simpmusic.composeapp.generated.resources.ai_model_id_required
-import simpmusic.composeapp.generated.resources.ai_provider
-import simpmusic.composeapp.generated.resources.anonymous
-import simpmusic.composeapp.generated.resources.app_log
-import simpmusic.composeapp.generated.resources.app_log_description
-import simpmusic.composeapp.generated.resources.app_name
-import simpmusic.composeapp.generated.resources.developer_option
-import simpmusic.composeapp.generated.resources.audio
-import simpmusic.composeapp.generated.resources.audio_delay
-import simpmusic.composeapp.generated.resources.audio_delay_description
 import simpmusic.composeapp.generated.resources.audio_reverb
 import simpmusic.composeapp.generated.resources.audio_reverb_description
-import simpmusic.composeapp.generated.resources.audio_eight_d
-import simpmusic.composeapp.generated.resources.audio_eight_d_description
-import simpmusic.composeapp.generated.resources.eight_d_unavailable
 import simpmusic.composeapp.generated.resources.author
 import simpmusic.composeapp.generated.resources.auto_backup
 import simpmusic.composeapp.generated.resources.auto_backup_description
 import simpmusic.composeapp.generated.resources.auto_check_for_update
 import simpmusic.composeapp.generated.resources.auto_check_for_update_description
-import simpmusic.composeapp.generated.resources.siri_enabled
-import simpmusic.composeapp.generated.resources.siri_enabled_summary
-import simpmusic.composeapp.generated.resources.siri_library
-import simpmusic.composeapp.generated.resources.siri_library_summary
-import simpmusic.composeapp.generated.resources.siri_shortcuts
-import simpmusic.composeapp.generated.resources.skip_disliked_songs
-import simpmusic.composeapp.generated.resources.skip_disliked_songs_description
-import simpmusic.composeapp.generated.resources.text_size
-import simpmusic.composeapp.generated.resources.text_size_default
-import simpmusic.composeapp.generated.resources.text_size_large
-import simpmusic.composeapp.generated.resources.text_size_small
-import simpmusic.composeapp.generated.resources.usage_statistics
-import simpmusic.composeapp.generated.resources.usage_statistics_description
-import com.maxrave.domain.utils.Telemetry
 import simpmusic.composeapp.generated.resources.auto_download_liked_songs
 import simpmusic.composeapp.generated.resources.auto_download_liked_songs_description
+import simpmusic.composeapp.generated.resources.back_to_list
 import simpmusic.composeapp.generated.resources.backup
 import simpmusic.composeapp.generated.resources.backup_downloaded
 import simpmusic.composeapp.generated.resources.backup_downloaded_description
 import simpmusic.composeapp.generated.resources.backup_frequency
 import simpmusic.composeapp.generated.resources.balance_media_loudness
-import simpmusic.composeapp.generated.resources.blog_notification_description
-import simpmusic.composeapp.generated.resources.blog_notification_title
-import simpmusic.composeapp.generated.resources.buy_me_a_coffee
+import simpmusic.composeapp.generated.resources.base_url
+import simpmusic.composeapp.generated.resources.blocked_none
+import simpmusic.composeapp.generated.resources.blocked_songs_and_artists
 import simpmusic.composeapp.generated.resources.cancel
-import simpmusic.composeapp.generated.resources.animated_artwork_info
 import simpmusic.composeapp.generated.resources.canvas_info
 import simpmusic.composeapp.generated.resources.categories_sponsor_block
 import simpmusic.composeapp.generated.resources.change
@@ -379,6 +313,7 @@ import simpmusic.composeapp.generated.resources.clear_listening_history_descript
 import simpmusic.composeapp.generated.resources.clear_listening_history_unpairs
 import simpmusic.composeapp.generated.resources.clear_player_cache
 import simpmusic.composeapp.generated.resources.clear_thumbnail_cache
+import simpmusic.composeapp.generated.resources.configured
 import simpmusic.composeapp.generated.resources.content
 import simpmusic.composeapp.generated.resources.content_country
 import simpmusic.composeapp.generated.resources.contributor_email
@@ -392,29 +327,26 @@ import simpmusic.composeapp.generated.resources.crossfade_duration
 import simpmusic.composeapp.generated.resources.crossfade_skip_album
 import simpmusic.composeapp.generated.resources.crossfade_skip_album_description
 import simpmusic.composeapp.generated.resources.custom_ai_model_id
+import simpmusic.composeapp.generated.resources.custom_base_url
+import simpmusic.composeapp.generated.resources.custom_base_url_message
 import simpmusic.composeapp.generated.resources.custom_color
+import simpmusic.composeapp.generated.resources.custom_headers
+import simpmusic.composeapp.generated.resources.custom_headers_json
+import simpmusic.composeapp.generated.resources.custom_headers_message
 import simpmusic.composeapp.generated.resources.custom_model_id_messages
 import simpmusic.composeapp.generated.resources.daily
 import simpmusic.composeapp.generated.resources.database
+import simpmusic.composeapp.generated.resources.default_model_kilo
 import simpmusic.composeapp.generated.resources.default_models
 import simpmusic.composeapp.generated.resources.description_and_licenses
-import simpmusic.composeapp.generated.resources.developer_blog
-import simpmusic.composeapp.generated.resources.developer_blog_tagline
 import simpmusic.composeapp.generated.resources.discord_integration
-import simpmusic.composeapp.generated.resources.donation
 import simpmusic.composeapp.generated.resources.downloaded_cache
+import simpmusic.composeapp.generated.resources.eight_d_unavailable
 import simpmusic.composeapp.generated.resources.enable_animated_artwork
 import simpmusic.composeapp.generated.resources.enable_canvas
 import simpmusic.composeapp.generated.resources.enable_liquid_glass_effect
 import simpmusic.composeapp.generated.resources.enable_liquid_glass_effect_description
-import simpmusic.composeapp.generated.resources.liquid_glass_clear
-import simpmusic.composeapp.generated.resources.liquid_glass_look
-import simpmusic.composeapp.generated.resources.liquid_glass_look_description
-import simpmusic.composeapp.generated.resources.liquid_glass_tinted
-import simpmusic.composeapp.generated.resources.scroll_long_text
-import simpmusic.composeapp.generated.resources.scroll_long_text_description
 import simpmusic.composeapp.generated.resources.enable_rich_presence
-import simpmusic.composeapp.generated.resources.enable_scrobbling
 import simpmusic.composeapp.generated.resources.enable_sponsor_block
 import simpmusic.composeapp.generated.resources.enable_spotify_lyrics
 import simpmusic.composeapp.generated.resources.equalizer
@@ -422,12 +354,15 @@ import simpmusic.composeapp.generated.resources.equalizer_description
 import simpmusic.composeapp.generated.resources.equalizer_type
 import simpmusic.composeapp.generated.resources.equalizer_type_built_in
 import simpmusic.composeapp.generated.resources.equalizer_type_system
-import simpmusic.composeapp.generated.resources.follow_me_on_x
 import simpmusic.composeapp.generated.resources.free_space
 import simpmusic.composeapp.generated.resources.gemini
 import simpmusic.composeapp.generated.resources.guest
+import simpmusic.composeapp.generated.resources.headers_json
+import simpmusic.composeapp.generated.resources.help_and_feedback
 import simpmusic.composeapp.generated.resources.help_build_lyrics_database
 import simpmusic.composeapp.generated.resources.help_build_lyrics_database_description
+import simpmusic.composeapp.generated.resources.help_report_bug
+import simpmusic.composeapp.generated.resources.help_report_bug_description
 import simpmusic.composeapp.generated.resources.http
 import simpmusic.composeapp.generated.resources.import_data
 import simpmusic.composeapp.generated.resources.import_data_intro
@@ -440,13 +375,14 @@ import simpmusic.composeapp.generated.resources.import_result
 import simpmusic.composeapp.generated.resources.import_result_not_found
 import simpmusic.composeapp.generated.resources.import_result_skipped
 import simpmusic.composeapp.generated.resources.intro_login_to_discord
-import simpmusic.composeapp.generated.resources.intro_login_to_lastfm
 import simpmusic.composeapp.generated.resources.intro_login_to_spotify
 import simpmusic.composeapp.generated.resources.invalid
 import simpmusic.composeapp.generated.resources.invalid_api_key
 import simpmusic.composeapp.generated.resources.invalid_host
+import simpmusic.composeapp.generated.resources.invalid_json_format
 import simpmusic.composeapp.generated.resources.invalid_language_code
 import simpmusic.composeapp.generated.resources.invalid_port
+import simpmusic.composeapp.generated.resources.invalid_url_format
 import simpmusic.composeapp.generated.resources.keep_backups
 import simpmusic.composeapp.generated.resources.keep_backups_format
 import simpmusic.composeapp.generated.resources.keep_your_youtube_playlist_offline
@@ -456,80 +392,65 @@ import simpmusic.composeapp.generated.resources.kill_service_on_exit_description
 import simpmusic.composeapp.generated.resources.language
 import simpmusic.composeapp.generated.resources.last_backup
 import simpmusic.composeapp.generated.resources.last_checked_at
-import simpmusic.composeapp.generated.resources.lastfm_integration
+import simpmusic.composeapp.generated.resources.library_artist_count
+import simpmusic.composeapp.generated.resources.liked_songs_count
 import simpmusic.composeapp.generated.resources.limit_player_cache
+import simpmusic.composeapp.generated.resources.liquid_glass_clear
+import simpmusic.composeapp.generated.resources.liquid_glass_look
+import simpmusic.composeapp.generated.resources.liquid_glass_look_description
+import simpmusic.composeapp.generated.resources.liquid_glass_tinted
 import simpmusic.composeapp.generated.resources.listening_history
 import simpmusic.composeapp.generated.resources.local_tracking_description
 import simpmusic.composeapp.generated.resources.local_tracking_title
+import simpmusic.composeapp.generated.resources.log_in_to_YouTube
 import simpmusic.composeapp.generated.resources.log_in_to_discord
-import simpmusic.composeapp.generated.resources.log_in_to_lastfm
+import simpmusic.composeapp.generated.resources.log_in_to_get_personally_data
 import simpmusic.composeapp.generated.resources.log_in_to_spotify
 import simpmusic.composeapp.generated.resources.log_out
 import simpmusic.composeapp.generated.resources.log_out_from_discord
-import simpmusic.composeapp.generated.resources.log_out_from_lastfm
 import simpmusic.composeapp.generated.resources.log_out_from_spotify
 import simpmusic.composeapp.generated.resources.log_out_warning
 import simpmusic.composeapp.generated.resources.logged_in
-import simpmusic.composeapp.generated.resources.logged_in_as
-import simpmusic.composeapp.generated.resources.library_sync_not_paired_android
-import simpmusic.composeapp.generated.resources.library_sync_not_paired_desktop
-import simpmusic.composeapp.generated.resources.library_sync_peer_not_synced
-import simpmusic.composeapp.generated.resources.library_sync_peer_synced
-import simpmusic.composeapp.generated.resources.library_sync_send_logins_paired
-import simpmusic.composeapp.generated.resources.library_sync_title
-import simpmusic.composeapp.generated.resources.library_sync_windows_public
-import simpmusic.composeapp.generated.resources.login_sync_android_description
-import simpmusic.composeapp.generated.resources.login_sync_android_title
-import simpmusic.composeapp.generated.resources.login_sync_desktop_description
-import simpmusic.composeapp.generated.resources.login_sync_desktop_title
-import simpmusic.composeapp.generated.resources.login_sync_section
 import simpmusic.composeapp.generated.resources.lyrics
-import simpmusic.composeapp.generated.resources.animated_lyrics_background
-import simpmusic.composeapp.generated.resources.animated_lyrics_background_description
 import simpmusic.composeapp.generated.resources.lyrics_background_pulse
 import simpmusic.composeapp.generated.resources.lyrics_background_pulse_description
 import simpmusic.composeapp.generated.resources.lyrics_background_pulse_needs_animated
-import simpmusic.composeapp.generated.resources.lyrics_style
 import simpmusic.composeapp.generated.resources.lyrics_offset
 import simpmusic.composeapp.generated.resources.lyrics_offset_invalid
 import simpmusic.composeapp.generated.resources.lyrics_offset_message
 import simpmusic.composeapp.generated.resources.lyrics_offset_value
 import simpmusic.composeapp.generated.resources.lyrics_romanization
 import simpmusic.composeapp.generated.resources.lyrics_romanization_description
-import simpmusic.composeapp.generated.resources.romanization_belarusian
-import simpmusic.composeapp.generated.resources.romanization_bulgarian
-import simpmusic.composeapp.generated.resources.romanization_chinese
-import simpmusic.composeapp.generated.resources.romanization_hindi
-import simpmusic.composeapp.generated.resources.romanization_japanese
-import simpmusic.composeapp.generated.resources.romanization_japanese_dict_downloading
-import simpmusic.composeapp.generated.resources.romanization_japanese_dict_failed
-import simpmusic.composeapp.generated.resources.romanization_korean
-import simpmusic.composeapp.generated.resources.romanization_kyrgyz
-import simpmusic.composeapp.generated.resources.romanization_macedonian
-import simpmusic.composeapp.generated.resources.romanization_punjabi
-import simpmusic.composeapp.generated.resources.romanization_russian
-import simpmusic.composeapp.generated.resources.romanization_serbian
-import simpmusic.composeapp.generated.resources.romanization_ukrainian
+import simpmusic.composeapp.generated.resources.lyrics_sources
+import simpmusic.composeapp.generated.resources.lyrics_style
 import simpmusic.composeapp.generated.resources.lyrics_style_apple_music
 import simpmusic.composeapp.generated.resources.lyrics_style_classic
 import simpmusic.composeapp.generated.resources.manage_your_youtube_accounts
-import simpmusic.composeapp.generated.resources.maxrave_dev
+import simpmusic.composeapp.generated.resources.media_quality
+import simpmusic.composeapp.generated.resources.media_quality_kbps
+import simpmusic.composeapp.generated.resources.media_quality_summary
 import simpmusic.composeapp.generated.resources.monthly
 import simpmusic.composeapp.generated.resources.never
 import simpmusic.composeapp.generated.resources.no_account
 import simpmusic.composeapp.generated.resources.normalize_volume
 import simpmusic.composeapp.generated.resources.not_available_while_casting
+import simpmusic.composeapp.generated.resources.not_set
 import simpmusic.composeapp.generated.resources.now_playing_style
 import simpmusic.composeapp.generated.resources.now_playing_style_apple_music
-import simpmusic.composeapp.generated.resources.now_playing_style_soundcloud
 import simpmusic.composeapp.generated.resources.now_playing_style_m3_expressive
+import simpmusic.composeapp.generated.resources.now_playing_style_soundcloud
 import simpmusic.composeapp.generated.resources.now_playing_style_spotify
+import simpmusic.composeapp.generated.resources.offline_only
+import simpmusic.composeapp.generated.resources.offline_only_description
 import simpmusic.composeapp.generated.resources.ok
 import simpmusic.composeapp.generated.resources.open_system_equalizer
 import simpmusic.composeapp.generated.resources.openai
 import simpmusic.composeapp.generated.resources.openai_api_compatible
 import simpmusic.composeapp.generated.resources.original_audio
+import simpmusic.composeapp.generated.resources.other_ai_model
 import simpmusic.composeapp.generated.resources.other_app
+import simpmusic.composeapp.generated.resources.pause_when_muted
+import simpmusic.composeapp.generated.resources.pause_when_muted_description
 import simpmusic.composeapp.generated.resources.play_explicit_content
 import simpmusic.composeapp.generated.resources.play_explicit_content_description
 import simpmusic.composeapp.generated.resources.play_video_for_video_track_instead_of_audio_only
@@ -550,21 +471,69 @@ import simpmusic.composeapp.generated.resources.proxy_username
 import simpmusic.composeapp.generated.resources.proxy_username_message
 import simpmusic.composeapp.generated.resources.radio_audio_only
 import simpmusic.composeapp.generated.resources.radio_audio_only_description
-import simpmusic.composeapp.generated.resources.skip_ai_artists
-import simpmusic.composeapp.generated.resources.skip_ai_artists_description
 import simpmusic.composeapp.generated.resources.requires_android_12
 import simpmusic.composeapp.generated.resources.restore_your_data
 import simpmusic.composeapp.generated.resources.restore_your_saved_data
+import simpmusic.composeapp.generated.resources.resume_long_tracks
+import simpmusic.composeapp.generated.resources.resume_long_tracks_description
 import simpmusic.composeapp.generated.resources.rich_presence_info
+import simpmusic.composeapp.generated.resources.romanization_belarusian
+import simpmusic.composeapp.generated.resources.romanization_bengali
+import simpmusic.composeapp.generated.resources.romanization_bulgarian
+import simpmusic.composeapp.generated.resources.romanization_chinese
+import simpmusic.composeapp.generated.resources.romanization_georgian
+import simpmusic.composeapp.generated.resources.romanization_greek
+import simpmusic.composeapp.generated.resources.romanization_gujarati
+import simpmusic.composeapp.generated.resources.romanization_hindi
+import simpmusic.composeapp.generated.resources.romanization_japanese
+import simpmusic.composeapp.generated.resources.romanization_japanese_dict_downloading
+import simpmusic.composeapp.generated.resources.romanization_japanese_dict_failed
+import simpmusic.composeapp.generated.resources.romanization_kannada
+import simpmusic.composeapp.generated.resources.romanization_korean
+import simpmusic.composeapp.generated.resources.romanization_kyrgyz
+import simpmusic.composeapp.generated.resources.romanization_macedonian
+import simpmusic.composeapp.generated.resources.romanization_malayalam
+import simpmusic.composeapp.generated.resources.romanization_punjabi
+import simpmusic.composeapp.generated.resources.romanization_russian
+import simpmusic.composeapp.generated.resources.romanization_serbian
+import simpmusic.composeapp.generated.resources.romanization_tamil
+import simpmusic.composeapp.generated.resources.romanization_telugu
+import simpmusic.composeapp.generated.resources.romanization_ukrainian
 import simpmusic.composeapp.generated.resources.save
 import simpmusic.composeapp.generated.resources.save_all_your_playlist_data
 import simpmusic.composeapp.generated.resources.save_playback_state
 import simpmusic.composeapp.generated.resources.save_shuffle_and_repeat_mode
-import simpmusic.composeapp.generated.resources.scrobbling_info
+import simpmusic.composeapp.generated.resources.scroll_long_text
+import simpmusic.composeapp.generated.resources.scroll_long_text_description
+import simpmusic.composeapp.generated.resources.search_ai_models
+import simpmusic.composeapp.generated.resources.search_settings
+import simpmusic.composeapp.generated.resources.secure_dns
+import simpmusic.composeapp.generated.resources.secure_dns_custom
+import simpmusic.composeapp.generated.resources.secure_dns_custom_url
+import simpmusic.composeapp.generated.resources.secure_dns_description
+import simpmusic.composeapp.generated.resources.secure_dns_millis
+import simpmusic.composeapp.generated.resources.secure_dns_no_answer
+import simpmusic.composeapp.generated.resources.secure_dns_not_doh
+import simpmusic.composeapp.generated.resources.secure_dns_not_reachable
+import simpmusic.composeapp.generated.resources.secure_dns_off
+import simpmusic.composeapp.generated.resources.secure_dns_test_again
+import simpmusic.composeapp.generated.resources.secure_dns_testing
+import simpmusic.composeapp.generated.resources.secure_dns_timeout
+import simpmusic.composeapp.generated.resources.secure_dns_unreachable
+import simpmusic.composeapp.generated.resources.secure_dns_works
 import simpmusic.composeapp.generated.resources.send_back_listening_data_to_google
 import simpmusic.composeapp.generated.resources.set
 import simpmusic.composeapp.generated.resources.settings
 import simpmusic.composeapp.generated.resources.signed_in
+import simpmusic.composeapp.generated.resources.siri_enabled
+import simpmusic.composeapp.generated.resources.siri_enabled_summary
+import simpmusic.composeapp.generated.resources.siri_library
+import simpmusic.composeapp.generated.resources.siri_library_summary
+import simpmusic.composeapp.generated.resources.siri_shortcuts
+import simpmusic.composeapp.generated.resources.skip_ai_artists
+import simpmusic.composeapp.generated.resources.skip_ai_artists_description
+import simpmusic.composeapp.generated.resources.skip_disliked_songs
+import simpmusic.composeapp.generated.resources.skip_disliked_songs_description
 import simpmusic.composeapp.generated.resources.skip_no_music_part
 import simpmusic.composeapp.generated.resources.skip_silent
 import simpmusic.composeapp.generated.resources.skip_sponsor_part_of_video
@@ -583,72 +552,52 @@ import simpmusic.composeapp.generated.resources.storage
 import simpmusic.composeapp.generated.resources.such_as_music_video_lyrics_video_podcasts_and_more
 import simpmusic.composeapp.generated.resources.sync_follow_to_youtube
 import simpmusic.composeapp.generated.resources.sync_follow_to_youtube_description
+import simpmusic.composeapp.generated.resources.text_size
+import simpmusic.composeapp.generated.resources.text_size_default
+import simpmusic.composeapp.generated.resources.text_size_large
+import simpmusic.composeapp.generated.resources.text_size_small
 import simpmusic.composeapp.generated.resources.theme
 import simpmusic.composeapp.generated.resources.theme_color
 import simpmusic.composeapp.generated.resources.theme_color_custom
 import simpmusic.composeapp.generated.resources.theme_color_default
 import simpmusic.composeapp.generated.resources.theme_color_wallpaper
-import simpmusic.composeapp.generated.resources.theme_mode_dark
 import simpmusic.composeapp.generated.resources.theme_mode_amoled
+import simpmusic.composeapp.generated.resources.theme_mode_dark
 import simpmusic.composeapp.generated.resources.theme_mode_light
 import simpmusic.composeapp.generated.resources.theme_mode_system
 import simpmusic.composeapp.generated.resources.third_party_libraries
 import simpmusic.composeapp.generated.resources.thumbnail_cache
+import simpmusic.composeapp.generated.resources.tips_show_again
+import simpmusic.composeapp.generated.resources.tips_show_again_info
+import simpmusic.composeapp.generated.resources.tips_turn_off
+import simpmusic.composeapp.generated.resources.tips_turn_off_info
 import simpmusic.composeapp.generated.resources.translation_language
 import simpmusic.composeapp.generated.resources.translation_language_message
 import simpmusic.composeapp.generated.resources.unknown
 import simpmusic.composeapp.generated.resources.update_channel
-import simpmusic.composeapp.generated.resources.upload_your_listening_history_to_youtube_music_server_it_will_make_yt_music_recommendation_system_better_working_only_if_logged_in
+import simpmusic.composeapp.generated.resources.usage_statistics
+import simpmusic.composeapp.generated.resources.usage_statistics_description
 import simpmusic.composeapp.generated.resources.use_ai_translation
 import simpmusic.composeapp.generated.resources.use_ai_translation_description
 import simpmusic.composeapp.generated.resources.use_system_font
 import simpmusic.composeapp.generated.resources.use_system_font_description
 import simpmusic.composeapp.generated.resources.use_your_system_equalizer
 import simpmusic.composeapp.generated.resources.user_interface
-import simpmusic.composeapp.generated.resources.user_token
 import simpmusic.composeapp.generated.resources.version
 import simpmusic.composeapp.generated.resources.version_format
 import simpmusic.composeapp.generated.resources.warning
+import simpmusic.composeapp.generated.resources.waven_author
 import simpmusic.composeapp.generated.resources.weekly
 import simpmusic.composeapp.generated.resources.what_segments_will_be_skipped
 import simpmusic.composeapp.generated.resources.youtube_account
-import simpmusic.composeapp.generated.resources.youtube_subtitle_language
 import simpmusic.composeapp.generated.resources.youtube_auto_captions
 import simpmusic.composeapp.generated.resources.youtube_auto_captions_description
+import simpmusic.composeapp.generated.resources.youtube_subtitle_language
+import simpmusic.composeapp.generated.resources.youtube_subtitle_language_message
 import simpmusic.composeapp.generated.resources.youtube_transcript_for_videos
 import simpmusic.composeapp.generated.resources.youtube_transcript_for_videos_description
-import simpmusic.composeapp.generated.resources.youtube_subtitle_language_message
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.runtime.mutableStateMapOf
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
-import com.maxrave.ktorext.network.DohProbeFailure
-import com.maxrave.ktorext.network.DohProbeResult
-import com.maxrave.ktorext.network.DohProvider
-import androidx.compose.material3.LocalContentColor
-import org.jetbrains.compose.resources.StringResource
-import simpmusic.composeapp.generated.resources.secure_dns
-import simpmusic.composeapp.generated.resources.secure_dns_description
-import simpmusic.composeapp.generated.resources.secure_dns_off
-import simpmusic.composeapp.generated.resources.secure_dns_custom
-import simpmusic.composeapp.generated.resources.secure_dns_custom_url
-import simpmusic.composeapp.generated.resources.secure_dns_test_again
-import simpmusic.composeapp.generated.resources.secure_dns_testing
-import simpmusic.composeapp.generated.resources.secure_dns_millis
-import simpmusic.composeapp.generated.resources.secure_dns_works
-import simpmusic.composeapp.generated.resources.secure_dns_not_reachable
-import simpmusic.composeapp.generated.resources.secure_dns_unreachable
-import simpmusic.composeapp.generated.resources.secure_dns_not_doh
-import simpmusic.composeapp.generated.resources.secure_dns_no_answer
-import simpmusic.composeapp.generated.resources.secure_dns_timeout
-import simpmusic.composeapp.generated.resources.offline_only
-import simpmusic.composeapp.generated.resources.offline_only_description
-import com.maxrave.simpmusic.ui.navigation.destination.home.MediaQualityDestination
-import simpmusic.composeapp.generated.resources.media_quality
-import simpmusic.composeapp.generated.resources.media_quality_summary
-import simpmusic.composeapp.generated.resources.media_quality_summary_desktop
-import simpmusic.composeapp.generated.resources.media_quality_kbps
+import kotlin.math.abs
+import simpmusic.composeapp.generated.resources.upload_your_listening_history_to_youtube_music_server_it_will_make_yt_music_recommendation_system_better_working_only_if_logged_in as listeningHistoryDescription
 
 @OptIn(
     ExperimentalMaterial3Api::class,
@@ -716,7 +665,6 @@ fun SettingScreen(
 
     val language by viewModel.language.collectAsStateWithLifecycle()
     val location by viewModel.location.collectAsStateWithLifecycle()
-    val librarySyncState by viewModel.librarySyncState.collectAsStateWithLifecycle()
     val quality by viewModel.quality.collectAsStateWithLifecycle()
     val downloadQuality by viewModel.downloadQuality.collectAsStateWithLifecycle()
     val autoDownloadLikedSongs by viewModel.autoDownloadLikedSongs.collectAsStateWithLifecycle()
@@ -724,7 +672,6 @@ fun SettingScreen(
     val smartDownloadsCount by viewModel.smartDownloadsCount.collectAsStateWithLifecycle()
     val keepYoutubePlaylistOffline by viewModel.keepYouTubePlaylistOffline.collectAsStateWithLifecycle()
     val localTrackingEnabled by viewModel.localTrackingEnabled.collectAsStateWithLifecycle(initialValue = false)
-    val blogNotificationEnabled by viewModel.blogNotificationEnabled.collectAsStateWithLifecycle()
     val combineLocalAndYouTubeLiked by viewModel.combineLocalAndYouTubeLiked.collectAsStateWithLifecycle()
     val playVideo by remember { viewModel.playVideoInsteadOfAudio.map { it == TRUE } }.collectAsStateWithLifecycle(initialValue = false)
     val radioAudioOnly by remember { viewModel.radioAudioOnly.map { it == TRUE } }.collectAsStateWithLifecycle(initialValue = false)
@@ -823,16 +770,8 @@ fun SettingScreen(
     val eightDEnabled by viewModel.eightDEnabled.collectAsStateWithLifecycle()
     val eightDAvailable by viewModel.eightDAvailable.collectAsStateWithLifecycle()
     val toneSettings by viewModel.toneSettings.collectAsStateWithLifecycle()
-    val lastfmLoggedIn by viewModel.lastfmLoggedIn.collectAsStateWithLifecycle()
-    val lastfmUsername by viewModel.lastfmUsername.collectAsStateWithLifecycle()
-    val lastfmScrobbleEnabled by viewModel.lastfmScrobbleEnabled.collectAsStateWithLifecycle()
-    val listenBrainzLoggedIn by viewModel.listenBrainzLoggedIn.collectAsStateWithLifecycle()
-    val listenBrainzUsername by viewModel.listenBrainzUsername.collectAsStateWithLifecycle()
-    val listenBrainzScrobbleEnabled by viewModel.listenBrainzScrobbleEnabled.collectAsStateWithLifecycle()
-    val librefmUsername by viewModel.librefmUsername.collectAsStateWithLifecycle()
     val tipCoordinator = koinInject<FeatureTipCoordinator>()
     val tipsEnabled by tipCoordinator.tipsEnabled.collectAsStateWithLifecycle()
-    val tealHandle by viewModel.tealHandle.collectAsStateWithLifecycle()
     val richPresenceEnabled by viewModel.richPresenceEnabled.collectAsStateWithLifecycle()
 
     val crossfadeEnabled by viewModel.crossfadeEnabled.collectAsStateWithLifecycle()
@@ -866,12 +805,6 @@ fun SettingScreen(
     var showYouTubeAccountDialog by rememberSaveable {
         mutableStateOf(false)
     }
-    var showLoginSyncDialog by rememberSaveable {
-        mutableStateOf(false)
-    }
-    var showLibrarySyncDialog by rememberSaveable {
-        mutableStateOf(false)
-    }
     var showThirdPartyLibraries by rememberSaveable {
         mutableStateOf(false)
     }
@@ -890,14 +823,11 @@ fun SettingScreen(
     // against it through LocalSettingSearch, so nothing below has to know the search exists.
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val searchText = remember(searchQuery) { searchKey(searchQuery.trim()) }
-    // The toolbar is part of the list and scrolls away with it; a pinned, frosted copy takes over
-    // once the Devices group has gone under it — Playlist's and Artist's way. The group's height
-    // (top padding, header, card) is the scroll that carries it fully under the bar.
-    var devicesGroupHeightPx by remember { mutableIntStateOf(0) }
+    var accountsHeightPx by remember { mutableIntStateOf(0) }
     val showPinnedBar by remember {
         derivedStateOf {
             settingListState.firstVisibleItemIndex > 0 ||
-                settingListState.firstVisibleItemScrollOffset > devicesGroupHeightPx
+                settingListState.firstVisibleItemScrollOffset > accountsHeightPx
         }
     }
     // The list's side margin, which the in-list toolbar stretches back across.
@@ -956,22 +886,84 @@ fun SettingScreen(
                         shape = SettingGroupShape,
                         containerColor = settingGroupBackground(),
                     )
-                    // First of all, so a user with a problem finds where to ask before anything else.
-                    SettingGroup(title = stringResource(Res.string.help_and_feedback)) {
+                    SettingGroup(
+                        title = stringResource(Res.string.accounts),
+                        modifier = Modifier.onSizeChanged { accountsHeightPx = it.height },
+                    ) {
+                        if (loggedIn != DataStoreManager.TRUE) {
+                            SettingItem(
+                                provider = "YouTube",
+                                title = stringResource(Res.string.log_in_to_YouTube),
+                                subtitle = stringResource(Res.string.log_in_to_get_personally_data),
+                                onClick = { navController.navigate(LoginDestination) },
+                            )
+                        }
                         SettingItem(
-                            title = stringResource(Res.string.help_discord),
-                            subtitle = stringResource(Res.string.help_discord_description),
-                            onClick = { uriHandler.openUri(HelpLinks.DISCORD) },
+                            title = stringResource(Res.string.youtube_account),
+                            subtitle = stringResource(Res.string.manage_your_youtube_accounts),
+                            onClick = {
+                                viewModel.getAllGoogleAccount()
+                                showYouTubeAccountDialog = true
+                            },
                         )
+                        SettingItem(
+                            provider = "Spotify",
+                            // The title follows the state: a row that still reads "Log in" while logged in
+                            // gives no clue that tapping it signs you out.
+                            title =
+                                if (spotifyLoggedIn) {
+                                    stringResource(Res.string.log_out_from_spotify)
+                                } else {
+                                    stringResource(Res.string.log_in_to_spotify)
+                                },
+                            subtitle =
+                                if (spotifyLoggedIn) {
+                                    stringResource(Res.string.logged_in)
+                                } else {
+                                    stringResource(Res.string.intro_login_to_spotify)
+                                },
+                            onClick = {
+                                if (spotifyLoggedIn) {
+                                    viewModel.confirmLogOut(
+                                        confirmLabel = runBlocking { getString(Res.string.log_out_from_spotify) },
+                                    ) { viewModel.setSpotifyLogIn(false) }
+                                } else {
+                                    navController.navigate(SpotifyLoginDestination)
+                                }
+                            },
+                        )
+                        SettingItem(
+                            provider = "Discord",
+                            title =
+                                if (discordLoggedIn) {
+                                    stringResource(Res.string.log_out_from_discord)
+                                } else {
+                                    stringResource(Res.string.log_in_to_discord)
+                                },
+                            subtitle =
+                                if (discordLoggedIn) {
+                                    stringResource(Res.string.logged_in)
+                                } else {
+                                    stringResource(Res.string.intro_login_to_discord)
+                                },
+                            onClick = {
+                                if (discordLoggedIn) {
+                                    viewModel.confirmLogOut(
+                                        confirmLabel = runBlocking { getString(Res.string.log_out_from_discord) },
+                                    ) { viewModel.logOutDiscord() }
+                                } else {
+                                    navController.navigate(DiscordLoginDestination)
+                                }
+                            },
+                        )
+                        LastfmAccount(navController, viewModel)
+                    }
+
+                    SettingGroup(title = stringResource(Res.string.help_and_feedback)) {
                         SettingItem(
                             title = stringResource(Res.string.help_report_bug),
                             subtitle = stringResource(Res.string.help_report_bug_description),
                             onClick = { uriHandler.openUri(HelpLinks.GITHUB_ISSUES) },
-                        )
-                        SettingItem(
-                            title = stringResource(Res.string.help_reddit),
-                            subtitle = stringResource(Res.string.help_reddit_description),
-                            onClick = { uriHandler.openUri(HelpLinks.REDDIT) },
                         )
                         SettingItem(
                             title = stringResource(Res.string.tips_turn_off),
@@ -982,55 +974,6 @@ fun SettingScreen(
                             title = stringResource(Res.string.tips_show_again),
                             subtitle = stringResource(Res.string.tips_show_again_info),
                             onClick = { tipCoordinator.showAgain() },
-                        )
-                    }
-                    // Above every section, and inside item 0 rather than an item of its own, for the
-                    // glow reason above.
-                    SettingGroup(
-                        title = stringResource(Res.string.login_sync_section),
-                        modifier = Modifier.onSizeChanged { devicesGroupHeightPx = it.height },
-                    ) {
-                        val syncPeer = librarySyncState.peers.firstOrNull()
-                        FeatureTip("settings_devices") {
-                            SettingItem(
-                                title =
-                                    stringResource(
-                                        if (getPlatform() == Platform.Android || getPlatform() == Platform.iOS) Res.string.login_sync_android_title else Res.string.login_sync_desktop_title,
-                                    ),
-                                subtitle =
-                                    when {
-                                        getPlatform() != Platform.Android && getPlatform() != Platform.iOS -> stringResource(Res.string.login_sync_desktop_description)
-                                        syncPeer != null -> stringResource(Res.string.library_sync_send_logins_paired, syncPeer.name)
-                                        else -> stringResource(Res.string.login_sync_android_description)
-                                    },
-                                onClick = { showLoginSyncDialog = true },
-                            )
-                        }
-                        SettingItem(
-                            title = stringResource(Res.string.library_sync_title),
-                            subtitle =
-                                when {
-                                    librarySyncState.problem == LibrarySyncProblem.WINDOWS_PUBLIC_NETWORK -> {
-                                        stringResource(Res.string.library_sync_windows_public)
-                                    }
-
-                                    syncPeer == null -> {
-                                        stringResource(
-                                            if (getPlatform() == Platform.Android || getPlatform() == Platform.iOS) {
-                                                Res.string.library_sync_not_paired_android
-                                            } else {
-                                                Res.string.library_sync_not_paired_desktop
-                                            },
-                                        )
-                                    }
-
-                                    else -> {
-                                        val names = librarySyncState.peers.joinToString { it.name }
-                                        librarySyncState.lastSyncAt?.let { stringResource(Res.string.library_sync_peer_synced, names, syncedAgo(it)) }
-                                            ?: stringResource(Res.string.library_sync_peer_not_synced, names)
-                                    }
-                                },
-                            onClick = { showLibrarySyncDialog = true },
                         )
                     }
                     SettingGroup(title = stringResource(Res.string.user_interface)) {
@@ -1107,10 +1050,26 @@ fun SettingScreen(
                         appIcon?.let { current ->
                             val appIconOptions =
                                 listOf(
-                                    Triple(AppIconStyle.LIQUID_GLASS, stringResource(Res.string.app_icon_liquid_glass), Res.drawable.app_icon_option_liquid_glass),
-                                    Triple(AppIconStyle.OLD_SCHOOL, stringResource(Res.string.app_icon_old_school), Res.drawable.app_icon_option_old_school),
-                                    Triple(AppIconStyle.MINIMALISM_LIGHT, stringResource(Res.string.app_icon_minimalism_light), Res.drawable.app_icon_option_minimalism_light),
-                                    Triple(AppIconStyle.MINIMALISM_DARK, stringResource(Res.string.app_icon_minimalism_dark), Res.drawable.app_icon_option_minimalism_dark),
+                                    Triple(
+                                        AppIconStyle.LIQUID_GLASS,
+                                        stringResource(Res.string.app_icon_liquid_glass),
+                                        Res.drawable.app_icon_option_liquid_glass,
+                                    ),
+                                    Triple(
+                                        AppIconStyle.OLD_SCHOOL,
+                                        stringResource(Res.string.app_icon_old_school),
+                                        Res.drawable.app_icon_option_old_school,
+                                    ),
+                                    Triple(
+                                        AppIconStyle.MINIMALISM_LIGHT,
+                                        stringResource(Res.string.app_icon_minimalism_light),
+                                        Res.drawable.app_icon_option_minimalism_light,
+                                    ),
+                                    Triple(
+                                        AppIconStyle.MINIMALISM_DARK,
+                                        stringResource(Res.string.app_icon_minimalism_dark),
+                                        Res.drawable.app_icon_option_minimalism_dark,
+                                    ),
                                     Triple(AppIconStyle.PIXEL, stringResource(Res.string.app_icon_pixel), Res.drawable.app_icon_option_pixel),
                                 )
                             SettingItem(
@@ -1131,20 +1090,23 @@ fun SettingScreen(
                                                     appIconOptions.firstOrNull { it.second == selected }?.first?.let { style ->
                                                         if (style != current) {
                                                             // iOS switches the icon in place and shows its own notice: nothing closes.
-                                                            if (getPlatform() == Platform.iOS) setAppIcon(style) else
-                                                            // The switch closes the app, so ask first, as a language change does.
-                                                            viewModel.setBasicAlertData(
-                                                                SettingBasicAlertState(
-                                                                    title = runBlocking { getString(Res.string.warning) },
-                                                                    message = runBlocking { getString(Res.string.app_icon_close_warning) },
-                                                                    confirm =
-                                                                        runBlocking { getString(Res.string.change) } to {
-                                                                            viewModel.setBasicAlertData(null)
-                                                                            setAppIcon(style)
-                                                                        },
-                                                                    dismiss = runBlocking { getString(Res.string.cancel) },
-                                                                ),
-                                                            )
+                                                            if (getPlatform() == Platform.iOS) {
+                                                                setAppIcon(style)
+                                                            } else {
+                                                                // The switch closes the app, so ask first, as a language change does.
+                                                                viewModel.setBasicAlertData(
+                                                                    SettingBasicAlertState(
+                                                                        title = runBlocking { getString(Res.string.warning) },
+                                                                        message = runBlocking { getString(Res.string.app_icon_close_warning) },
+                                                                        confirm =
+                                                                            runBlocking { getString(Res.string.change) } to {
+                                                                                viewModel.setBasicAlertData(null)
+                                                                                setAppIcon(style)
+                                                                            },
+                                                                        dismiss = runBlocking { getString(Res.string.cancel) },
+                                                                    ),
+                                                                )
+                                                            }
                                                         }
                                                     }
                                                 },
@@ -1346,7 +1308,10 @@ fun SettingScreen(
                         AnimatedVisibility(
                             visible =
                                 enableLiquidGlass &&
-                                    settingShown(stringResource(Res.string.liquid_glass_look), stringResource(Res.string.liquid_glass_look_description)),
+                                    settingShown(
+                                        stringResource(Res.string.liquid_glass_look),
+                                        stringResource(Res.string.liquid_glass_look_description),
+                                    ),
                         ) {
                             Column {
                                 SettingItem(
@@ -1402,14 +1367,6 @@ fun SettingScreen(
             }
             item(key = "content") {
                 SettingGroup(title = stringResource(Res.string.content)) {
-                    SettingItem(
-                        title = stringResource(Res.string.youtube_account),
-                        subtitle = stringResource(Res.string.manage_your_youtube_accounts),
-                        onClick = {
-                            viewModel.getAllGoogleAccount()
-                            showYouTubeAccountDialog = true
-                        },
-                    )
                     SettingItem(
                         title = stringResource(Res.string.language),
                         subtitle = SUPPORTED_LANGUAGE.getLanguageFromCode(language ?: "en-US"),
@@ -1502,16 +1459,12 @@ fun SettingScreen(
                         SettingItem(
                             title = stringResource(Res.string.media_quality),
                             subtitle =
-                                if (getPlatform() == Platform.Desktop) {
-                                    stringResource(Res.string.media_quality_summary_desktop, kbpsLabel(quality), kbpsLabel(downloadQuality))
-                                } else {
-                                    stringResource(
-                                        Res.string.media_quality_summary,
-                                        kbpsLabel(quality),
-                                        kbpsLabel(mobileQuality.ifEmpty { quality }),
-                                        kbpsLabel(downloadQuality),
-                                    )
-                                },
+                                stringResource(
+                                    Res.string.media_quality_summary,
+                                    kbpsLabel(quality),
+                                    kbpsLabel(mobileQuality.ifEmpty { quality }),
+                                    kbpsLabel(downloadQuality),
+                                ),
                             smallSubtitle = true,
                             onClick = { navController.navigate(MediaQualityDestination) },
                         )
@@ -1523,49 +1476,50 @@ fun SettingScreen(
                         switch = (autoDownloadLikedSongs to { viewModel.setAutoDownloadLikedSongs(it) }),
                     )
                     // Smart downloads are Android and iOS only.
-                    if (getPlatform() == Platform.Android || getPlatform() == Platform.iOS) {
-                        SettingItem(
-                            title = stringResource(Res.string.smart_downloads),
-                            subtitle =
-                                stringResource(
-                                    if (localTrackingEnabled) {
-                                        Res.string.smart_downloads_description
-                                    } else {
-                                        Res.string.smart_downloads_needs_local_tracking
-                                    },
-                                ),
-                            smallSubtitle = true,
-                            switch = (smartDownloadsEnabled to { viewModel.setSmartDownloadsEnabled(it) }),
-                            // Songs are picked from local tracking, so it gates switching on. Switching off
-                            // stays possible without it, or the downloaded songs could not be cleared.
-                            isEnable = localTrackingEnabled || smartDownloadsEnabled,
-                        )
-                        if (smartDownloadsEnabled) {
-                            SettingItem(
-                                title = stringResource(Res.string.smart_downloads_size),
-                                subtitle = stringResource(Res.string.smart_downloads_size_value, smartDownloadsCount),
-                                smallSubtitle = true,
-                                onClick = {
-                                    viewModel.setAlertData(
-                                        SettingAlertState(
-                                            title = runBlocking { getString(Res.string.smart_downloads_size) },
-                                            selectOne =
-                                                SettingAlertState.SelectData(
-                                                    listSelect =
-                                                        listOf(25, 50, 100).map { count ->
-                                                            (count == smartDownloadsCount) to count.toString()
-                                                        },
-                                                ),
-                                            confirm =
-                                                runBlocking { getString(Res.string.change) } to { state ->
-                                                    state.selectOne?.getSelected()?.toIntOrNull()?.let { viewModel.setSmartDownloadsCount(it) }
-                                                },
-                                            dismiss = runBlocking { getString(Res.string.cancel) },
-                                        ),
-                                    )
+                    SettingItem(
+                        title = stringResource(Res.string.smart_downloads),
+                        subtitle =
+                            stringResource(
+                                if (localTrackingEnabled) {
+                                    Res.string.smart_downloads_description
+                                } else {
+                                    Res.string.smart_downloads_needs_local_tracking
                                 },
-                            )
-                        }
+                            ),
+                        smallSubtitle = true,
+                        switch = (smartDownloadsEnabled to { viewModel.setSmartDownloadsEnabled(it) }),
+                        // Songs are picked from local tracking, so it gates switching on. Switching off
+                        // stays possible without it, or the downloaded songs could not be cleared.
+                        isEnable = localTrackingEnabled || smartDownloadsEnabled,
+                    )
+                    if (smartDownloadsEnabled) {
+                        SettingItem(
+                            title = stringResource(Res.string.smart_downloads_size),
+                            subtitle = stringResource(Res.string.smart_downloads_size_value, smartDownloadsCount),
+                            smallSubtitle = true,
+                            onClick = {
+                                viewModel.setAlertData(
+                                    SettingAlertState(
+                                        title = runBlocking { getString(Res.string.smart_downloads_size) },
+                                        selectOne =
+                                            SettingAlertState.SelectData(
+                                                listSelect =
+                                                    listOf(25, 50, 100).map { count ->
+                                                        (count == smartDownloadsCount) to count.toString()
+                                                    },
+                                            ),
+                                        confirm =
+                                            runBlocking { getString(Res.string.change) } to { state ->
+                                                state.selectOne
+                                                    ?.getSelected()
+                                                    ?.toIntOrNull()
+                                                    ?.let { viewModel.setSmartDownloadsCount(it) }
+                                            },
+                                        dismiss = runBlocking { getString(Res.string.cancel) },
+                                    ),
+                                )
+                            },
+                        )
                     }
                     SettingItem(
                         title = stringResource(Res.string.play_video_for_video_track_instead_of_audio_only),
@@ -1614,8 +1568,7 @@ fun SettingScreen(
                         title = stringResource(Res.string.send_back_listening_data_to_google),
                         subtitle =
                             stringResource(
-                                Res.string
-                                    .upload_your_listening_history_to_youtube_music_server_it_will_make_yt_music_recommendation_system_better_working_only_if_logged_in,
+                                Res.string.listeningHistoryDescription,
                             ),
                         smallSubtitle = true,
                         switch = (sendData to { viewModel.setSendBackToGoogle(it) }),
@@ -1952,7 +1905,8 @@ fun SettingScreen(
                     // Only while on, like the curve — and the three values survive the switch, so
                     // turning it back on returns to the echo the user dialled in.
                     AnimatedVisibility(
-                        visible = delayEnabled && settingShown(stringResource(Res.string.audio_delay), stringResource(Res.string.audio_delay_description)),
+                        visible =
+                            delayEnabled && settingShown(stringResource(Res.string.audio_delay), stringResource(Res.string.audio_delay_description)),
                     ) {
                         DelaySection()
                     }
@@ -1964,7 +1918,9 @@ fun SettingScreen(
                     )
                     // Same again: the room and the wet level outlive the switch.
                     AnimatedVisibility(
-                        visible = reverbEnabled && settingShown(stringResource(Res.string.audio_reverb), stringResource(Res.string.audio_reverb_description)),
+                        visible =
+                            reverbEnabled &&
+                                settingShown(stringResource(Res.string.audio_reverb), stringResource(Res.string.audio_reverb_description)),
                     ) {
                         ReverbSection()
                     }
@@ -2142,7 +2098,7 @@ fun SettingScreen(
                                     )
                                 },
                             )
-    //                        if (getPlatform() == Platform.Android) {
+                            //                        if (getPlatform() == Platform.Android) {
                             SettingItem(
                                 title = stringResource(Res.string.crossfade_dj_mode),
                                 subtitle =
@@ -2167,7 +2123,7 @@ fun SettingScreen(
                                 switch = ((crossfadeSkipAlbum) to { viewModel.setCrossfadeSkipAlbum(it) }),
                                 isEnable = !castState.isRemote,
                             )
-    //                        }
+                            //                        }
                         }
                     }
                 }
@@ -2192,7 +2148,13 @@ fun SettingScreen(
                                     message =
                                         runBlocking {
                                             val confirm = getString(Res.string.clear_listening_history_confirm)
-                                            if (viewModel.librarySyncPaired) "$confirm\n\n${getString(Res.string.clear_listening_history_unpairs)}" else confirm
+                                            if (viewModel.librarySyncPaired) {
+                                                "$confirm\n\n${getString(
+                                                    Res.string.clear_listening_history_unpairs,
+                                                )}"
+                                            } else {
+                                                confirm
+                                            }
                                         },
                                     confirm =
                                         runBlocking { getString(Res.string.clear) } to {
@@ -2552,31 +2514,6 @@ fun SettingScreen(
             item(key = "spotify") {
                 SettingGroup(title = stringResource(Res.string.spotify)) {
                     SettingItem(
-                        // The title follows the state: a row that still reads "Log in" while logged in
-                        // gives no clue that tapping it signs you out.
-                        title =
-                            if (spotifyLoggedIn) {
-                                stringResource(Res.string.log_out_from_spotify)
-                            } else {
-                                stringResource(Res.string.log_in_to_spotify)
-                            },
-                        subtitle =
-                            if (spotifyLoggedIn) {
-                                stringResource(Res.string.logged_in)
-                            } else {
-                                stringResource(Res.string.intro_login_to_spotify)
-                            },
-                        onClick = {
-                            if (spotifyLoggedIn) {
-                                viewModel.confirmLogOut(
-                                    confirmLabel = runBlocking { getString(Res.string.log_out_from_spotify) },
-                                ) { viewModel.setSpotifyLogIn(false) }
-                            } else {
-                                navController.navigate(SpotifyLoginDestination)
-                            }
-                        },
-                    )
-                    SettingItem(
                         title = stringResource(Res.string.enable_spotify_lyrics),
                         subtitle = stringResource(Res.string.spotify_lyrícs_info),
                         switch = (spotifyLyrics to { viewModel.setSpotifyLyrics(it) }),
@@ -2601,29 +2538,6 @@ fun SettingScreen(
             item(key = "discord") {
                 SettingGroup(title = stringResource(Res.string.discord_integration)) {
                     SettingItem(
-                        title =
-                            if (discordLoggedIn) {
-                                stringResource(Res.string.log_out_from_discord)
-                            } else {
-                                stringResource(Res.string.log_in_to_discord)
-                            },
-                        subtitle =
-                            if (discordLoggedIn) {
-                                stringResource(Res.string.logged_in)
-                            } else {
-                                stringResource(Res.string.intro_login_to_discord)
-                            },
-                        onClick = {
-                            if (discordLoggedIn) {
-                                viewModel.confirmLogOut(
-                                    confirmLabel = runBlocking { getString(Res.string.log_out_from_discord) },
-                                ) { viewModel.logOutDiscord() }
-                            } else {
-                                navController.navigate(DiscordLoginDestination)
-                            }
-                        },
-                    )
-                    SettingItem(
                         title = stringResource(Res.string.enable_rich_presence),
                         subtitle = stringResource(Res.string.rich_presence_info),
                         switch = (richPresenceEnabled to { viewModel.setDiscordRichPresenceEnabled(it) }),
@@ -2633,22 +2547,7 @@ fun SettingScreen(
             }
             // Last.fm, ListenBrainz, Libre.fm and teal.fm live on their own page, as Media quality does.
             item(key = "scrobbling") {
-                SettingGroup(title = stringResource(Res.string.scrobbling)) {
-                    val connected =
-                        listOfNotNull(
-                            stringResource(Res.string.lastfm_integration).takeIf { viewModel.lastfmAvailable && lastfmLoggedIn },
-                            stringResource(Res.string.listenbrainz).takeIf { listenBrainzLoggedIn },
-                            stringResource(Res.string.librefm).takeIf { librefmUsername.isNotEmpty() },
-                            stringResource(Res.string.teal).takeIf { tealHandle.isNotEmpty() },
-                        )
-                    FeatureTip("settings_scrobbling") {
-                        SettingItem(
-                            title = stringResource(Res.string.scrobbling),
-                            subtitle = connected.joinToString(" · ").ifEmpty { stringResource(Res.string.scrobbling_summary_none) },
-                            onClick = { navController.navigate(ScrobblingDestination) },
-                        )
-                    }
-                }
+                ScrobblingPreferences(viewModel)
             }
             item(key = "sponsor_block") {
                 SettingGroup(
@@ -2725,313 +2624,311 @@ fun SettingScreen(
                     )
                 }
             }
-            if (getPlatform() == Platform.Android || getPlatform() == Platform.iOS) {
-                item(key = "storage") {
-                    SettingGroup(title = stringResource(Res.string.storage)) {
-                        SettingItem(
-                            title = stringResource(Res.string.player_cache),
-                            subtitle = "${playerCache.bytesToMB()} MB",
-                            onClick = {
-                                viewModel.setBasicAlertData(
-                                    SettingBasicAlertState(
-                                        title = runBlocking { getString(Res.string.clear_player_cache) },
-                                        message = null,
-                                        confirm =
-                                            runBlocking { getString(Res.string.clear) } to {
-                                                viewModel.clearPlayerCache()
-                                            },
-                                        dismiss = runBlocking { getString(Res.string.cancel) },
-                                    ),
-                                )
-                            },
-                        )
-                        SettingItem(
-                            title = stringResource(Res.string.downloaded_cache),
-                            subtitle = "${downloadedCache.bytesToMB()} MB",
-                            onClick = {
-                                viewModel.setBasicAlertData(
-                                    SettingBasicAlertState(
-                                        title = runBlocking { getString(Res.string.clear_downloaded_cache) },
-                                        message = null,
-                                        confirm =
-                                            runBlocking { getString(Res.string.clear) } to {
-                                                viewModel.clearDownloadedCache()
-                                            },
-                                        dismiss = runBlocking { getString(Res.string.cancel) },
-                                    ),
-                                )
-                            },
-                        )
-                        SettingItem(
-                            title = stringResource(Res.string.thumbnail_cache),
-                            subtitle = "${thumbnailCache.bytesToMB()} MB",
-                            onClick = {
-                                viewModel.setBasicAlertData(
-                                    SettingBasicAlertState(
-                                        title = runBlocking { getString(Res.string.clear_thumbnail_cache) },
-                                        message = null,
-                                        confirm =
-                                            runBlocking { getString(Res.string.clear) } to {
-                                                viewModel.clearThumbnailCache(platformContext)
-                                            },
-                                        dismiss = runBlocking { getString(Res.string.cancel) },
-                                    ),
-                                )
-                            },
-                        )
-                        SettingItem(
-                            title = stringResource(Res.string.spotify_canvas_cache),
-                            subtitle = "${canvasCache.bytesToMB()} MB",
-                            onClick = {
-                                viewModel.setBasicAlertData(
-                                    SettingBasicAlertState(
-                                        title = runBlocking { getString(Res.string.clear_canvas_cache) },
-                                        message = null,
-                                        confirm =
-                                            runBlocking { getString(Res.string.clear) } to {
-                                                viewModel.clearCanvasCache()
-                                            },
-                                        dismiss = runBlocking { getString(Res.string.cancel) },
-                                    ),
-                                )
-                            },
-                        )
-                        SettingItem(
-                            title = stringResource(Res.string.limit_player_cache),
-                            subtitle = LIMIT_CACHE_SIZE.getItemFromData(limitPlayerCache).toString(),
-                            onClick = {
-                                viewModel.setAlertData(
-                                    SettingAlertState(
-                                        title = runBlocking { getString(Res.string.limit_player_cache) },
-                                        selectOne =
-                                            SettingAlertState.SelectData(
-                                                listSelect =
-                                                    LIMIT_CACHE_SIZE.items.map { item ->
-                                                        (item == LIMIT_CACHE_SIZE.getItemFromData(limitPlayerCache)) to item.toString()
-                                                    },
-                                            ),
-                                        confirm =
-                                            runBlocking { getString(Res.string.change) } to { state ->
-                                                viewModel.setPlayerCacheLimit(
-                                                    LIMIT_CACHE_SIZE.getDataFromItem(state.selectOne?.getSelected()),
-                                                )
-                                            },
-                                        dismiss = runBlocking { getString(Res.string.cancel) },
-                                    ),
-                                )
-                            },
-                        )
-                        // The usage bar and its legend answer no search; they show with the whole group only.
-                        if (LocalSettingSearch.current.isEmpty()) {
-                            Box(
-                                Modifier.padding(
-                                    horizontal = 16.dp,
-                                    vertical = 16.dp,
+            item(key = "storage") {
+                SettingGroup(title = stringResource(Res.string.storage)) {
+                    SettingItem(
+                        title = stringResource(Res.string.player_cache),
+                        subtitle = "${playerCache.bytesToMB()} MB",
+                        onClick = {
+                            viewModel.setBasicAlertData(
+                                SettingBasicAlertState(
+                                    title = runBlocking { getString(Res.string.clear_player_cache) },
+                                    message = null,
+                                    confirm =
+                                        runBlocking { getString(Res.string.clear) } to {
+                                            viewModel.clearPlayerCache()
+                                        },
+                                    dismiss = runBlocking { getString(Res.string.cancel) },
                                 ),
+                            )
+                        },
+                    )
+                    SettingItem(
+                        title = stringResource(Res.string.downloaded_cache),
+                        subtitle = "${downloadedCache.bytesToMB()} MB",
+                        onClick = {
+                            viewModel.setBasicAlertData(
+                                SettingBasicAlertState(
+                                    title = runBlocking { getString(Res.string.clear_downloaded_cache) },
+                                    message = null,
+                                    confirm =
+                                        runBlocking { getString(Res.string.clear) } to {
+                                            viewModel.clearDownloadedCache()
+                                        },
+                                    dismiss = runBlocking { getString(Res.string.cancel) },
+                                ),
+                            )
+                        },
+                    )
+                    SettingItem(
+                        title = stringResource(Res.string.thumbnail_cache),
+                        subtitle = "${thumbnailCache.bytesToMB()} MB",
+                        onClick = {
+                            viewModel.setBasicAlertData(
+                                SettingBasicAlertState(
+                                    title = runBlocking { getString(Res.string.clear_thumbnail_cache) },
+                                    message = null,
+                                    confirm =
+                                        runBlocking { getString(Res.string.clear) } to {
+                                            viewModel.clearThumbnailCache(platformContext)
+                                        },
+                                    dismiss = runBlocking { getString(Res.string.cancel) },
+                                ),
+                            )
+                        },
+                    )
+                    SettingItem(
+                        title = stringResource(Res.string.spotify_canvas_cache),
+                        subtitle = "${canvasCache.bytesToMB()} MB",
+                        onClick = {
+                            viewModel.setBasicAlertData(
+                                SettingBasicAlertState(
+                                    title = runBlocking { getString(Res.string.clear_canvas_cache) },
+                                    message = null,
+                                    confirm =
+                                        runBlocking { getString(Res.string.clear) } to {
+                                            viewModel.clearCanvasCache()
+                                        },
+                                    dismiss = runBlocking { getString(Res.string.cancel) },
+                                ),
+                            )
+                        },
+                    )
+                    SettingItem(
+                        title = stringResource(Res.string.limit_player_cache),
+                        subtitle = LIMIT_CACHE_SIZE.getItemFromData(limitPlayerCache).toString(),
+                        onClick = {
+                            viewModel.setAlertData(
+                                SettingAlertState(
+                                    title = runBlocking { getString(Res.string.limit_player_cache) },
+                                    selectOne =
+                                        SettingAlertState.SelectData(
+                                            listSelect =
+                                                LIMIT_CACHE_SIZE.items.map { item ->
+                                                    (item == LIMIT_CACHE_SIZE.getItemFromData(limitPlayerCache)) to item.toString()
+                                                },
+                                        ),
+                                    confirm =
+                                        runBlocking { getString(Res.string.change) } to { state ->
+                                            viewModel.setPlayerCacheLimit(
+                                                LIMIT_CACHE_SIZE.getDataFromItem(state.selectOne?.getSelected()),
+                                            )
+                                        },
+                                    dismiss = runBlocking { getString(Res.string.cancel) },
+                                ),
+                            )
+                        },
+                    )
+                    // The usage bar and its legend answer no search; they show with the whole group only.
+                    if (LocalSettingSearch.current.isEmpty()) {
+                        Box(
+                            Modifier.padding(
+                                horizontal = 16.dp,
+                                vertical = 16.dp,
+                            ),
+                        ) {
+                            LazyRow(
+                                horizontalArrangement = Arrangement.spacedBy(0.dp),
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .height(8.dp)
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .onGloballyPositioned { layoutCoordinates ->
+                                            with(localDensity) {
+                                                width =
+                                                    layoutCoordinates.size.width
+                                                        .toDp()
+                                                        .value
+                                                        .toInt()
+                                            }
+                                        },
                             ) {
-                                LazyRow(
-                                    horizontalArrangement = Arrangement.spacedBy(0.dp),
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .height(8.dp)
-                                            .clip(RoundedCornerShape(8.dp))
-                                            .onGloballyPositioned { layoutCoordinates ->
-                                                with(localDensity) {
-                                                    width =
-                                                        layoutCoordinates.size.width
-                                                            .toDp()
-                                                            .value
-                                                            .toInt()
-                                                }
-                                            },
-                                ) {
-                                    item {
-                                        Box(
-                                            modifier =
-                                                Modifier
-                                                    .width(
-                                                        (fraction.otherApp * width).dp,
-                                                    ).background(
-                                                        md_theme_dark_primary,
-                                                    ).fillMaxHeight(),
-                                        )
-                                    }
-                                    item {
-                                        Box(
-                                            modifier =
-                                                Modifier
-                                                    .width(
-                                                        (fraction.downloadCache * width).dp,
-                                                    ).background(
-                                                        Color(0xD540FF17),
-                                                    ).fillMaxHeight(),
-                                        )
-                                    }
-                                    item {
-                                        Box(
-                                            modifier =
-                                                Modifier
-                                                    .width(
-                                                        (fraction.playerCache * width).dp,
-                                                    ).background(
-                                                        Color(0xD5FFFF00),
-                                                    ).fillMaxHeight(),
-                                        )
-                                    }
-                                    item {
-                                        Box(
-                                            modifier =
-                                                Modifier
-                                                    .width(
-                                                        (fraction.canvasCache * width).dp,
-                                                    ).background(
-                                                        Color.Cyan,
-                                                    ).fillMaxHeight(),
-                                        )
-                                    }
-                                    item {
-                                        Box(
-                                            modifier =
-                                                Modifier
-                                                    .width(
-                                                        (fraction.thumbCache * width).dp,
-                                                    ).background(
-                                                        Color.Magenta,
-                                                    ).fillMaxHeight(),
-                                        )
-                                    }
-                                    item {
-                                        Box(
-                                            modifier =
-                                                Modifier
-                                                    .width(
-                                                        (fraction.appDatabase * width).dp,
-                                                    ).background(
-                                                        Color.White,
-                                                    ),
-                                        )
-                                    }
-                                    item {
-                                        Box(
-                                            modifier =
-                                                Modifier
-                                                    .width(
-                                                        (fraction.freeSpace * width).dp,
-                                                    ).background(
-                                                        Color.DarkGray,
-                                                    ).fillMaxHeight(),
-                                        )
-                                    }
+                                item {
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .width(
+                                                    (fraction.otherApp * width).dp,
+                                                ).background(
+                                                    md_theme_dark_primary,
+                                                ).fillMaxHeight(),
+                                    )
+                                }
+                                item {
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .width(
+                                                    (fraction.downloadCache * width).dp,
+                                                ).background(
+                                                    Color(0xD540FF17),
+                                                ).fillMaxHeight(),
+                                    )
+                                }
+                                item {
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .width(
+                                                    (fraction.playerCache * width).dp,
+                                                ).background(
+                                                    Color(0xD5FFFF00),
+                                                ).fillMaxHeight(),
+                                    )
+                                }
+                                item {
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .width(
+                                                    (fraction.canvasCache * width).dp,
+                                                ).background(
+                                                    Color.Cyan,
+                                                ).fillMaxHeight(),
+                                    )
+                                }
+                                item {
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .width(
+                                                    (fraction.thumbCache * width).dp,
+                                                ).background(
+                                                    Color.Magenta,
+                                                ).fillMaxHeight(),
+                                    )
+                                }
+                                item {
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .width(
+                                                    (fraction.appDatabase * width).dp,
+                                                ).background(
+                                                    Color.White,
+                                                ),
+                                    )
+                                }
+                                item {
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .width(
+                                                    (fraction.freeSpace * width).dp,
+                                                ).background(
+                                                    Color.DarkGray,
+                                                ).fillMaxHeight(),
+                                    )
                                 }
                             }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                            ) {
-                                Box(
-                                    Modifier
-                                        .size(12.dp)
-                                        .clip(CircleShape)
-                                        .background(
-                                            md_theme_dark_primary,
-                                        ),
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(text = stringResource(Res.string.other_app), style = typo().bodySmall)
-                            }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                            ) {
-                                Box(
-                                    Modifier
-                                        .size(12.dp)
-                                        .clip(CircleShape)
-                                        .background(
-                                            Color.Green,
-                                        ),
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(text = stringResource(Res.string.downloaded_cache), style = typo().bodySmall)
-                            }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                            ) {
-                                Box(
-                                    Modifier
-                                        .size(12.dp)
-                                        .clip(CircleShape)
-                                        .background(
-                                            Color.Yellow,
-                                        ),
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(text = stringResource(Res.string.player_cache), style = typo().bodySmall)
-                            }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                            ) {
-                                Box(
-                                    Modifier
-                                        .size(12.dp)
-                                        .clip(CircleShape)
-                                        .background(
-                                            Color.Cyan,
-                                        ),
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(text = stringResource(Res.string.spotify_canvas_cache), style = typo().bodySmall)
-                            }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                            ) {
-                                Box(
-                                    Modifier
-                                        .size(12.dp)
-                                        .clip(CircleShape)
-                                        .background(
-                                            Color.Magenta,
-                                        ),
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(text = stringResource(Res.string.thumbnail_cache), style = typo().bodySmall)
-                            }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                            ) {
-                                Box(
-                                    Modifier
-                                        .size(12.dp)
-                                        .clip(CircleShape)
-                                        .background(
-                                            Color.White,
-                                        ),
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(text = stringResource(Res.string.database), style = typo().bodySmall)
-                            }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                            ) {
-                                Box(
-                                    Modifier
-                                        .size(12.dp)
-                                        .clip(CircleShape)
-                                        .background(
-                                            Color.LightGray,
-                                        ),
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(text = stringResource(Res.string.free_space), style = typo().bodySmall)
-                            }
-                            Spacer(Modifier.height(12.dp))
                         }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        ) {
+                            Box(
+                                Modifier
+                                    .size(12.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        md_theme_dark_primary,
+                                    ),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(text = stringResource(Res.string.other_app), style = typo().bodySmall)
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        ) {
+                            Box(
+                                Modifier
+                                    .size(12.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        Color.Green,
+                                    ),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(text = stringResource(Res.string.downloaded_cache), style = typo().bodySmall)
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        ) {
+                            Box(
+                                Modifier
+                                    .size(12.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        Color.Yellow,
+                                    ),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(text = stringResource(Res.string.player_cache), style = typo().bodySmall)
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        ) {
+                            Box(
+                                Modifier
+                                    .size(12.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        Color.Cyan,
+                                    ),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(text = stringResource(Res.string.spotify_canvas_cache), style = typo().bodySmall)
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        ) {
+                            Box(
+                                Modifier
+                                    .size(12.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        Color.Magenta,
+                                    ),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(text = stringResource(Res.string.thumbnail_cache), style = typo().bodySmall)
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        ) {
+                            Box(
+                                Modifier
+                                    .size(12.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        Color.White,
+                                    ),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(text = stringResource(Res.string.database), style = typo().bodySmall)
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        ) {
+                            Box(
+                                Modifier
+                                    .size(12.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        Color.LightGray,
+                                    ),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(text = stringResource(Res.string.free_space), style = typo().bodySmall)
+                        }
+                        Spacer(Modifier.height(12.dp))
                     }
                 }
             }
@@ -3064,107 +2961,105 @@ fun SettingScreen(
                         switch = (backupDownloaded to { viewModel.setBackupDownloaded(it) }),
                     )
                     // Auto Backup (Android and iOS)
-                    if (getPlatform() == Platform.Android || getPlatform() == Platform.iOS) {
-                        SettingItem(
-                            title = stringResource(Res.string.auto_backup),
-                            subtitle = stringResource(Res.string.auto_backup_description),
-                            switch = (autoBackupEnabled to { viewModel.setAutoBackupEnabled(it) }),
-                        )
-                        AnimatedVisibility(visible = autoBackupEnabled) {
-                            Column {
-                                SettingItem(
-                                    title = stringResource(Res.string.backup_frequency),
-                                    subtitle =
-                                        when (autoBackupFrequency) {
-                                            DataStoreManager.AUTO_BACKUP_FREQUENCY_DAILY -> stringResource(Res.string.daily)
-                                            DataStoreManager.AUTO_BACKUP_FREQUENCY_WEEKLY -> stringResource(Res.string.weekly)
-                                            DataStoreManager.AUTO_BACKUP_FREQUENCY_MONTHLY -> stringResource(Res.string.monthly)
-                                            else -> stringResource(Res.string.daily)
-                                        },
-                                    onClick = {
-                                        viewModel.setAlertData(
-                                            SettingAlertState(
-                                                title = runBlocking { getString(Res.string.backup_frequency) },
-                                                selectOne =
-                                                    SettingAlertState.SelectData(
-                                                        listSelect =
-                                                            listOf(
-                                                                (autoBackupFrequency == DataStoreManager.AUTO_BACKUP_FREQUENCY_DAILY) to
-                                                                    runBlocking { getString(Res.string.daily) },
-                                                                (autoBackupFrequency == DataStoreManager.AUTO_BACKUP_FREQUENCY_WEEKLY) to
-                                                                    runBlocking { getString(Res.string.weekly) },
-                                                                (autoBackupFrequency == DataStoreManager.AUTO_BACKUP_FREQUENCY_MONTHLY) to
-                                                                    runBlocking { getString(Res.string.monthly) },
-                                                            ),
-                                                    ),
-                                                confirm =
-                                                    runBlocking { getString(Res.string.change) } to { state ->
-                                                        val frequency =
-                                                            when (state.selectOne?.getSelected()) {
-                                                                runBlocking {
-                                                                    getString(
-                                                                        Res.string.daily,
-                                                                    )
-                                                                },
-                                                                -> DataStoreManager.AUTO_BACKUP_FREQUENCY_DAILY
-                                                                runBlocking {
-                                                                    getString(
-                                                                        Res.string.weekly,
-                                                                    )
-                                                                },
-                                                                -> DataStoreManager.AUTO_BACKUP_FREQUENCY_WEEKLY
-                                                                runBlocking {
-                                                                    getString(
-                                                                        Res.string.monthly,
-                                                                    )
-                                                                },
-                                                                -> DataStoreManager.AUTO_BACKUP_FREQUENCY_MONTHLY
-                                                                else -> DataStoreManager.AUTO_BACKUP_FREQUENCY_DAILY
-                                                            }
-                                                        viewModel.setAutoBackupFrequency(frequency)
-                                                    },
-                                                dismiss = runBlocking { getString(Res.string.cancel) },
-                                            ),
-                                        )
+                    SettingItem(
+                        title = stringResource(Res.string.auto_backup),
+                        subtitle = stringResource(Res.string.auto_backup_description),
+                        switch = (autoBackupEnabled to { viewModel.setAutoBackupEnabled(it) }),
+                    )
+                    AnimatedVisibility(visible = autoBackupEnabled) {
+                        Column {
+                            SettingItem(
+                                title = stringResource(Res.string.backup_frequency),
+                                subtitle =
+                                    when (autoBackupFrequency) {
+                                        DataStoreManager.AUTO_BACKUP_FREQUENCY_DAILY -> stringResource(Res.string.daily)
+                                        DataStoreManager.AUTO_BACKUP_FREQUENCY_WEEKLY -> stringResource(Res.string.weekly)
+                                        DataStoreManager.AUTO_BACKUP_FREQUENCY_MONTHLY -> stringResource(Res.string.monthly)
+                                        else -> stringResource(Res.string.daily)
                                     },
-                                )
-                                SettingItem(
-                                    title = stringResource(Res.string.keep_backups),
-                                    subtitle = stringResource(Res.string.keep_backups_format, "$autoBackupMaxFiles"),
-                                    onClick = {
-                                        viewModel.setAlertData(
-                                            SettingAlertState(
-                                                title = runBlocking { getString(Res.string.keep_backups) },
-                                                selectOne =
-                                                    SettingAlertState.SelectData(
-                                                        listSelect =
-                                                            listOf(
-                                                                (autoBackupMaxFiles == 3) to "3",
-                                                                (autoBackupMaxFiles == 5) to "5",
-                                                                (autoBackupMaxFiles == 10) to "10",
-                                                                (autoBackupMaxFiles == 15) to "15",
-                                                            ),
-                                                    ),
-                                                confirm =
-                                                    runBlocking { getString(Res.string.change) } to { state ->
-                                                        val maxFiles = state.selectOne?.getSelected()?.toIntOrNull() ?: 5
-                                                        viewModel.setAutoBackupMaxFiles(maxFiles)
-                                                    },
-                                                dismiss = runBlocking { getString(Res.string.cancel) },
-                                            ),
-                                        )
+                                onClick = {
+                                    viewModel.setAlertData(
+                                        SettingAlertState(
+                                            title = runBlocking { getString(Res.string.backup_frequency) },
+                                            selectOne =
+                                                SettingAlertState.SelectData(
+                                                    listSelect =
+                                                        listOf(
+                                                            (autoBackupFrequency == DataStoreManager.AUTO_BACKUP_FREQUENCY_DAILY) to
+                                                                runBlocking { getString(Res.string.daily) },
+                                                            (autoBackupFrequency == DataStoreManager.AUTO_BACKUP_FREQUENCY_WEEKLY) to
+                                                                runBlocking { getString(Res.string.weekly) },
+                                                            (autoBackupFrequency == DataStoreManager.AUTO_BACKUP_FREQUENCY_MONTHLY) to
+                                                                runBlocking { getString(Res.string.monthly) },
+                                                        ),
+                                                ),
+                                            confirm =
+                                                runBlocking { getString(Res.string.change) } to { state ->
+                                                    val frequency =
+                                                        when (state.selectOne?.getSelected()) {
+                                                            runBlocking {
+                                                                getString(
+                                                                    Res.string.daily,
+                                                                )
+                                                            },
+                                                            -> DataStoreManager.AUTO_BACKUP_FREQUENCY_DAILY
+                                                            runBlocking {
+                                                                getString(
+                                                                    Res.string.weekly,
+                                                                )
+                                                            },
+                                                            -> DataStoreManager.AUTO_BACKUP_FREQUENCY_WEEKLY
+                                                            runBlocking {
+                                                                getString(
+                                                                    Res.string.monthly,
+                                                                )
+                                                            },
+                                                            -> DataStoreManager.AUTO_BACKUP_FREQUENCY_MONTHLY
+                                                            else -> DataStoreManager.AUTO_BACKUP_FREQUENCY_DAILY
+                                                        }
+                                                    viewModel.setAutoBackupFrequency(frequency)
+                                                },
+                                            dismiss = runBlocking { getString(Res.string.cancel) },
+                                        ),
+                                    )
+                                },
+                            )
+                            SettingItem(
+                                title = stringResource(Res.string.keep_backups),
+                                subtitle = stringResource(Res.string.keep_backups_format, "$autoBackupMaxFiles"),
+                                onClick = {
+                                    viewModel.setAlertData(
+                                        SettingAlertState(
+                                            title = runBlocking { getString(Res.string.keep_backups) },
+                                            selectOne =
+                                                SettingAlertState.SelectData(
+                                                    listSelect =
+                                                        listOf(
+                                                            (autoBackupMaxFiles == 3) to "3",
+                                                            (autoBackupMaxFiles == 5) to "5",
+                                                            (autoBackupMaxFiles == 10) to "10",
+                                                            (autoBackupMaxFiles == 15) to "15",
+                                                        ),
+                                                ),
+                                            confirm =
+                                                runBlocking { getString(Res.string.change) } to { state ->
+                                                    val maxFiles = state.selectOne?.getSelected()?.toIntOrNull() ?: 5
+                                                    viewModel.setAutoBackupMaxFiles(maxFiles)
+                                                },
+                                            dismiss = runBlocking { getString(Res.string.cancel) },
+                                        ),
+                                    )
+                                },
+                            )
+                            SettingItem(
+                                title = stringResource(Res.string.last_backup),
+                                subtitle =
+                                    if (autoBackupLastTime == 0L) {
+                                        stringResource(Res.string.never)
+                                    } else {
+                                        formatLocalTimestamp(autoBackupLastTime)
                                     },
-                                )
-                                SettingItem(
-                                    title = stringResource(Res.string.last_backup),
-                                    subtitle =
-                                        if (autoBackupLastTime == 0L) {
-                                            stringResource(Res.string.never)
-                                        } else {
-                                            formatLocalTimestamp(autoBackupLastTime)
-                                        },
-                                )
-                            }
+                            )
                         }
                     }
                     SettingItem(
@@ -3224,7 +3119,7 @@ fun SettingScreen(
                             if (updateChannel == DataStoreManager.FDROID) {
                                 "F-Droid"
                             } else {
-                                "SimpMusic GitHub Release"
+                                "Waven GitHub Release"
                             },
                         onClick = {
                             viewModel.setAlertData(
@@ -3235,7 +3130,7 @@ fun SettingScreen(
                                             listSelect =
                                                 listOf(
                                                     (updateChannel == DataStoreManager.FDROID) to "F-Droid",
-                                                    (updateChannel == DataStoreManager.GITHUB) to "SimpMusic GitHub Release",
+                                                    (updateChannel == DataStoreManager.GITHUB) to "Waven GitHub Release",
                                                 ),
                                         ),
                                     confirm =
@@ -3243,7 +3138,7 @@ fun SettingScreen(
                                             viewModel.setUpdateChannel(
                                                 when (state.selectOne?.getSelected()) {
                                                     "F-Droid" -> DataStoreManager.FDROID
-                                                    "SimpMusic GitHub Release" -> DataStoreManager.GITHUB
+                                                    "Waven GitHub Release" -> DataStoreManager.GITHUB
                                                     else -> DataStoreManager.GITHUB
                                                 },
                                             )
@@ -3262,37 +3157,9 @@ fun SettingScreen(
                     )
                     SettingItem(
                         title = stringResource(Res.string.author),
-                        subtitle = stringResource(Res.string.maxrave_dev),
+                        subtitle = stringResource(Res.string.waven_author),
                         onClick = {
-                            uriHandler.openUri("https://github.com/maxrave-dev")
-                        },
-                    )
-                    SettingItem(
-                        title = stringResource(Res.string.follow_me_on_x),
-                        subtitle = "@maxrave_dev",
-                        onClick = {
-                            uriHandler.openUri("https://x.com/maxrave_dev")
-                        },
-                    )
-                    SettingItem(
-                        title = stringResource(Res.string.developer_blog),
-                        subtitle = stringResource(Res.string.developer_blog_tagline),
-                        onClick = {
-                            uriHandler.openUri("https://www.simpmusic.org/blogs")
-                        },
-                    )
-                    if (getPlatform() == Platform.Android || getPlatform() == Platform.iOS) {
-                        SettingItem(
-                            title = stringResource(Res.string.blog_notification_title),
-                            subtitle = stringResource(Res.string.blog_notification_description),
-                            switch = (blogNotificationEnabled to { viewModel.setBlogNotificationEnabled(it) }),
-                        )
-                    }
-                    SettingItem(
-                        title = stringResource(Res.string.buy_me_a_coffee),
-                        subtitle = stringResource(Res.string.donation),
-                        onClick = {
-                            uriHandler.openUri("https://github.com/sponsors/maxrave-dev")
+                            uriHandler.openUri("https://github.com/Ph4nkh")
                         },
                     )
                     SettingItem(
@@ -3304,26 +3171,11 @@ fun SettingScreen(
                     )
                 }
             }
-            item(key = "developer_option") {
-                SettingGroup(title = stringResource(Res.string.developer_option)) {
-                    SettingItem(
-                        title = stringResource(Res.string.app_log),
-                        subtitle = stringResource(Res.string.app_log_description),
-                        onClick = {
-                            navController.navigate(AppLogDestination)
-                        },
-                    )
-                }
-            }
             item(key = "end") {
                 EndOfPage()
             }
         }
     }
-    VerticalScrollBar(
-        scrollState = settingListState,
-        modifier = Modifier.padding(top = innerPadding.calculateTopPadding(), bottom = DesktopMiniPlayerClearance),
-    )
     if (showBlockedContent) {
         BlockedContentSheet(onDismiss = { showBlockedContent = false }, viewModel = blockedContentViewModel)
     }
@@ -3440,12 +3292,6 @@ fun SettingScreen(
                 }
             },
         )
-    }
-    if (showLoginSyncDialog) {
-        LoginSyncDialog(onDismiss = { showLoginSyncDialog = false })
-    }
-    if (showLibrarySyncDialog) {
-        LibrarySyncDialog(onDismiss = { showLibrarySyncDialog = false })
     }
     if (showYouTubeAccountDialog) {
         BasicAlertDialog(
@@ -3601,7 +3447,7 @@ fun SettingScreen(
                             }
                             ActionButton(
                                 icon = SimpIcons.PlaylistAdd,
-                                text = Res.string.add_an_account,
+                                text = if (loggedIn == DataStoreManager.TRUE) Res.string.add_an_account else Res.string.log_in_to_YouTube,
                             ) {
                                 showYouTubeAccountDialog = false
                                 navController.navigate(LoginDestination)
@@ -3732,7 +3578,7 @@ fun SettingScreen(
         }
     }
 
-    // The pinned copy of the toolbar, frosted: the frost waits for the Devices group to go under it,
+    // The pinned copy of the toolbar, frosted: the frost waits for the Accounts group to go under it,
     // because an always-on frost dimmed the glow behind the bar into a black band, which is exactly
     // where the glow carries its colour.
     // Captured outside the haze scope — HazeEffectScope is not composable (same move as
@@ -3752,7 +3598,6 @@ fun SettingScreen(
         )
     }
 }
-
 
 @Composable
 internal fun SettingBasicAlertHost(viewModel: SettingsViewModel) {
@@ -4450,11 +4295,12 @@ private fun AiModelRow(
     }
 }
 
-/**
+/*
  * The "Liquid glass look" slider, after iOS 27's Appearance › Liquid Glass: Clear on the left, Tinted
  * on the right, the middle the look glass always had. Dragging writes [LiquidGlassLook] at once, so the
  * glass on screen follows the thumb the way Apple's preview does; the value is stored on release.
  */
+
 /** How close to the middle the thumb has to come before it is pulled onto it. */
 private const val LIQUID_GLASS_SNAP = 0.04f
 
@@ -4514,4 +4360,3 @@ private fun kbpsLabel(label: String?): String {
     val kbps = if (getPlatform() == Platform.iOS) ITAG.aacKbpsOf(QUALITY.itagOf(normalized)) else qualityKbps(normalized)
     return kbps?.let { stringResource(Res.string.media_quality_kbps, it.toString()) } ?: normalized
 }
-

@@ -1,6 +1,6 @@
 name: Build iOS IPA (unsigned)
 
-# Runs on every push to dev, as the desktop packages do; the build-ios-release job in android-release.yml builds main.
+# Runs on every push to dev; the build-ios-release job in android-release.yml builds main.
 # Full build only, there is no FOSS IPA.
 #
 # Runs on GitHub's free xcode-27 image (macOS 27, 3-core M1, 7 GB RAM), the Xcode 27 the app is built with. The Release framework is linked with
@@ -44,6 +44,9 @@ jobs:
       - uses: actions/checkout@v6
         with:
           submodules: 'recursive'
+
+      - name: Prepare mobile core
+        run: python3 scripts/prepare-mobile-core.py
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -125,7 +128,7 @@ jobs:
           set -euo pipefail
           app=$(find build/ios/SimpMusic.xcarchive/Products/Applications -maxdepth 1 -name '*.app' -type d | head -n 1)
           test -n "$app" || { echo "No .app in the archive" >&2; exit 1; }
-          name="SimpMusic-${{ steps.versions.outputs.app }}-${GITHUB_SHA::7}-unsigned.ipa"
+          name="Waven-${{ steps.versions.outputs.app }}-${GITHUB_SHA::7}-unsigned.ipa"
           rm -rf build/ios/Payload && mkdir -p build/ios/Payload dist
           cp -R "$app" build/ios/Payload/
           # Ad-hoc sign with an empty entitlements blob: still no team or certificate, but Feather's

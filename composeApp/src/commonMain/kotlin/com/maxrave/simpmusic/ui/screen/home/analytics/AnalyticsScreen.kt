@@ -19,10 +19,6 @@
 
 package com.maxrave.simpmusic.ui.screen.home.analytics
 
-import com.maxrave.simpmusic.ui.tips.FeatureTip
-import kotlinx.datetime.plus
-import kotlinx.datetime.DatePeriod
-import com.maxrave.simpmusic.viewModel.inclusiveDays
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,8 +30,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -70,26 +66,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
-import com.maxrave.simpmusic.expect.ui.DesktopMiniPlayerClearance
-import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
-import com.maxrave.simpmusic.extension.LeftToRight
-import com.maxrave.simpmusic.ui.icon.ArrowForwardIos
-import com.maxrave.simpmusic.ui.theme.ArtworkShape
-import simpmusic.composeapp.generated.resources.analytics_avg_per_day
-import simpmusic.composeapp.generated.resources.analytics_busiest_day
-import simpmusic.composeapp.generated.resources.analytics_by_decade
-import simpmusic.composeapp.generated.resources.analytics_calendar_hint
-import simpmusic.composeapp.generated.resources.analytics_calendar_summary
-import simpmusic.composeapp.generated.resources.analytics_listening_calendar
-import simpmusic.composeapp.generated.resources.analytics_milestones
-import simpmusic.composeapp.generated.resources.analytics_fingerprint
-import simpmusic.composeapp.generated.resources.analytics_listening_clock
-import simpmusic.composeapp.generated.resources.analytics_music_ratio
-import simpmusic.composeapp.generated.resources.analytics_quick_facts
-import simpmusic.composeapp.generated.resources.analytics_vs_previous
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
@@ -99,8 +81,6 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.kmpalette.rememberPaletteState
 import com.kyant.backdrop.highlight.Highlight
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import com.maxrave.common.Config
 import com.maxrave.domain.data.entities.AlbumEntity
 import com.maxrave.domain.data.entities.ArtistEntity
@@ -109,6 +89,7 @@ import com.maxrave.domain.data.entities.analytics.PlaybackEventEntity
 import com.maxrave.domain.data.entities.analytics.query.TopPlayedAlbum
 import com.maxrave.domain.data.entities.analytics.query.TopPlayedArtist
 import com.maxrave.domain.data.entities.analytics.query.TopPlayedTracks
+import com.maxrave.domain.extension.now
 import com.maxrave.domain.mediaservice.handler.PlaylistType
 import com.maxrave.domain.mediaservice.handler.QueueData
 import com.maxrave.domain.utils.LocalResource
@@ -119,10 +100,11 @@ import com.maxrave.simpmusic.expect.ui.PlatformBackdrop
 import com.maxrave.simpmusic.expect.ui.layerBackdrop
 import com.maxrave.simpmusic.expect.ui.rememberBackdrop
 import com.maxrave.simpmusic.expect.ui.toImageBitmap
+import com.maxrave.simpmusic.extension.LeftToRight
 import com.maxrave.simpmusic.extension.getScreenSizeInfo
 import com.maxrave.simpmusic.extension.getStringBlocking
-import com.maxrave.simpmusic.extension.smoothScrimBrush
 import com.maxrave.simpmusic.extension.rememberPaletteColor
+import com.maxrave.simpmusic.extension.smoothScrimBrush
 import com.maxrave.simpmusic.ui.component.AddToPlaylistModalBottomSheet
 import com.maxrave.simpmusic.ui.component.CenterLoadingBox
 import com.maxrave.simpmusic.ui.component.EndOfPage
@@ -138,6 +120,7 @@ import com.maxrave.simpmusic.ui.component.selection.SelectedSongsBottomSheet
 import com.maxrave.simpmusic.ui.component.selection.SongSelectionTopAppBar
 import com.maxrave.simpmusic.ui.component.selection.rememberSongSelectionState
 import com.maxrave.simpmusic.ui.icon.ArrowBackIosNew
+import com.maxrave.simpmusic.ui.icon.ArrowForwardIos
 import com.maxrave.simpmusic.ui.icon.KeyboardArrowDown
 import com.maxrave.simpmusic.ui.icon.KeyboardArrowRight
 import com.maxrave.simpmusic.ui.icon.ReceiptLong
@@ -147,38 +130,53 @@ import com.maxrave.simpmusic.ui.navigation.destination.library.LibraryDynamicPla
 import com.maxrave.simpmusic.ui.navigation.destination.list.AlbumDestination
 import com.maxrave.simpmusic.ui.navigation.destination.list.ArtistDestination
 import com.maxrave.simpmusic.ui.screen.library.LibraryDynamicPlaylistType
+import com.maxrave.simpmusic.ui.theme.ArtworkShape
 import com.maxrave.simpmusic.ui.theme.seed
 import com.maxrave.simpmusic.ui.theme.typo
+import com.maxrave.simpmusic.ui.tips.FeatureTip
 import com.maxrave.simpmusic.viewModel.AnalyticsUiState
 import com.maxrave.simpmusic.viewModel.AnalyticsViewModel
 import com.maxrave.simpmusic.viewModel.SharedViewModel
 import com.maxrave.simpmusic.viewModel.SongSelectionViewModel
 import com.maxrave.simpmusic.viewModel.WrappedUiState
 import com.maxrave.simpmusic.viewModel.WrappedViewModel
+import com.maxrave.simpmusic.viewModel.inclusiveDays
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import com.maxrave.domain.extension.now
-import kotlinx.datetime.LocalDate
 import simpmusic.composeapp.generated.resources.Res
-import simpmusic.composeapp.generated.resources.custom_range
+import simpmusic.composeapp.generated.resources.analytics_avg_per_day
+import simpmusic.composeapp.generated.resources.analytics_busiest_day
+import simpmusic.composeapp.generated.resources.analytics_by_decade
+import simpmusic.composeapp.generated.resources.analytics_calendar_hint
+import simpmusic.composeapp.generated.resources.analytics_calendar_summary
 import simpmusic.composeapp.generated.resources.analytics_custom
-import simpmusic.composeapp.generated.resources.analytics_top_genres
+import simpmusic.composeapp.generated.resources.analytics_fingerprint
+import simpmusic.composeapp.generated.resources.analytics_listening_calendar
+import simpmusic.composeapp.generated.resources.analytics_listening_clock
 import simpmusic.composeapp.generated.resources.analytics_longest_session
+import simpmusic.composeapp.generated.resources.analytics_milestones
+import simpmusic.composeapp.generated.resources.analytics_music_ratio
+import simpmusic.composeapp.generated.resources.analytics_no_data_period
+import simpmusic.composeapp.generated.resources.analytics_quick_facts
 import simpmusic.composeapp.generated.resources.analytics_sessions
-import androidx.compose.ui.text.style.TextAlign
+import simpmusic.composeapp.generated.resources.analytics_top_genres
+import simpmusic.composeapp.generated.resources.analytics_vs_previous
 import simpmusic.composeapp.generated.resources.artists
+import simpmusic.composeapp.generated.resources.custom_range
 import simpmusic.composeapp.generated.resources.date_range
 import simpmusic.composeapp.generated.resources.last_30_days
-import simpmusic.composeapp.generated.resources.receipt_open
 import simpmusic.composeapp.generated.resources.last_7_days
 import simpmusic.composeapp.generated.resources.last_90_days
 import simpmusic.composeapp.generated.resources.listened_time
 import simpmusic.composeapp.generated.resources.lower_plays
 import simpmusic.composeapp.generated.resources.more
-import simpmusic.composeapp.generated.resources.analytics_no_data_period
 import simpmusic.composeapp.generated.resources.no_data_analytics
+import simpmusic.composeapp.generated.resources.receipt_open
 import simpmusic.composeapp.generated.resources.songs_played
 import simpmusic.composeapp.generated.resources.this_year
 import simpmusic.composeapp.generated.resources.top_song
@@ -238,7 +236,10 @@ fun AnalyticsScreen(
     // The receipt has something to print once the period's top tracks and its totals are both in.
     val receiptReady = uiState.topTracks.data?.isNotEmpty() == true && uiState.stats.data != null
     // Outside the items so a year with no play leaves no section gap behind.
-    val hasListeningYear = uiState.listeningYear.data?.playsByDay?.isNotEmpty() == true
+    val hasListeningYear =
+        uiState.listeningYear.data
+            ?.playsByDay
+            ?.isNotEmpty() == true
     // Held only to decide whether the Wrapped banner has anything to point at. The entry needs
     // this year's own figures to say what is waiting, so there is no cheaper question to ask —
     // and the banner must be absent, not empty, when the year is too thin to fill a reel.
@@ -269,7 +270,11 @@ fun AnalyticsScreen(
     val paletteState = rememberPaletteState()
     var bitmap by remember { mutableStateOf<ImageBitmap?>(null) }
     var paletteGeneratedFor by remember { mutableStateOf<String?>(null) }
-    val topTrackArtwork = uiState.topTracks.data?.firstOrNull()?.second?.thumbnails
+    val topTrackArtwork =
+        uiState.topTracks.data
+            ?.firstOrNull()
+            ?.second
+            ?.thumbnails
     // Keyed on the bitmap ALONE, deliberately — AlbumScreen does the same. Adding the URL as a key
     // looks harmless but it goes null every time the range reloads and then back to the SAME value,
     // which cancels this effect mid-generate. kmpalette holds PaletteResult.Loading while it works
@@ -429,16 +434,26 @@ fun AnalyticsScreen(
                 }
                 item {
                     RecentlyPlayedSection(
-                        uiState, navController, sharedViewModel, selectionState,
-                        playingTrack, onItemMoreClick, CONTENT_INSET,
+                        uiState,
+                        navController,
+                        sharedViewModel,
+                        selectionState,
+                        playingTrack,
+                        onItemMoreClick,
+                        CONTENT_INSET,
                     )
                 }
                 item { TopArtistsSection(uiState, navController, onArtistClick, CONTENT_INSET, false) }
                 item { TopAlbumsSection(uiState, navController, onAlbumClick, CONTENT_INSET, false) }
                 item {
                     TopTracksSection(
-                        uiState, navController, sharedViewModel, selectionState,
-                        playingTrack, onItemMoreClick, CONTENT_INSET,
+                        uiState,
+                        navController,
+                        sharedViewModel,
+                        selectionState,
+                        playingTrack,
+                        onItemMoreClick,
+                        CONTENT_INSET,
                     )
                 }
                 item { MusicRatioSection(uiState, CONTENT_INSET) }
@@ -475,12 +490,22 @@ fun AnalyticsScreen(
                             TopArtistsSection(uiState, navController, onArtistClick, CONTENT_INSET, true)
                             TopAlbumsSection(uiState, navController, onAlbumClick, CONTENT_INSET, true)
                             TopTracksSection(
-                                uiState, navController, sharedViewModel, selectionState,
-                                playingTrack, onItemMoreClick, CONTENT_INSET,
+                                uiState,
+                                navController,
+                                sharedViewModel,
+                                selectionState,
+                                playingTrack,
+                                onItemMoreClick,
+                                CONTENT_INSET,
                             )
                             RecentlyPlayedSection(
-                                uiState, navController, sharedViewModel, selectionState,
-                                playingTrack, onItemMoreClick, CONTENT_INSET,
+                                uiState,
+                                navController,
+                                sharedViewModel,
+                                selectionState,
+                                playingTrack,
+                                onItemMoreClick,
+                                CONTENT_INSET,
                             )
                         }
                         Column(
@@ -500,10 +525,6 @@ fun AnalyticsScreen(
 
             item { EndOfPage() }
         }
-        VerticalScrollBar(
-            scrollState = listState,
-            modifier = Modifier.padding(bottom = DesktopMiniPlayerClearance),
-        )
 
         if (selectionState.isActive) {
             SongSelectionTopAppBar(
@@ -1439,7 +1460,16 @@ private fun TopArtistsSection(
                 LibraryDynamicPlaylistDestination(
                     // The period on screen, not the latest one: the playlist opens its own view
                     // model, which would otherwise start from the present.
-                    type = LibraryDynamicPlaylistType.TopArtists(uiState.periodStart, uiState.periodEnd, uiState.dayRange.takeIf { uiState.customRange == null }).toStringParams(),
+                    type =
+                        LibraryDynamicPlaylistType
+                            .TopArtists(
+                                uiState.periodStart,
+                                uiState.periodEnd,
+                                uiState.dayRange.takeIf {
+                                    uiState.customRange ==
+                                        null
+                                },
+                            ).toStringParams(),
                 ),
             )
         }
@@ -1476,7 +1506,16 @@ private fun TopAlbumsSection(
                 LibraryDynamicPlaylistDestination(
                     // The period on screen, not the latest one: the playlist opens its own view
                     // model, which would otherwise start from the present.
-                    type = LibraryDynamicPlaylistType.TopAlbums(uiState.periodStart, uiState.periodEnd, uiState.dayRange.takeIf { uiState.customRange == null }).toStringParams(),
+                    type =
+                        LibraryDynamicPlaylistType
+                            .TopAlbums(
+                                uiState.periodStart,
+                                uiState.periodEnd,
+                                uiState.dayRange.takeIf {
+                                    uiState.customRange ==
+                                        null
+                                },
+                            ).toStringParams(),
                 ),
             )
         }
@@ -1516,7 +1555,16 @@ private fun TopTracksSection(
                 LibraryDynamicPlaylistDestination(
                     // The period on screen, not the latest one: the playlist opens its own view
                     // model, which would otherwise start from the present.
-                    type = LibraryDynamicPlaylistType.TopTracks(uiState.periodStart, uiState.periodEnd, uiState.dayRange.takeIf { uiState.customRange == null }).toStringParams(),
+                    type =
+                        LibraryDynamicPlaylistType
+                            .TopTracks(
+                                uiState.periodStart,
+                                uiState.periodEnd,
+                                uiState.dayRange.takeIf {
+                                    uiState.customRange ==
+                                        null
+                                },
+                            ).toStringParams(),
                 ),
             )
         }
