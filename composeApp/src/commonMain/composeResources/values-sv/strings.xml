@@ -225,8 +225,8 @@
     <string name="skip_sponsor_part_of_video">Hoppa över sponsrade avsnitt i videon</string>
     <string name="customactivityoncrash_error_activity_error_occurred_explanation">Ett oväntat fel inträffade. Vi beklagar besväret.</string>
     <string name="customactivityoncrash_error_activity_restart_app">Starta om appen</string>
-    <string name="help_build_lyrics_database">Hjälp till att bygga upp SimpMusics låttextdatabas</string>
-    <string name="help_build_lyrics_database_description">Skicka dina sparade låttexter till SimpMusics låttextdatabas</string>
+    <string name="help_build_lyrics_database">Hjälp till att bygga upp Wavens låttextdatabas</string>
+    <string name="help_build_lyrics_database_description">Skicka dina sparade låttexter till Wavens låttextdatabas</string>
     <string name="customactivityoncrash_error_activity_close_app">Stäng appen</string>
     <string name="customactivityoncrash_error_activity_error_details">Information om felet</string>
     <string name="customactivityoncrash_error_activity_error_details_title">Information om felet</string>
@@ -601,14 +601,14 @@
     <string name="contributor_name">Bidragsgivarens namn</string>
     <string name="contributor_email">Bidragsgivarens e-postadress</string>
     <string name="anonymous">Anonym</string>
-    <string name="simpmusic_lyrics">SimpMusic Lyrics</string>
-    <string name="lyrics_provider_simpmusic">Låttexter tillhandahålls av SimpMusic Lyrics</string>
+    <string name="simpmusic_lyrics">Waven Lyrics</string>
+    <string name="lyrics_provider_simpmusic">Låttexter tillhandahålls av Waven Lyrics</string>
     <string name="backup_in_progress">Säkerhetskopiering pågår</string>
     <string name="restore_in_progress">Återställning pågår</string>
     <string name="backup_downloaded">Säkerhetskopiera hämtade data</string>
     <string name="backup_downloaded_description">Säkerhetskopiera data för alla hämtade låtar</string>
     <string name="auto_backup">Automatisk säkerhetskopiering</string>
-    <string name="auto_backup_description">Säkerhetskopiera dina data automatiskt till mappen Downloads/SimpMusic</string>
+    <string name="auto_backup_description">Säkerhetskopiera dina data automatiskt till mappen Downloads</string>
     <string name="backup_frequency">Intervall för säkerhetskopiering</string>
     <string name="daily">Dagligen</string>
     <string name="weekly">Varje vecka</string>
@@ -788,7 +788,7 @@
     <string name="audio_output_hdmi">HDMI</string>
     <string name="import_data">Importera spellistor</string>
     <string name="import_playlists_from_other_apps">Importera spellistor från en annan app</string>
-    <string name="import_data_intro">Du kan importera spellistor som konverterats från Spotify, Apple Music eller en annan YouTube Music-klient, inklusive spellistor och album från en Spotify- eller Apple Music-länk.\nKonverteringsverktyg: https://www.simpmusic.org/tools\nI Waven kan bara spellistfiler i vårt eget format importeras</string>
+    <string name="import_data_intro">Du kan importera spellistor som konverterats från Spotify, Apple Music eller en annan YouTube Music-klient, inklusive spellistor och album från en Spotify- eller Apple Music-länk.\nKonverteringsverktyg: __PLAYLIST_CONVERTER__\nI Waven kan bara spellistfiler i vårt eget format importeras</string>
     <string name="import_reading_file">Läser filen…</string>
     <string name="import_progress_matching">Söker efter låtar på YouTube Music: %1$d av %2$d</string>
     <string name="import_progress_songs">Låtar: %1$d av %2$d</string>
@@ -796,7 +796,7 @@
     <string name="import_result_not_found">%1$d låtar hittades inte på YouTube Music och utelämnades.</string>
     <string name="import_result_skipped">Poster som hoppades över eftersom motsvarande låt saknades i filen: %1$d.</string>
     <string name="import_failed">Importen misslyckades</string>
-    <string name="import_invalid_file">Filen är inte en giltig Waven-importfil. Konvertera först ditt bibliotek på simpmusic.org.</string>
+    <string name="import_invalid_file">Filen är inte en giltig Waven-importfil.</string>
     <string name="analytics">Statistik</string>
     <string name="select_all">Markera alla</string>
     <string name="n_selected">Markerade: %1$d</string>
@@ -951,7 +951,7 @@
     <string name="login_sync_open_settings">Öppna inställningarna</string>
     <string name="login_sync_no_camera">Ingen kamera är tillgänglig för att skanna koden.</string>
     <string name="modified_build_title">Inofficiell app</string>
-    <string name="modified_build_message">Du använder en inofficiell kopia av Waven som har ändrats eller paketerats om av någon annan. Den kan inte användas. Hämta den officiella versionen från simpmusic.org.</string>
+    <string name="modified_build_message">Du använder en inofficiell kopia av Waven som har ändrats eller paketerats om av någon annan. Den kan inte användas. Hämta den officiella versionen från github.com/Ph4nkh/Waven/releases.</string>
     <string name="taste_title">Vilken musiksmak har du?</string>
     <string name="taste_invite">Låt AI analysera vad du har lyssnat på de senaste 12 månaderna och ge dig svaret.</string>
     <string name="taste_loading_title">Analyserar din musiksmak…</string>

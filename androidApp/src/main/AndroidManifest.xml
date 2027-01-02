@@ -58,7 +58,7 @@
         </intent>
     </queries>
     <queries>
-        <package android:name="com.maxrave.simpmusic" />
+        <package android:name="com.ph4nkh.waven" />
     </queries>
     <queries>
         <intent>

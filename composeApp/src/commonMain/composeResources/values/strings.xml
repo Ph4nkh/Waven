@@ -196,7 +196,7 @@
     <string name="no_equalizer">Your device doesn't have equalizer</string>
     <string name="open_system_equalizer">Open system equalizer</string>
     <string name="use_your_system_equalizer">Use your system equalizer</string>
-    <string name="version_format" translatable="false">v%1$s</string>
+    <string name="version_format">v%1$s</string>
     <string name="streaming_data_provider_piped">Streaming data provider (Piped)</string>
     <string name="itag">Itag</string>
     <string name="extract_source">Extract source</string>
@@ -260,7 +260,7 @@
     <string name="sleep_timer_set_error">Please set the correct format time</string>
     <string name="sleep_timer_warning">Remove sleep timer?</string>
     <string name="yes">Yes</string>
-    <string name="notification_channel_name" translatable="false">Waven Playback Notification</string>
+    <string name="notification_channel_name">Waven Playback Notification</string>
     <string name="welcome_back">Welcome back,</string>
     <string name="upload_your_listening_history_to_youtube_music_server_it_will_make_yt_music_recommendation_system_better_working_only_if_logged_in">Upload your listening history to YouTube Music server, it will make YT Music recommendation system better. Working only if logged in</string>
     <string name="send_back_listening_data_to_google">Send back listening data to Google</string>
@@ -326,9 +326,9 @@
     <string name="added_date">Added date</string>
     <string name="credit_app">A simple music app using YouTube Music for backend \n\nWaven is an open source project to stream music from YouTube and YouTube Music without ads and tracking. Waven provides many features:\n\n - Streaming music \n - Synced lyrics\n - Personalize data\n - etc… \n\nWaven is always free and no ads</string>
     <string name="issue_tracker">Issue Tracker</string>
-    <string name="copyright" translatable="false">©2023-%1$s Tuan Minh Nguyen Duc (maxrave-dev)</string>
+    <string name="copyright">©2023-%1$s Tuan Minh Nguyen Duc (maxrave-dev)</string>
     <string name="featured_playlists">Featured Playlists</string>
-    <string name="podcasts" translatable="false">Podcasts</string>
+    <string name="podcasts">Podcasts</string>
     <string name="featured_inArtist">Featured on</string>
     <string name="audio_quality">Audio quality</string>
     <string name="play_video_for_video_track_instead_of_audio_only">Play video for video track instead of audio only</string>
@@ -389,7 +389,7 @@
     <string name="equalizer_per_output">Separate curve for each device</string>
     <string name="equalizer_editing_output">Now editing: %1$s</string>
     <string name="equalizer_output_unknown">Play something to see which device is in use</string>
-    <string name="equalizer_autoeq" translatable="false">AutoEq</string>
+    <string name="equalizer_autoeq">AutoEq</string>
     <string name="equalizer_autoeq_choose">Choose headphone</string>
     <string name="equalizer_autoeq_search">Headphone model</string>
     <string name="equalizer_autoeq_downloading">Downloading the AutoEq profile list…</string>
@@ -518,14 +518,14 @@
     <string name="theme_mode_amoled">AMOLED</string>
     <string name="now_playing_style">Now Playing style</string>
     <string name="now_playing_style_spotify">Classic</string>
-    <string name="now_playing_style_m3_expressive" translatable="false">Material 3 Expressive</string>
-    <string name="now_playing_style_apple_music" translatable="false">Apple Music</string>
-    <string name="now_playing_style_soundcloud" translatable="false">SoundCloud</string>
+    <string name="now_playing_style_m3_expressive">Material 3 Expressive</string>
+    <string name="now_playing_style_apple_music">Apple Music</string>
+    <string name="now_playing_style_soundcloud">SoundCloud</string>
     <string name="ai_translated">AI translated</string>
     <string name="lyrics_style">Lyrics style</string>
     <string name="lyrics_style_classic">Classic</string>
-    <string name="lyrics_style_apple_music" translatable="false">Apple Music</string>
-    <string name="requires_android_12" translatable="false">Android 12+</string>
+    <string name="lyrics_style_apple_music">Apple Music</string>
+    <string name="requires_android_12">Android 12+</string>
     <string name="animated_lyrics_background">Animated lyrics background</string>
     <string name="animated_lyrics_background_description">Artwork flows behind the lyrics</string>
     <string name="lyrics_background_pulse">Pulse to the beat</string>
@@ -537,26 +537,26 @@
     <string name="lyrics_offset_invalid">Enter a whole number of milliseconds</string>
     <string name="lyrics_romanization">Lyrics romanization</string>
     <string name="lyrics_romanization_description">Show lyrics in Latin script for the languages you pick</string>
-    <string name="romanization_japanese" translatable="false">Japanese</string>
-    <string name="romanization_korean" translatable="false">Korean</string>
-    <string name="romanization_chinese" translatable="false">Chinese</string>
-    <string name="romanization_hindi" translatable="false">Hindi</string>
-    <string name="romanization_punjabi" translatable="false">Punjabi</string>
-    <string name="romanization_russian" translatable="false">Russian</string>
-    <string name="romanization_ukrainian" translatable="false">Ukrainian</string>
-    <string name="romanization_serbian" translatable="false">Serbian</string>
-    <string name="romanization_bulgarian" translatable="false">Bulgarian</string>
-    <string name="romanization_belarusian" translatable="false">Belarusian</string>
-    <string name="romanization_kyrgyz" translatable="false">Kyrgyz</string>
-    <string name="romanization_macedonian" translatable="false">Macedonian</string>
-    <string name="romanization_bengali" translatable="false">Bengali</string>
-    <string name="romanization_gujarati" translatable="false">Gujarati</string>
-    <string name="romanization_tamil" translatable="false">Tamil</string>
-    <string name="romanization_telugu" translatable="false">Telugu</string>
-    <string name="romanization_kannada" translatable="false">Kannada</string>
-    <string name="romanization_malayalam" translatable="false">Malayalam</string>
-    <string name="romanization_greek" translatable="false">Greek</string>
-    <string name="romanization_georgian" translatable="false">Georgian</string>
+    <string name="romanization_japanese">Japanese</string>
+    <string name="romanization_korean">Korean</string>
+    <string name="romanization_chinese">Chinese</string>
+    <string name="romanization_hindi">Hindi</string>
+    <string name="romanization_punjabi">Punjabi</string>
+    <string name="romanization_russian">Russian</string>
+    <string name="romanization_ukrainian">Ukrainian</string>
+    <string name="romanization_serbian">Serbian</string>
+    <string name="romanization_bulgarian">Bulgarian</string>
+    <string name="romanization_belarusian">Belarusian</string>
+    <string name="romanization_kyrgyz">Kyrgyz</string>
+    <string name="romanization_macedonian">Macedonian</string>
+    <string name="romanization_bengali">Bengali</string>
+    <string name="romanization_gujarati">Gujarati</string>
+    <string name="romanization_tamil">Tamil</string>
+    <string name="romanization_telugu">Telugu</string>
+    <string name="romanization_kannada">Kannada</string>
+    <string name="romanization_malayalam">Malayalam</string>
+    <string name="romanization_greek">Greek</string>
+    <string name="romanization_georgian">Georgian</string>
     <string name="romanization_japanese_dict_downloading">Downloading the Japanese dictionary…</string>
     <string name="romanization_japanese_dict_ready">Japanese dictionary downloaded</string>
     <string name="romanization_japanese_dict_failed">Couldn't download the Japanese dictionary. Check your connection and select Japanese again to retry.</string>
@@ -646,17 +646,17 @@
     <string name="proxy_username_message">Please enter your Proxy username (optional)</string>
     <string name="proxy_password_message">Please enter your Proxy password (optional)</string>
     <string name="five_seconds">Five seconds</string>
-    <string name="lrclib" translatable="false">LRCLIB</string>
-    <string name="better_lyrics" translatable="false">BetterLyrics</string>
+    <string name="lrclib">LRCLIB</string>
+    <string name="better_lyrics">BetterLyrics</string>
     <string name="lyrics_provider_lrc">Lyrics provided by LRCLIB</string>
-    <string name="lrc_red" translatable="false">lrc.red</string>
-    <string name="kugou" translatable="false">KuGou</string>
-    <string name="netease" translatable="false">NetEase</string>
+    <string name="lrc_red">lrc.red</string>
+    <string name="kugou">KuGou</string>
+    <string name="netease">NetEase</string>
     <string name="lyrics_provided_by">Lyrics provided by %1$s</string>
     <string name="sync_first">Sync this playlist to YouTube Music first</string>
     <string name="endless_queue">Endless queue</string>
     <string name="continue_playing_endless_subtitle">Automatically adds similar songs when the queue ends</string>
-    <string name="lyrics_sync_provider_footer" translatable="false">%1$s • %2$s</string>
+    <string name="lyrics_sync_provider_footer">%1$s • %2$s</string>
     <string name="do_not_show_again">Do not show again</string>
     <string name="auto_check_for_update">Automatic check for update</string>
     <string name="auto_check_for_update_description">Checking for update when you open app</string>
@@ -756,14 +756,14 @@
     <string name="contributor_name">Contributor name</string>
     <string name="contributor_email">Contributor email</string>
     <string name="anonymous">Anonymous</string>
-    <string name="simpmusic_lyrics">SimpMusic Lyrics</string>
-    <string name="lyrics_provider_simpmusic">Lyrics provided by SimpMusic Lyrics</string>
+    <string name="simpmusic_lyrics">Waven Lyrics</string>
+    <string name="lyrics_provider_simpmusic">Lyrics provided by Waven Lyrics</string>
     <string name="backup_in_progress">Backup in progress</string>
     <string name="restore_in_progress">Restore in progress</string>
     <string name="backup_downloaded">Backup downloaded data</string>
     <string name="backup_downloaded_description">Backup all downloaded songs's data</string>
     <string name="auto_backup">Auto backup</string>
-    <string name="auto_backup_description">Automatically backup your data to Downloads/SimpMusic folder</string>
+    <string name="auto_backup_description">Automatically backup your data to Downloads folder</string>
     <string name="backup_frequency">Backup frequency</string>
     <string name="daily">Daily</string>
     <string name="weekly">Weekly</string>
@@ -919,7 +919,7 @@
     <string name="analytics_busiest_hour">Busiest hour</string>
     <string name="analytics_plays_in_hour">Plays in that hour</string>
     <string name="analytics_no_data_period">No listening in this period. Use the arrows to look at another one.</string>
-    <string name="analytics_hour_span" translatable="false">%1$s – %2$s</string>
+    <string name="analytics_hour_span">%1$s – %2$s</string>
     <string name="analytics_songs">Songs</string>
     <string name="analytics_this_period">This period</string>
     <string name="analytics_previous_period">Previous period</string>
@@ -955,7 +955,7 @@
     <string name="recently_played">Recently Played</string>
     <string name="local_tracking_title">Local tracking listening history</string>
     <string name="local_tracking_description">Log your listening history to local database</string>
-    <string name="simpmusic_charts">SimpMusic Charts</string>
+    <string name="simpmusic_charts">Waven Charts</string>
     <string name="crossfading">Crossfading</string>
     <string name="your_320kbps_url">Your 320kbps URL</string>
     <string name="your_320kbps_url_description">Leave empty to auto-choose a working URL from the uptime checker.</string>
@@ -981,7 +981,8 @@
     <string name="audio_output_hdmi">HDMI</string>
     <string name="import_data">Import playlists</string>
     <string name="import_playlists_from_other_apps">Import playlists from another app</string>
-    <string name="import_data_intro">Import brings in playlists converted from Spotify, Apple Music or another YT Music client app, including playlists and albums from a Spotify or Apple Music link.\nConverting tool: https://www.simpmusic.org/tools\nIn Waven, only playlist files in our own format can be imported</string>
+    <string name="playlist_converter_link">Open playlist converter</string>
+    <string name="import_data_intro">Import brings in playlists converted from Spotify, Apple Music or another YT Music client app, including playlists and albums from a Spotify or Apple Music link.\nConverting tool: __PLAYLIST_CONVERTER__\nIn Waven, only playlist files in our own format can be imported</string>
     <string name="import_reading_file">Reading file…</string>
     <string name="import_progress_matching">Finding songs on YouTube Music: %1$d of %2$d</string>
     <string name="import_progress_songs">%1$d of %2$d songs</string>
@@ -989,7 +990,7 @@
     <string name="import_result_not_found">%1$d songs were not found on YouTube Music and were left out.</string>
     <string name="import_result_skipped">%1$d entries were skipped because their song was missing from the file.</string>
     <string name="import_failed">Import failed</string>
-    <string name="import_invalid_file">This file is not a valid Waven import file. Convert your library at simpmusic.org first.</string>
+    <string name="import_invalid_file">This file is not a valid Waven import file.</string>
     <string name="analytics">Analytics</string>
     <string name="select_all">Select all</string>
     <string name="n_selected">%1$d selected</string>
@@ -1022,8 +1023,8 @@
     <string name="lt_credit_protocol">Listen Together protocol by Metrolist</string>
     <string name="lt_credit_compatible">Rooms are compatible with Metrolist clients</string>
     <string name="lt_server">Server</string>
-    <string name="lt_default_server_name" translatable="false">The Meowery</string>
-    <string name="lt_default_server_location" translatable="false">Poland · run by Nyx</string>
+    <string name="lt_default_server_name">The Meowery</string>
+    <string name="lt_default_server_location">Poland · run by Nyx</string>
     <string name="lt_custom_server">Custom server</string>
     <string name="lt_custom_server_desc">Enter your own wss:// address</string>
     <string name="lt_save_server">Save server</string>
@@ -1069,8 +1070,8 @@
     <string name="share_lyrics_background">Background</string>
     <string name="share_lyrics_permission_denied">Storage permission is needed to save the image</string>
     <string name="share_lyrics_no_lyrics">This song has no lyrics to share</string>
-    <string name="wrapped" translatable="false">Wrapped</string>
-    <string name="wrapped_year" translatable="false">Wrapped %1$s</string>
+    <string name="wrapped">Wrapped</string>
+    <string name="wrapped_year">Wrapped %1$s</string>
     <string name="wrapped_tap_to_begin">Tap to begin</string>
     <string name="wrapped_tap_to_continue">Tap to continue</string>
     <string name="wrapped_share">Share</string>
@@ -1429,7 +1430,7 @@
     <string name="ai_apps_cursor">Cursor and others</string>
     <string name="ai_apps_another_computer">Another computer</string>
     <string name="ai_apps_claude_open">Open Claude, then Settings › Developer › Edit Config</string>
-    <string name="ai_apps_claude_paste">Paste this into the file and save it. If other servers are in it already, add only the simpmusic part next to them</string>
+    <string name="ai_apps_claude_paste">Paste this into the file and save it. If other servers are in it already, add only the Waven part next to them</string>
     <string name="ai_apps_claude_restart">Quit Claude and open it again</string>
     <string name="ai_apps_chatgpt_open">Open ChatGPT on this computer, then Settings › MCP servers › Add server</string>
     <string name="ai_apps_chatgpt_paste">Choose STDIO and paste this as the command</string>

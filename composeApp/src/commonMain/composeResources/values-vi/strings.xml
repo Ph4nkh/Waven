@@ -618,14 +618,14 @@
     <string name="contributor_name">Tên người đóng góp</string>
     <string name="contributor_email">Email người đóng góp</string>
     <string name="anonymous">Ẩn danh</string>
-    <string name="simpmusic_lyrics">SimpMusic Lyrics</string>
-    <string name="lyrics_provider_simpmusic">Lời bài hát được cung cấp bởi SimpMusic Lyrics</string>
+    <string name="simpmusic_lyrics">Waven Lyrics</string>
+    <string name="lyrics_provider_simpmusic">Lời bài hát được cung cấp bởi Waven Lyrics</string>
     <string name="backup_in_progress">Đang sao lưu</string>
     <string name="restore_in_progress">Đang tiến hành khôi phục</string>
     <string name="backup_downloaded">Sao lưu dữ liệu đã tải xuống</string>
     <string name="backup_downloaded_description">Sao lưu tất cả các bài hát đã tải xuống</string>
     <string name="auto_backup">Tự động sao lưu</string>
-    <string name="auto_backup_description">Tự động sao lưu dữ liệu vào thư mục Downloads/SimpMusic</string>
+    <string name="auto_backup_description">Tự động sao lưu dữ liệu vào thư mục Downloads</string>
     <string name="backup_frequency">Tần suất sao lưu</string>
     <string name="daily">Hàng ngày</string>
     <string name="weekly">Hàng tuần</string>
@@ -816,7 +816,7 @@
     <string name="recently_played">Nghe gần đây</string>
     <string name="local_tracking_title">Theo dõi lịch sử nghe cục bộ</string>
     <string name="local_tracking_description">Ghi lại lịch sử nghe nhạc vào cơ sở dữ liệu cục bộ</string>
-    <string name="simpmusic_charts">SimpMusic Charts</string>
+    <string name="simpmusic_charts">Waven Charts</string>
     <string name="crossfading">Đang chuyển bài mượt mà</string>
     <string name="your_320kbps_url">Đường dẫn link 320kbps của bạn</string>
     <string name="your_320kbps_url_description">Để trống để tự động chọn một URL hoạt động từ hệ thống kiểm tra.</string>
@@ -842,7 +842,7 @@
     <string name="audio_output_hdmi">HDMI</string>
     <string name="import_data">Nhập danh sách phát</string>
     <string name="import_playlists_from_other_apps">Nhập danh sách phát từ ứng dụng khác</string>
-    <string name="import_data_intro">Tính năng nhập sẽ thêm các danh sách phát đã chuyển đổi từ Spotify, Apple Music hoặc một ứng dụng YT Music khác, kể cả danh sách phát và album từ liên kết Spotify hoặc Apple Music.\nCông cụ chuyển đổi: https://www.simpmusic.org/tools\nSimpMusic chỉ nhập được các tệp danh sách phát theo định dạng riêng của chúng tôi</string>
+    <string name="import_data_intro">Tính năng nhập sẽ thêm các danh sách phát đã chuyển đổi từ Spotify, Apple Music hoặc một ứng dụng YT Music khác, kể cả danh sách phát và album từ liên kết Spotify hoặc Apple Music.\nCông cụ chuyển đổi: __PLAYLIST_CONVERTER__\nWaven chỉ nhập được các tệp danh sách phát theo định dạng riêng của chúng tôi</string>
     <string name="import_reading_file">Đang đọc tệp…</string>
     <string name="import_progress_matching">Đang tìm bài hát trên YouTube Music: %1$d / %2$d</string>
     <string name="import_progress_songs">%1$d / %2$d bài hát</string>
@@ -850,7 +850,7 @@
     <string name="import_result_not_found">Không tìm thấy %1$d bài hát trên YouTube Music nên đã bỏ qua.</string>
     <string name="import_result_skipped">%1$d mục đã bị bỏ qua do thiếu bài hát tương ứng trong tệp.</string>
     <string name="import_failed">Nhập dữ liệu thất bại</string>
-    <string name="import_invalid_file">Tệp này không phải là tệp nhập Waven hợp lệ. Hãy chuyển đổi thư viện của bạn tại simpmusic.org trước.</string>
+    <string name="import_invalid_file">Tệp này không phải là tệp nhập Waven hợp lệ.</string>
     <string name="analytics">Thống kê</string>
     <string name="select_all">Chọn tất cả</string>
     <string name="n_selected">Đã chọn %1$d</string>
@@ -1005,7 +1005,7 @@
     <string name="login_sync_open_settings">Mở cài đặt</string>
     <string name="login_sync_no_camera">Không có camera nào để quét mã.</string>
     <string name="modified_build_title">Ứng dụng không chính thức</string>
-    <string name="modified_build_message">Bạn đang dùng một bản Waven không chính thức do người khác chỉnh sửa hoặc đóng gói lại. Bản này không thể sử dụng. Hãy tải bản chính thức tại simpmusic.org.</string>
+    <string name="modified_build_message">Bạn đang dùng một bản Waven không chính thức do người khác chỉnh sửa hoặc đóng gói lại. Bản này không thể sử dụng. Hãy tải bản chính thức tại github.com/Ph4nkh/Waven/releases.</string>
     <string name="taste_title">Gu nhạc của bạn là gì?</string>
     <string name="taste_invite">Để AI đọc 12 tháng nghe nhạc gần nhất của bạn và nói cho bạn biết.</string>
     <string name="taste_loading_title">Đang đọc gu nhạc của bạn…</string>

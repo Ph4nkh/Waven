@@ -29,7 +29,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.maxrave.simpmusic"
+        applicationId = "com.ph4nkh.waven"
         minSdk = 26
         targetSdk = 36
         versionCode =

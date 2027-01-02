@@ -613,14 +613,14 @@
     <string name="contributor_name">اسم المساهم</string>
     <string name="contributor_email">بريد المساهم الإلكتروني</string>
     <string name="anonymous">مجهول</string>
-    <string name="simpmusic_lyrics">SimpMusic Lyrics</string>
-    <string name="lyrics_provider_simpmusic">الكلمات مقدمة من SimpMusic Lyrics</string>
+    <string name="simpmusic_lyrics">Waven Lyrics</string>
+    <string name="lyrics_provider_simpmusic">الكلمات مقدمة من Waven Lyrics</string>
     <string name="backup_in_progress">جارٍ النسخ الاحتياطي</string>
     <string name="restore_in_progress">جارٍ الاستعادة</string>
     <string name="backup_downloaded">نسخ البيانات المنزّلة احتياطيًا</string>
     <string name="backup_downloaded_description">نسخ بيانات جميع الأغاني المنزّلة احتياطيًا</string>
     <string name="auto_backup">النسخ الاحتياطي التلقائي</string>
-    <string name="auto_backup_description">نسخ بياناتك احتياطيًا تلقائيًا إلى مجلد Downloads/SimpMusic</string>
+    <string name="auto_backup_description">نسخ بياناتك احتياطيًا تلقائيًا إلى مجلد Downloads</string>
     <string name="backup_frequency">تكرار النسخ الاحتياطي</string>
     <string name="daily">يوميًا</string>
     <string name="weekly">أسبوعيًا</string>
@@ -800,7 +800,7 @@
     <string name="audio_output_hdmi">HDMI</string>
     <string name="import_data">استيراد قوائم التشغيل</string>
     <string name="import_playlists_from_other_apps">استيراد قوائم التشغيل من تطبيق آخر</string>
-    <string name="import_data_intro">يجلب الاستيراد قوائم التشغيل المحوّلة من Spotify أو Apple Music أو تطبيق عميل آخر لـ YT Music، بما في ذلك قوائم التشغيل والألبومات من رابط Spotify أو Apple Music.\nأداة التحويل: https://www.simpmusic.org/tools\nفي Waven، يمكن استيراد ملفات قوائم التشغيل بتنسيقنا الخاص فقط</string>
+    <string name="import_data_intro">يجلب الاستيراد قوائم التشغيل المحوّلة من Spotify أو Apple Music أو تطبيق عميل آخر لـ YT Music، بما في ذلك قوائم التشغيل والألبومات من رابط Spotify أو Apple Music.\nأداة التحويل: __PLAYLIST_CONVERTER__\nفي Waven، يمكن استيراد ملفات قوائم التشغيل بتنسيقنا الخاص فقط</string>
     <string name="import_reading_file">جارٍ قراءة الملف…</string>
     <string name="import_progress_matching">جارٍ البحث عن الأغاني على YouTube Music: %1$d من %2$d</string>
     <string name="import_progress_songs">%1$d من %2$d أغنية</string>
@@ -808,7 +808,7 @@
     <string name="import_result_not_found">لم يُعثر على %1$d أغنية على YouTube Music فتم استبعادها.</string>
     <string name="import_result_skipped">تم تخطي %1$d إدخال لأن أغنيتها غير موجودة في الملف.</string>
     <string name="import_failed">فشل الاستيراد</string>
-    <string name="import_invalid_file">هذا الملف ليس ملف استيراد Waven صالح. حول مكتبتك علي simpmusic.org أولا.</string>
+    <string name="import_invalid_file">هذا الملف ليس ملف استيراد Waven صالح.</string>
     <string name="analytics">الإحصاءات</string>
     <string name="select_all">تحديد الكل</string>
     <string name="n_selected">تم تحديد %1$d</string>
@@ -963,7 +963,7 @@
     <string name="login_sync_open_settings">فتح الإعدادات</string>
     <string name="login_sync_no_camera">لا تتوفر كاميرا لمسح الرمز.</string>
     <string name="modified_build_title">تطبيق غير رسمي</string>
-    <string name="modified_build_message">أنت تستخدم نسخة غير رسمية من Waven عدّلها أو أعاد تجميعها شخص آخر. لا يمكن استخدامها. نزّل الإصدار الرسمي من simpmusic.org.</string>
+    <string name="modified_build_message">أنت تستخدم نسخة غير رسمية من Waven عدّلها أو أعاد تجميعها شخص آخر. لا يمكن استخدامها. نزّل الإصدار الرسمي من github.com/Ph4nkh/Waven/releases.</string>
     <string name="taste_title">ما ذوقك الموسيقي؟</string>
     <string name="taste_invite">دع الذكاء الاصطناعي يقرأ استماعك في آخر 12 شهرًا ويخبرك.</string>
     <string name="taste_loading_title">جارٍ قراءة ذوقك الموسيقي…</string>

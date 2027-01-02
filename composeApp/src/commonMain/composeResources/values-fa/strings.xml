@@ -620,7 +620,7 @@
     <string name="backup_downloaded">پشتیبان‌گیری از داده‌های دانلودشده</string>
     <string name="backup_downloaded_description">پشتیبان‌گیری از داده‌های همهٔ آهنگ‌های دانلودشده</string>
     <string name="auto_backup">پشتیبان‌گیری خودکار</string>
-    <string name="auto_backup_description">پشتیبان‌گیری خودکار از داده‌های شما در پوشهٔ Downloads/SimpMusic</string>
+    <string name="auto_backup_description">پشتیبان‌گیری خودکار از داده‌های شما در پوشهٔ Downloads</string>
     <string name="backup_frequency">دفعات پشتیبان‌گیری</string>
     <string name="daily">روزانه</string>
     <string name="weekly">هفتگی</string>
@@ -800,7 +800,7 @@
     <string name="audio_output_hdmi">HDMI</string>
     <string name="import_data">وارد کردن لیست‌های پخش</string>
     <string name="import_playlists_from_other_apps">وارد کردن لیست‌های پخش از برنامهٔ دیگر</string>
-    <string name="import_data_intro">درون‌ریزی فهرست‌های پخشی را می‌آورد که از Spotify، Apple Music یا یک برنامه کلاینت دیگر YT Music تبدیل شده‌اند، از جمله فهرست‌های پخش و آلبوم‌ها از پیوند Spotify یا Apple Music.\nابزار تبدیل: https://www.simpmusic.org/tools\nدر Waven فقط فایل‌های فهرست پخش با قالب خودمان قابل درون‌ریزی هستند</string>
+    <string name="import_data_intro">درون‌ریزی فهرست‌های پخشی را می‌آورد که از Spotify، Apple Music یا یک برنامه کلاینت دیگر YT Music تبدیل شده‌اند، از جمله فهرست‌های پخش و آلبوم‌ها از پیوند Spotify یا Apple Music.\nابزار تبدیل: __PLAYLIST_CONVERTER__\nدر Waven فقط فایل‌های فهرست پخش با قالب خودمان قابل درون‌ریزی هستند</string>
     <string name="import_reading_file">در حال خواندن فایل…</string>
     <string name="import_progress_matching">جستجوی آهنگ‌ها در YouTube Music: %1$d از %2$d</string>
     <string name="import_progress_songs">%1$d از %2$d آهنگ</string>
@@ -808,7 +808,7 @@
     <string name="import_result_not_found">%1$d آهنگ در YouTube Music پیدا نشد و کنار گذاشته شد.</string>
     <string name="import_result_skipped">%1$d مورد رد شد چون آهنگشان در فایل نبود.</string>
     <string name="import_failed">وارد کردن ناموفق بود</string>
-    <string name="import_invalid_file">این فایل، فایل واردکردنی معتبر Waven نیست. ابتدا کتابخانهٔ خود را در simpmusic.org تبدیل کنید.</string>
+    <string name="import_invalid_file">این فایل، فایل واردکردنی معتبر Waven نیست.</string>
     <string name="analytics">آمار</string>
     <string name="select_all">انتخاب همه</string>
     <string name="n_selected">%1$d انتخاب شد</string>
@@ -962,7 +962,7 @@
     <string name="login_sync_open_settings">باز کردن تنظیمات</string>
     <string name="login_sync_no_camera">دوربینی برای اسکن کد در دسترس نیست.</string>
     <string name="modified_build_title">برنامهٔ غیررسمی</string>
-    <string name="modified_build_message">شما از نسخهٔ غیررسمی Waven استفاده می‌کنید که شخص دیگری آن را تغییر داده یا دوباره بسته‌بندی کرده است. قابل استفاده نیست. نسخهٔ رسمی را از simpmusic.org دانلود کنید.</string>
+    <string name="modified_build_message">شما از نسخهٔ غیررسمی Waven استفاده می‌کنید که شخص دیگری آن را تغییر داده یا دوباره بسته‌بندی کرده است. قابل استفاده نیست. نسخهٔ رسمی را از github.com/Ph4nkh/Waven/releases دانلود کنید.</string>
     <string name="taste_title">سلیقهٔ موسیقی شما چیست؟</string>
     <string name="taste_invite">بگذارید هوش مصنوعی ۱۲ ماه گذشتهٔ شنیدن شما را بخواند و به شما بگوید.</string>
     <string name="taste_loading_title">در حال خواندن سلیقهٔ موسیقی شما…</string>

@@ -235,6 +235,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import simpmusic.composeapp.generated.resources.playlist_converter_link
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.about_us
 import simpmusic.composeapp.generated.resources.accounts
@@ -2936,8 +2937,8 @@ fun SettingScreen(
                 SettingGroup(
                     title = stringResource(Res.string.backup),
                     footer = {
-                        val beforeUrl = stringResource(Res.string.import_data_intro).substringBefore("https://www.simpmusic.org/tools")
-                        val afterUrl = stringResource(Res.string.import_data_intro).substringAfter("https://www.simpmusic.org/tools")
+                        val beforeUrl = stringResource(Res.string.import_data_intro).substringBefore("__PLAYLIST_CONVERTER__")
+                        val afterUrl = stringResource(Res.string.import_data_intro).substringAfter("__PLAYLIST_CONVERTER__")
                         Text(
                             buildAnnotatedString {
                                 append(beforeUrl)
@@ -2947,7 +2948,7 @@ fun SettingScreen(
                                         TextLinkStyles(style = SpanStyle(color = MaterialTheme.colorScheme.primary)),
                                     ),
                                 ) {
-                                    append("https://www.simpmusic.org/tools")
+                                    append(stringResource(Res.string.playlist_converter_link))
                                 }
                                 append(afterUrl)
                             },

@@ -599,7 +599,7 @@
     <string name="contributor_email">Email kontributor</string>
     <string name="anonymous">Anonim</string>
     <string name="simpmusic_lyrics">Lirik Waven</string>
-    <string name="lyrics_provider_simpmusic">Lirik disediakan oleh SimpMusic Lyrics</string>
+    <string name="lyrics_provider_simpmusic">Lirik disediakan oleh Waven Lyrics</string>
     <string name="backup_in_progress">Pencadangan sedang berlangsung</string>
     <string name="restore_in_progress">Pemulihan sedang berlangsung</string>
     <string name="backup_downloaded">Cadangkan data yang diunduh</string>
@@ -785,7 +785,7 @@
     <string name="audio_output_hdmi">HDMI</string>
     <string name="import_data">Impor daftar putar</string>
     <string name="import_playlists_from_other_apps">Impor daftar putar dari aplikasi lain</string>
-    <string name="import_data_intro">Impor memasukkan playlist yang dikonversi dari Spotify, Apple Music, atau aplikasi klien YT Music lain, termasuk playlist dan album dari tautan Spotify atau Apple Music.\nAlat konversi: https://www.simpmusic.org/tools\nDi Waven, hanya file playlist dalam format kami sendiri yang bisa diimpor</string>
+    <string name="import_data_intro">Impor memasukkan playlist yang dikonversi dari Spotify, Apple Music, atau aplikasi klien YT Music lain, termasuk playlist dan album dari tautan Spotify atau Apple Music.\nAlat konversi: __PLAYLIST_CONVERTER__\nDi Waven, hanya file playlist dalam format kami sendiri yang bisa diimpor</string>
     <string name="import_reading_file">Membaca file…</string>
     <string name="import_progress_matching">Mencari lagu di YouTube Music: %1$d dari %2$d</string>
     <string name="import_progress_songs">%1$d dari %2$d lagu</string>
@@ -793,7 +793,7 @@
     <string name="import_result_not_found">%1$d lagu tidak ditemukan di YouTube Music dan dilewati.</string>
     <string name="import_result_skipped">%1$d entri dilewati karena lagunya tidak ada di file.</string>
     <string name="import_failed">Impor gagal</string>
-    <string name="import_invalid_file">File ini bukan file impor Waven yang valid. Konversikan pustaka Anda di simpmusic.org terlebih dahulu.</string>
+    <string name="import_invalid_file">File ini bukan file impor Waven yang valid.</string>
     <string name="analytics">Analitik</string>
     <string name="select_all">Pilih semua</string>
     <string name="n_selected">%1$d dipilih</string>
@@ -948,7 +948,7 @@
     <string name="login_sync_open_settings">Buka pengaturan</string>
     <string name="login_sync_no_camera">Tidak ada kamera untuk memindai kode.</string>
     <string name="modified_build_title">Aplikasi tidak resmi</string>
-    <string name="modified_build_message">Anda memakai salinan Waven tidak resmi yang telah diubah atau dikemas ulang oleh orang lain. Salinan ini tidak dapat digunakan. Unduh versi resmi dari simpmusic.org.</string>
+    <string name="modified_build_message">Anda memakai salinan Waven tidak resmi yang telah diubah atau dikemas ulang oleh orang lain. Salinan ini tidak dapat digunakan. Unduh versi resmi dari github.com/Ph4nkh/Waven/releases.</string>
     <string name="taste_title">Bagaimana selera musik Anda?</string>
     <string name="taste_invite">Biarkan AI membaca riwayat mendengarkan Anda selama 12 bulan terakhir dan memberi tahu Anda.</string>
     <string name="taste_loading_title">Membaca selera musik Anda…</string>

@@ -102,6 +102,7 @@ import com.maxrave.domain.utils.toTrack
 import com.maxrave.ktorext.network.AppNetwork
 import com.maxrave.logger.LogLevel
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.WavenBuildIdentity
 import com.maxrave.simpmusic.Platform
 import com.maxrave.simpmusic.expect.currentAppIcon
 import com.maxrave.simpmusic.expect.getDownloadFolderPath
@@ -1846,27 +1847,12 @@ class SharedViewModel(
             }
     }
 
-    /**
-     * [signingCerts]: SHA-256 hex of each certificate this APK is signed with. A failed fetch leaves
-     * the app usable — it plays offline, and an unknown answer must not lock out our own users.
-     */
+    /** Checks the installed package and its signing certificate against Waven's release identity. */
     fun checkOfficialBuild(
         packageName: String,
         signingCerts: List<String>,
     ) {
-        if (packageName !in Config.OFFICIAL_PACKAGE_NAMES) {
-            _isOfficialBuild.value = false
-            return
-        }
-        viewModelScope.launch {
-            updateRepository.getFdroidSigningKeys().collect { response ->
-                val keys = response.data
-                // No certificate read at all is an unknown answer, and unknown never blocks.
-                if (response is Resource.Success && keys != null && signingCerts.isNotEmpty() && keys.none { it in signingCerts }) {
-                    _isOfficialBuild.value = false
-                }
-            }
-        }
+        _isOfficialBuild.value = WavenBuildIdentity.isVerified(packageName, signingCerts)
     }
 
     fun stopPlayer() {

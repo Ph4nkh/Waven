@@ -221,7 +221,7 @@
     <string name="save">Saxla</string>
     <string name="crop_cover">Üz qabığını kəs</string>
     <string name="saved">Saxlanıldı</string>
-    <string name="sponsor_block_intro">SponsorBlock YouTube videolarının yorucu hissələrini ötürmək üçün toplu mənbə sistemidir.\nƏtraflı məlumat: https://sponsor.ajay.app/\nSimpMusic-də SponsorBlock ancaq cihaz onlayndısa əlçatandır</string>
+    <string name="sponsor_block_intro">SponsorBlock YouTube videolarının yorucu hissələrini ötürmək üçün toplu mənbə sistemidir.\nƏtraflı məlumat: https://sponsor.ajay.app/\nWaven-də SponsorBlock ancaq cihaz onlayndısa əlçatandır</string>
     <string name="skip_sponsor_part_of_video">Videonun sponsor hissəsini ötür</string>
     <string name="customactivityoncrash_error_activity_error_occurred_explanation">Gözlənilməz xəta baş verdi. Narahatçılıq üçün üzr istəyirik.</string>
     <string name="customactivityoncrash_error_activity_restart_app">Tətbiqi yenidən başlat</string>
@@ -601,14 +601,14 @@
     <string name="contributor_name">Töhfəçinin adı</string>
     <string name="contributor_email">Töhfəçinin e-poçtu</string>
     <string name="anonymous">Anonim</string>
-    <string name="simpmusic_lyrics">SimpMusic Lyrics</string>
-    <string name="lyrics_provider_simpmusic">Lirika SimpMusic Lyrics tərəfindən təmin edilib</string>
+    <string name="simpmusic_lyrics">Waven Lyrics</string>
+    <string name="lyrics_provider_simpmusic">Lirika Waven Lyrics tərəfindən təmin edilib</string>
     <string name="backup_in_progress">Ehtiyat nüsxə çıxarılır</string>
     <string name="restore_in_progress">Bərpa edilir</string>
     <string name="backup_downloaded">Yüklənmiş məlumatların ehtiyat nüsxəsi</string>
     <string name="backup_downloaded_description">Bütün yüklənmiş mahnıların məlumatlarının ehtiyat nüsxəsini çıxarır</string>
     <string name="auto_backup">Avtomatik ehtiyat nüsxə</string>
-    <string name="auto_backup_description">Məlumatlarının ehtiyat nüsxəsini avtomatik olaraq Downloads/SimpMusic qovluğuna çıxarır</string>
+    <string name="auto_backup_description">Məlumatlarının ehtiyat nüsxəsini avtomatik olaraq Downloads qovluğuna çıxarır</string>
     <string name="backup_frequency">Ehtiyat nüsxə tezliyi</string>
     <string name="daily">Gündəlik</string>
     <string name="weekly">Həftəlik</string>
@@ -788,7 +788,7 @@
     <string name="audio_output_hdmi">HDMI</string>
     <string name="import_data">Pleylistləri idxal et</string>
     <string name="import_playlists_from_other_apps">Başqa tətbiqdən pleylistləri idxal et</string>
-    <string name="import_data_intro">İdxal Spotify, Apple Music və ya başqa YT Music müştəri tətbiqindən çevrilmiş pleylistləri, o cümlədən Spotify və ya Apple Music linkindən pleylist və albomları gətirir.\nÇevirmə aləti: https://www.simpmusic.org/tools\nSimpMusic-də yalnız öz formatımızda olan pleylist faylları idxal edilə bilər</string>
+    <string name="import_data_intro">İdxal Spotify, Apple Music və ya başqa YT Music müştəri tətbiqindən çevrilmiş pleylistləri, o cümlədən Spotify və ya Apple Music linkindən pleylist və albomları gətirir.\nÇevirmə aləti: __PLAYLIST_CONVERTER__\nWaven-də yalnız öz formatımızda olan pleylist faylları idxal edilə bilər</string>
     <string name="import_reading_file">Fayl oxunur…</string>
     <string name="import_progress_matching">YouTube Music-də mahnılar axtarılır: %2$d mahnıdan %1$d</string>
     <string name="import_progress_songs">%2$d mahnıdan %1$d</string>
@@ -796,7 +796,7 @@
     <string name="import_result_not_found">%1$d mahnı YouTube Music-də tapılmadı və çıxarıldı.</string>
     <string name="import_result_skipped">Mahnısı faylda olmadığı üçün %1$d qeyd keçildi.</string>
     <string name="import_failed">İdxal alınmadı</string>
-    <string name="import_invalid_file">Bu fayl etibarlı Waven idxal faylı deyil. Əvvəlcə kitabxananı simpmusic.org-da çevir.</string>
+    <string name="import_invalid_file">Bu fayl etibarlı Waven idxal faylı deyil.</string>
     <string name="analytics">Analitika</string>
     <string name="select_all">Hamısını seç</string>
     <string name="n_selected">%1$d seçildi</string>
@@ -951,7 +951,7 @@
     <string name="login_sync_open_settings">Tənzimləmələri aç</string>
     <string name="login_sync_no_camera">Kodu skan etmək üçün kamera yoxdur.</string>
     <string name="modified_build_title">Qeyri-rəsmi tətbiq</string>
-    <string name="modified_build_message">Başqası tərəfindən dəyişdirilmiş və ya yenidən paketlənmiş qeyri-rəsmi Waven nüsxəsindən istifadə edirsən. Ondan istifadə etmək olmaz. Rəsmi versiyanı simpmusic.org-dan yüklə.</string>
+    <string name="modified_build_message">Başqası tərəfindən dəyişdirilmiş və ya yenidən paketlənmiş qeyri-rəsmi Waven nüsxəsindən istifadə edirsən. Ondan istifadə etmək olmaz. Rəsmi versiyanı github.com/Ph4nkh/Waven/releases-dan yüklə.</string>
     <string name="taste_title">Musiqi zövqün necədir?</string>
     <string name="taste_invite">Qoy süni intellekt son 12 ayda dinlədiklərini oxuyub sənə desin.</string>
     <string name="taste_loading_title">Musiqi zövqün oxunur…</string>

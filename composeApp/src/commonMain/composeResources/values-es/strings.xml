@@ -601,8 +601,8 @@
     <string name="contributor_name">Nombre del contribuidor</string>
     <string name="contributor_email">Correo del contribuidor</string>
     <string name="anonymous">Anónimo</string>
-    <string name="simpmusic_lyrics">SimpMusic Lyrics</string>
-    <string name="lyrics_provider_simpmusic">Letras proporcionadas por SimpMusic Lyrics</string>
+    <string name="simpmusic_lyrics">Waven Lyrics</string>
+    <string name="lyrics_provider_simpmusic">Letras proporcionadas por Waven Lyrics</string>
     <string name="backup_in_progress">Copia de seguridad en curso</string>
     <string name="restore_in_progress">Restauración en curso</string>
     <string name="backup_downloaded">Respaldar datos descargados</string>
@@ -788,7 +788,7 @@
     <string name="audio_output_hdmi">HDMI</string>
     <string name="import_data">Importar listas de reproducción</string>
     <string name="import_playlists_from_other_apps">Importar listas de reproducción desde otra aplicación</string>
-    <string name="import_data_intro">La importación trae listas de reproducción convertidas desde Spotify, Apple Music u otra aplicación cliente de YT Music, incluidas listas y álbumes de un enlace de Spotify o Apple Music.\nHerramienta de conversión: https://www.simpmusic.org/tools\nEn Waven solo se pueden importar archivos de listas de reproducción en nuestro propio formato</string>
+    <string name="import_data_intro">La importación trae listas de reproducción convertidas desde Spotify, Apple Music u otra aplicación cliente de YT Music, incluidas listas y álbumes de un enlace de Spotify o Apple Music.\nHerramienta de conversión: __PLAYLIST_CONVERTER__\nEn Waven solo se pueden importar archivos de listas de reproducción en nuestro propio formato</string>
     <string name="import_reading_file">Leyendo archivo…</string>
     <string name="import_progress_matching">Buscando canciones en YouTube Music: %1$d de %2$d</string>
     <string name="import_progress_songs">%1$d de %2$d canciones</string>
@@ -796,7 +796,7 @@
     <string name="import_result_not_found">No se encontraron %1$d canciones en YouTube Music y se omitieron.</string>
     <string name="import_result_skipped">Se omitieron %1$d entradas porque su canción no estaba en el archivo.</string>
     <string name="import_failed">Error en la importación</string>
-    <string name="import_invalid_file">Este archivo no es un archivo de importación válido de Waven. Convierte tu biblioteca en simpmusic.org primero.</string>
+    <string name="import_invalid_file">Este archivo no es un archivo de importación válido de Waven.</string>
     <string name="analytics">Analíticas</string>
     <string name="select_all">Seleccionar todo</string>
     <string name="n_selected">%1$d seleccionados</string>
@@ -951,7 +951,7 @@
     <string name="login_sync_open_settings">Abrir configuración</string>
     <string name="login_sync_no_camera">No hay cámara disponible para escanear el código.</string>
     <string name="modified_build_title">Aplicación no oficial</string>
-    <string name="modified_build_message">Estás usando una copia no oficial de Waven que fue modificada o reempaquetada por otra persona. No se puede utilizar. Descargue la versión oficial de simpmusic.org.</string>
+    <string name="modified_build_message">Estás usando una copia no oficial de Waven que fue modificada o reempaquetada por otra persona. No se puede utilizar. Descargue la versión oficial de github.com/Ph4nkh/Waven/releases.</string>
     <string name="taste_title">¿Cuál es tu gusto musical?</string>
     <string name="taste_invite">Deja que IA lea los últimos 12 meses de tu escucha y te cuente.</string>
     <string name="taste_loading_title">Leyendo tus gustos…</string>

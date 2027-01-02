@@ -602,13 +602,13 @@
     <string name="contributor_email">E-mail do colaborador</string>
     <string name="anonymous">Anônimo</string>
     <string name="simpmusic_lyrics">Waven Letras</string>
-    <string name="lyrics_provider_simpmusic">Lyrics provided by SimpMusic Lyrics</string>
+    <string name="lyrics_provider_simpmusic">Lyrics provided by Waven Lyrics</string>
     <string name="backup_in_progress">Recuperação Em Progresso</string>
     <string name="restore_in_progress">Restauração Em Progresso</string>
     <string name="backup_downloaded">Recuperação dos dados baixados</string>
     <string name="backup_downloaded_description">Faça backup de todos os dados das músicas baixadas</string>
     <string name="auto_backup">Backup automático</string>
-    <string name="auto_backup_description">Backup automático dos seus dados para a pasta Downloads/SimpMusic</string>
+    <string name="auto_backup_description">Backup automático dos seus dados para a pasta Downloads</string>
     <string name="backup_frequency">Frequência de backup</string>
     <string name="daily">Diariamente</string>
     <string name="weekly">Semanalmente</string>
@@ -788,7 +788,7 @@
     <string name="audio_output_hdmi">HDMI</string>
     <string name="import_data">Importar listas de reprodução</string>
     <string name="import_playlists_from_other_apps">Importar listas de reprodução de outra app</string>
-    <string name="import_data_intro">A importação traz listas de reprodução convertidas a partir do Spotify, Apple Music ou outra aplicação cliente do YT Music, incluindo listas de reprodução e álbuns a partir de uma ligação do Spotify ou Apple Music.\nFerramenta de conversão: https://www.simpmusic.org/tools\nNo Waven, só podem ser importados ficheiros de listas de reprodução no nosso próprio formato</string>
+    <string name="import_data_intro">A importação traz listas de reprodução convertidas a partir do Spotify, Apple Music ou outra aplicação cliente do YT Music, incluindo listas de reprodução e álbuns a partir de uma ligação do Spotify ou Apple Music.\nFerramenta de conversão: __PLAYLIST_CONVERTER__\nNo Waven, só podem ser importados ficheiros de listas de reprodução no nosso próprio formato</string>
     <string name="import_reading_file">A ler o ficheiro…</string>
     <string name="import_progress_matching">A procurar músicas no YouTube Music: %1$d de %2$d</string>
     <string name="import_progress_songs">%1$d de %2$d músicas</string>
@@ -796,7 +796,7 @@
     <string name="import_result_not_found">%1$d músicas não foram encontradas no YouTube Music e foram excluídas.</string>
     <string name="import_result_skipped">Foram ignoradas %1$d entradas porque a música não estava no ficheiro.</string>
     <string name="import_failed">A importação falhou</string>
-    <string name="import_invalid_file">Este ficheiro não é um ficheiro de importação válido da Waven. Converta primeiro a sua biblioteca em simpmusic.org.</string>
+    <string name="import_invalid_file">Este ficheiro não é um ficheiro de importação válido da Waven.</string>
     <string name="analytics">Estatísticas</string>
     <string name="select_all">Selecionar tudo</string>
     <string name="n_selected">%1$d selecionados</string>
@@ -951,7 +951,7 @@
     <string name="login_sync_open_settings">Abrir definições</string>
     <string name="login_sync_no_camera">Não há nenhuma câmara disponível para ler o código.</string>
     <string name="modified_build_title">App não oficial</string>
-    <string name="modified_build_message">Está a usar uma cópia não oficial da Waven que foi modificada ou reempacotada por outra pessoa. Não pode ser usada. Transfira a versão oficial em simpmusic.org.</string>
+    <string name="modified_build_message">Está a usar uma cópia não oficial da Waven que foi modificada ou reempacotada por outra pessoa. Não pode ser usada. Transfira a versão oficial em github.com/Ph4nkh/Waven/releases.</string>
     <string name="taste_title">Qual é o seu gosto musical?</string>
     <string name="taste_invite">Deixe a IA ler os últimos 12 meses do que ouviu e dizer-lhe.</string>
     <string name="taste_loading_title">A ler o seu gosto musical…</string>

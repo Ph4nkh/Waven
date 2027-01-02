@@ -602,7 +602,7 @@
     <string name="contributor_email">E-mail del collaboratore</string>
     <string name="anonymous">Anonimo</string>
     <string name="simpmusic_lyrics">Testi di Waven</string>
-    <string name="lyrics_provider_simpmusic">Testi forniti da SimpMusic Lyrics</string>
+    <string name="lyrics_provider_simpmusic">Testi forniti da Waven Lyrics</string>
     <string name="backup_in_progress">Duplicazione in corso</string>
     <string name="restore_in_progress">Ripristino in corso</string>
     <string name="backup_downloaded">Copia dei dati scaricati</string>
@@ -788,7 +788,7 @@
     <string name="audio_output_hdmi">HDMI</string>
     <string name="import_data">Importa playlist</string>
     <string name="import_playlists_from_other_apps">Importa playlist da un'altra app</string>
-    <string name="import_data_intro">Importa le playlist convertite da Spotify, Apple Music o da un'altra app client YT Music, comprese playlist e album da un link di Spotify o Apple Music.\nStrumento di conversione: https://www.simpmusic.org/tools\nIn Waven si possono importare solo file di playlist nel nostro formato</string>
+    <string name="import_data_intro">Importa le playlist convertite da Spotify, Apple Music o da un'altra app client YT Music, comprese playlist e album da un link di Spotify o Apple Music.\nStrumento di conversione: __PLAYLIST_CONVERTER__\nIn Waven si possono importare solo file di playlist nel nostro formato</string>
     <string name="import_reading_file">Lettura del file in corso...</string>
     <string name="import_progress_matching">Ricerca dei brani su YouTube Music: %1$d su %2$d</string>
     <string name="import_progress_songs">%1$d su %2$d brani</string>
@@ -796,7 +796,7 @@
     <string name="import_result_not_found">%1$d brani non sono stati trovati su YouTube Music e sono stati esclusi.</string>
     <string name="import_result_skipped">%1$d voci sono state saltate perché la loro canzone mancava dal file.</string>
     <string name="import_failed">Importo fallito</string>
-    <string name="import_invalid_file">Questo documento non è un file di importazione Waven valido. Converti prima la tua libreria su simpmusic.org.</string>
+    <string name="import_invalid_file">Questo documento non è un file di importazione Waven valido.</string>
     <string name="analytics">Statistiche</string>
     <string name="select_all">Seleziona tutto</string>
     <string name="n_selected">%1$d selezionati</string>
@@ -951,7 +951,7 @@
     <string name="login_sync_open_settings">Apri impostazioni</string>
     <string name="login_sync_no_camera">Non è disponibile alcuna fotocamera per eseguire la scansione del codice.</string>
     <string name="modified_build_title">Applicazione non ufficiale</string>
-    <string name="modified_build_message">Stai usando una copia non ufficiale di Waven che è stata modificata o riconfezionata da qualcun altro. Non è utilizzabile. Scarica la versione ufficiale da simpmusic.org.</string>
+    <string name="modified_build_message">Stai usando una copia non ufficiale di Waven che è stata modificata o riconfezionata da qualcun altro. Non è utilizzabile. Scarica la versione ufficiale da github.com/Ph4nkh/Waven/releases.</string>
     <string name="taste_title">Qual è il tuo gusto musicale?</string>
     <string name="taste_invite">Lascia che l'IA legga gli ultimi 12 mesi del tuo ascolto e ti dica.</string>
     <string name="taste_loading_title">Lettura dei tuoi gusti musicali…</string>

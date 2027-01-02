@@ -601,14 +601,14 @@
     <string name="contributor_name">Naam bijdrager</string>
     <string name="contributor_email">E-mail bijdrager</string>
     <string name="anonymous">Anoniem</string>
-    <string name="simpmusic_lyrics">SimpMusic Lyrics</string>
-    <string name="lyrics_provider_simpmusic">Songteksten van SimpMusic Lyrics</string>
+    <string name="simpmusic_lyrics">Waven Lyrics</string>
+    <string name="lyrics_provider_simpmusic">Songteksten van Waven Lyrics</string>
     <string name="backup_in_progress">Back-up bezig</string>
     <string name="restore_in_progress">Herstel bezig</string>
     <string name="backup_downloaded">Back-up van gedownloade gegevens</string>
     <string name="backup_downloaded_description">Back-up van de gegevens van alle gedownloade nummers</string>
     <string name="auto_backup">Automatische back-up</string>
-    <string name="auto_backup_description">Maakt automatisch een back-up van je gegevens in de map Downloads/SimpMusic</string>
+    <string name="auto_backup_description">Maakt automatisch een back-up van je gegevens in de map Downloads</string>
     <string name="backup_frequency">Back-upfrequentie</string>
     <string name="daily">Dagelijks</string>
     <string name="weekly">Wekelijks</string>
@@ -788,7 +788,7 @@
     <string name="audio_output_hdmi">HDMI</string>
     <string name="import_data">Afspeellijsten importeren</string>
     <string name="import_playlists_from_other_apps">Afspeellijsten importeren uit een andere app</string>
-    <string name="import_data_intro">Importeren haalt afspeellijsten binnen die zijn geconverteerd vanuit Spotify, Apple Music of een andere YT Music-client, inclusief afspeellijsten en albums via een Spotify- of Apple Music-link.\nConversietool: https://www.simpmusic.org/tools\nIn Waven kunnen alleen afspeellijstbestanden in ons eigen formaat worden geïmporteerd</string>
+    <string name="import_data_intro">Importeren haalt afspeellijsten binnen die zijn geconverteerd vanuit Spotify, Apple Music of een andere YT Music-client, inclusief afspeellijsten en albums via een Spotify- of Apple Music-link.\nConversietool: __PLAYLIST_CONVERTER__\nIn Waven kunnen alleen afspeellijstbestanden in ons eigen formaat worden geïmporteerd</string>
     <string name="import_reading_file">Bestand lezen…</string>
     <string name="import_progress_matching">Nummers zoeken op YouTube Music: %1$d van %2$d</string>
     <string name="import_progress_songs">%1$d van %2$d nummers</string>
@@ -796,7 +796,7 @@
     <string name="import_result_not_found">%1$d nummers zijn niet gevonden op YouTube Music en zijn weggelaten.</string>
     <string name="import_result_skipped">%1$d items overgeslagen omdat hun nummer in het bestand ontbrak.</string>
     <string name="import_failed">Importeren mislukt</string>
-    <string name="import_invalid_file">Dit is geen geldig Waven-importbestand. Converteer je bibliotheek eerst op simpmusic.org.</string>
+    <string name="import_invalid_file">Dit is geen geldig Waven-importbestand.</string>
     <string name="analytics">Statistieken</string>
     <string name="select_all">Alles selecteren</string>
     <string name="n_selected">%1$d geselecteerd</string>
@@ -951,7 +951,7 @@
     <string name="login_sync_open_settings">Instellingen openen</string>
     <string name="login_sync_no_camera">Er is geen camera beschikbaar om de code te scannen.</string>
     <string name="modified_build_title">Niet-officiële app</string>
-    <string name="modified_build_message">Je gebruikt een niet-officiële kopie van Waven die door iemand anders is aangepast of opnieuw verpakt. Deze kan niet worden gebruikt. Download de officiële versie van simpmusic.org.</string>
+    <string name="modified_build_message">Je gebruikt een niet-officiële kopie van Waven die door iemand anders is aangepast of opnieuw verpakt. Deze kan niet worden gebruikt. Download de officiële versie van github.com/Ph4nkh/Waven/releases.</string>
     <string name="taste_title">Wat is je muzieksmaak?</string>
     <string name="taste_invite">Laat AI je luistergedrag van de afgelopen 12 maanden lezen en het je vertellen.</string>
     <string name="taste_loading_title">Je muzieksmaak lezen…</string>

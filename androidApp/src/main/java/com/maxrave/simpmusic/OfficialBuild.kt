@@ -25,7 +25,7 @@ import android.content.pm.Signature
 import android.os.Build
 import java.security.MessageDigest
 
-/** SHA-256 hex of each certificate this APK is signed with — the form F-Droid pins as AllowedAPKSigningKeys. */
+/** SHA-256 hex of each certificate that signs this installed APK. */
 fun Context.signingCertSha256(): List<String> {
     val signatures: Array<Signature>? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {

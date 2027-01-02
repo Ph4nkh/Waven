@@ -675,7 +675,7 @@
     <string name="lastfm_paste_callback_title">Did not come back automatically?</string>
     <string name="lastfm_paste_callback_hint">Paste the link your browser was redirected to</string>
     <string name="lastfm_paste_callback_confirm">Nastavi with this link</string>
-    <string name="discord_login_step_1">Otvori Discord i dopusti SimpMusicu da prikazuje što slušaš.</string>
+    <string name="discord_login_step_1">Otvori Discord i dopusti Wavenu da prikazuje što slušaš.</string>
     <string name="discord_login_step_2">Waven će se sam ponovno otvoriti kad to dopustiš.</string>
     <string name="discord_open_authorize_page">Otvori Discord</string>
     <string name="discord_login_failed">Prijava na Discord nije uspjela. Pokušaj ponovno.</string>
@@ -791,7 +791,7 @@
     <string name="audio_output_hdmi">HDMI</string>
     <string name="import_data">Import playlists</string>
     <string name="import_playlists_from_other_apps">Import playlists from another app</string>
-    <string name="import_data_intro">Uvoz donosi popise za reprodukciju pretvorene iz Spotifyja, Apple Musica ili druge YT Music klijentske aplikacije, uključujući popise i albume s poveznice na Spotify ili Apple Music.\nAlat za pretvorbu: https://www.simpmusic.org/tools\nU Waven se mogu uvesti samo datoteke popisa za reprodukciju u našem vlastitom formatu</string>
+    <string name="import_data_intro">Uvoz donosi popise za reprodukciju pretvorene iz Spotifyja, Apple Musica ili druge YT Music klijentske aplikacije, uključujući popise i albume s poveznice na Spotify ili Apple Music.\nAlat za pretvorbu: __PLAYLIST_CONVERTER__\nU Waven se mogu uvesti samo datoteke popisa za reprodukciju u našem vlastitom formatu</string>
     <string name="import_reading_file">Reading file…</string>
     <string name="import_progress_matching">Traženje pjesama na YouTube Musicu: %1$d od %2$d</string>
     <string name="import_progress_songs">%1$d of %2$d songs</string>
@@ -799,7 +799,7 @@
     <string name="import_result_not_found">%1$d pjesama nije pronađeno na YouTube Musicu pa su izostavljene.</string>
     <string name="import_result_skipped">%1$d entries were skipped because their song was missing from the file.</string>
     <string name="import_failed">Import failed</string>
-    <string name="import_invalid_file">This file is not a valid Waven import file. Convert your library at simpmusic.org first.</string>
+    <string name="import_invalid_file">This file is not a valid Waven import file.</string>
     <string name="analytics">Analytics</string>
     <string name="select_all">Select all</string>
     <string name="n_selected">%1$d selected</string>
@@ -855,7 +855,7 @@
     <string name="lt_room_code_incomplete">Unesi kôd sobe, %1$d slova i brojki</string>
     <string name="lt_show_qr">Prikaži QR kôd</string>
     <string name="lt_qr_title">Skeniraj za pridruživanje</string>
-    <string name="lt_qr_desc">Skeniraj ga u SimpMusicu ili aplikacijom kamere na telefonu na kojem je instaliran Waven. Svi moraju biti na istom poslužitelju.</string>
+    <string name="lt_qr_desc">Skeniraj ga u Wavenu ili aplikacijom kamere na telefonu na kojem je instaliran Waven. Svi moraju biti na istom poslužitelju.</string>
     <string name="lt_scan_qr">Skeniraj QR kôd</string>
     <string name="lt_scan_qr_image">Pročitaj QR kôd sa slike</string>
     <string name="lt_scan_hint">Usmjeri kameru prema QR kôdu sobe</string>
@@ -954,7 +954,7 @@
     <string name="login_sync_open_settings">Otvori postavke</string>
     <string name="login_sync_no_camera">Nema dostupne kamere za skeniranje kôda.</string>
     <string name="modified_build_title">Neslužbena aplikacija</string>
-    <string name="modified_build_message">Koristiš neslužbenu kopiju SimpMusica koju je netko drugi izmijenio ili ponovno zapakirao. Ne može se koristiti. Preuzmi službenu verziju sa simpmusic.org.</string>
+    <string name="modified_build_message">Koristiš neslužbenu kopiju Wavena koju je netko drugi izmijenio ili ponovno zapakirao. Ne može se koristiti. Preuzmi službenu verziju sa github.com/Ph4nkh/Waven/releases.</string>
     <string name="taste_title">Kakav je tvoj glazbeni ukus?</string>
     <string name="taste_invite">Neka umjetna inteligencija pročita tvoje slušanje u zadnjih 12 mjeseci i kaže ti.</string>
     <string name="taste_loading_title">Čitam tvoj glazbeni ukus…</string>
@@ -970,7 +970,7 @@
     <string name="taste_regenerate">Ponovno stvori</string>
     <string name="taste_share_title">Podijeli svoj glazbeni ukus</string>
     <string name="taste_card_title">Moj glazbeni ukus</string>
-    <string name="taste_card_subtitle">12 mjeseci na SimpMusicu</string>
+    <string name="taste_card_subtitle">12 mjeseci na Wavenu</string>
     <string name="receipt_open">Račun slušanja</string>
     <string name="receipt_share_title">Podijeli svoj račun</string>
     <string name="receipt_order">Narudžba br. %1$s za %2$s</string>
@@ -1056,7 +1056,7 @@
     <string name="recognize_listening">Slušanje…</string>
     <string name="recognize_listening_hint">Drži telefon blizu glazbe</string>
     <string name="recognize_identifying">Prepoznavanje…</string>
-    <string name="recognize_find">Pronađi u SimpMusicu</string>
+    <string name="recognize_find">Pronađi u Wavenu</string>
     <string name="recognize_listen_again">Slušaj ponovno</string>
     <string name="recognize_no_match">Nije pronađeno podudaranje</string>
     <string name="recognize_no_match_hint">Pokušaj ponovno bliže glazbi</string>

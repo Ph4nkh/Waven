@@ -601,14 +601,14 @@
     <string name="contributor_name">योगदानकर्ता नाम</string>
     <string name="contributor_email">योगदानकर्ता ईमेल</string>
     <string name="anonymous">अनाम</string>
-    <string name="simpmusic_lyrics">गीत SimpMusic Lyrics द्वारा प्रदान किए गए</string>
+    <string name="simpmusic_lyrics">गीत Waven Lyrics द्वारा प्रदान किए गए</string>
     <string name="lyrics_provider_simpmusic">गीत के बोल सिम्पम्यूज़िक लिरिक्स द्वारा प्रदान किए गए</string>
     <string name="backup_in_progress">बैकप चल रहा है</string>
     <string name="restore_in_progress">पुनर्स्थापना प्रगति पर है</string>
     <string name="backup_downloaded">डाउनलोड किए गए डेटा का बैकअप लें</string>
     <string name="backup_downloaded_description">सभी डाउनलोड किए गए गानों के डेटा का बैकअप लें</string>
     <string name="auto_backup">ऑटो बैकअप</string>
-    <string name="auto_backup_description">अपना डेटा Downloads/SimpMusic फ़ोल्डर में अपने-आप बैकअप करें</string>
+    <string name="auto_backup_description">अपना डेटा Downloads फ़ोल्डर में अपने-आप बैकअप करें</string>
     <string name="backup_frequency">बैकअप की आवृत्ति</string>
     <string name="daily">रोज़</string>
     <string name="weekly">साप्ताहिक</string>
@@ -788,7 +788,7 @@
     <string name="audio_output_hdmi">HDMI</string>
     <string name="import_data">प्लेलिस्ट इम्पोर्ट करें</string>
     <string name="import_playlists_from_other_apps">किसी दूसरे ऐप से प्लेलिस्ट इम्पोर्ट करें</string>
-    <string name="import_data_intro">इम्पोर्ट से Spotify, Apple Music या किसी दूसरे YT Music क्लाइंट ऐप से बदली गई प्लेलिस्ट आती हैं, जिनमें Spotify या Apple Music लिंक से प्लेलिस्ट और एल्बम भी शामिल हैं।\nबदलने का टूल: https://www.simpmusic.org/tools\nSimpMusic में सिर्फ़ हमारे अपने फ़ॉर्मैट की प्लेलिस्ट फ़ाइलें इम्पोर्ट की जा सकती हैं</string>
+    <string name="import_data_intro">इम्पोर्ट से Spotify, Apple Music या किसी दूसरे YT Music क्लाइंट ऐप से बदली गई प्लेलिस्ट आती हैं, जिनमें Spotify या Apple Music लिंक से प्लेलिस्ट और एल्बम भी शामिल हैं।\nबदलने का टूल: __PLAYLIST_CONVERTER__\nWaven में सिर्फ़ हमारे अपने फ़ॉर्मैट की प्लेलिस्ट फ़ाइलें इम्पोर्ट की जा सकती हैं</string>
     <string name="import_reading_file">फ़ाइल पढ़ी जा रही है…</string>
     <string name="import_progress_matching">YouTube Music पर गाने खोजे जा रहे हैं: %2$d में से %1$d</string>
     <string name="import_progress_songs">%2$d में से %1$d गाने</string>
@@ -796,7 +796,7 @@
     <string name="import_result_not_found">%1$d गाने YouTube Music पर नहीं मिले और छोड़ दिए गए।</string>
     <string name="import_result_skipped">%1$d प्रविष्टियाँ छोड़ी गईं क्योंकि उनका गाना फ़ाइल में नहीं था।</string>
     <string name="import_failed">इम्पोर्ट विफल रहा</string>
-    <string name="import_invalid_file">यह फ़ाइल मान्य Waven इम्पोर्ट फ़ाइल नहीं है। पहले simpmusic.org पर अपनी लाइब्रेरी कन्वर्ट करें।</string>
+    <string name="import_invalid_file">यह फ़ाइल मान्य Waven इम्पोर्ट फ़ाइल नहीं है। पहले.</string>
     <string name="analytics">आँकड़े</string>
     <string name="select_all">सभी चुनें</string>
     <string name="n_selected">%1$d चुने गए</string>
@@ -950,7 +950,7 @@
     <string name="login_sync_open_settings">सेटिंग्स खोलें</string>
     <string name="login_sync_no_camera">कोड स्कैन करने के लिए कोई कैमरा उपलब्ध नहीं है।</string>
     <string name="modified_build_title">अनौपचारिक ऐप</string>
-    <string name="modified_build_message">आप Waven की एक अनौपचारिक कॉपी इस्तेमाल कर रहे हैं जिसे किसी और ने बदला या दोबारा पैक किया है। इसका इस्तेमाल नहीं किया जा सकता। आधिकारिक संस्करण simpmusic.org से डाउनलोड करें।</string>
+    <string name="modified_build_message">आप Waven की एक अनौपचारिक कॉपी इस्तेमाल कर रहे हैं जिसे किसी और ने बदला या दोबारा पैक किया है। इसका इस्तेमाल नहीं किया जा सकता। आधिकारिक संस्करण github.com/Ph4nkh/Waven/releases से डाउनलोड करें।</string>
     <string name="taste_title">आपका संगीत का स्वाद कैसा है?</string>
     <string name="taste_invite">AI को आपके पिछले 12 महीनों की सुनवाई पढ़कर बताने दें।</string>
     <string name="taste_loading_title">आपका संगीत स्वाद पढ़ा जा रहा है…</string>

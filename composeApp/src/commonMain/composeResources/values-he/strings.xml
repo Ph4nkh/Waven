@@ -607,7 +607,7 @@ Waven תמיד בחינם וללא פרסומות \n\nנבנה ב-❤️ מאת 
     <string name="contributor_email">אימייל התורם</string>
     <string name="anonymous">אנונימי</string>
     <string name="simpmusic_lyrics">מילים של Waven</string>
-    <string name="lyrics_provider_simpmusic">מילים מסופקות על ידי SimpMusic Lyrics</string>
+    <string name="lyrics_provider_simpmusic">מילים מסופקות על ידי Waven Lyrics</string>
     <string name="backup_in_progress">גיבוי בתהליך</string>
     <string name="restore_in_progress">שחזור בתהליך</string>
     <string name="backup_downloaded">גבה מידע שהורד</string>
@@ -793,7 +793,7 @@ Waven תמיד בחינם וללא פרסומות \n\nנבנה ב-❤️ מאת 
     <string name="audio_output_hdmi">HDMI</string>
     <string name="import_data">יבא פלייליסטים</string>
     <string name="import_playlists_from_other_apps">יבא פלייליסטים מאפליקציה אחרת</string>
-    <string name="import_data_intro">ייבוא מביא פלייליסטים שהומרו מ-Spotify, מ-Apple Music או מאפליקציית לקוח אחרת של YT Music, כולל פלייליסטים ואלבומים מקישור של Spotify או Apple Music.\nכלי המרה: https://www.simpmusic.org/tools\nב-Waven ניתן לייבא רק קובצי פלייליסטים בפורמט שלנו</string>
+    <string name="import_data_intro">ייבוא מביא פלייליסטים שהומרו מ-Spotify, מ-Apple Music או מאפליקציית לקוח אחרת של YT Music, כולל פלייליסטים ואלבומים מקישור של Spotify או Apple Music.\nכלי המרה: __PLAYLIST_CONVERTER__\nב-Waven ניתן לייבא רק קובצי פלייליסטים בפורמט שלנו</string>
     <string name="import_reading_file">קורא קובץ…</string>
     <string name="import_progress_matching">מחפש שירים ב-YouTube Music: %1$d מתוך %2$d</string>
     <string name="import_progress_songs">%1$d מתוך %2$d שירים</string>
@@ -956,7 +956,7 @@ Waven תמיד בחינם וללא פרסומות \n\nנבנה ב-❤️ מאת 
     <string name="login_sync_open_settings">פתח הגדרות</string>
     <string name="login_sync_no_camera">אין מצלמה זמינה לסריקת הקוד.</string>
     <string name="modified_build_title">אפליקציה לא רשמית</string>
-    <string name="modified_build_message">אתה משתמש בעותק לא רשמי של Waven ששונה או נארז מחדש על ידי מישהו אחר. לא ניתן להשתמש בו. הורד את הגרסה הרשמית מהאתר simpmusic.org.</string>
+    <string name="modified_build_message">אתה משתמש בעותק לא רשמי של Waven ששונה או נארז מחדש על ידי מישהו אחר. לא ניתן להשתמש בו. הורד את הגרסה הרשמית מהאתר github.com/Ph4nkh/Waven/releases.</string>
     <string name="taste_title">מהו טעם המוזיקה שלך?</string>
     <string name="taste_invite">תן לבינה מלאכותית לקרוא את 12 החודשים האחרונים של ההאזנות שלך ולספר לך.</string>
     <string name="taste_loading_title">קורא את טעם המוזיקה שלך…</string>

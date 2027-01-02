@@ -601,14 +601,14 @@
     <string name="contributor_name">Nom de contribuïdor</string>
     <string name="contributor_email">Email de contribuïdor</string>
     <string name="anonymous">Anònim</string>
-    <string name="simpmusic_lyrics">SimpMusic Lyrics</string>
-    <string name="lyrics_provider_simpmusic">Lletra de cançó proporcionada per SimpMusic Lyrics</string>
+    <string name="simpmusic_lyrics">Waven Lyrics</string>
+    <string name="lyrics_provider_simpmusic">Lletra de cançó proporcionada per Waven Lyrics</string>
     <string name="backup_in_progress">Còpia de seguretat en progrés</string>
     <string name="restore_in_progress">Restauració en progrés</string>
     <string name="backup_downloaded">Fer una còpia de seguretat de les dades descarregades</string>
     <string name="backup_downloaded_description">Fer una còpia de seguretat de les dades de les cançons descarregades</string>
     <string name="auto_backup">Còpia de seguretat automàtica</string>
-    <string name="auto_backup_description">Fer una còpia de seguretat de les dades automàticament a la carpeta Downloads/SimpMusic</string>
+    <string name="auto_backup_description">Fer una còpia de seguretat de les dades automàticament a la carpeta Downloads</string>
     <string name="backup_frequency">Freqüència de la còpia de seguretat</string>
     <string name="daily">Diàriament</string>
     <string name="weekly">Setmanalment</string>
@@ -788,7 +788,7 @@
     <string name="audio_output_hdmi">HDMI</string>
     <string name="import_data">Importa llistes de reproducció</string>
     <string name="import_playlists_from_other_apps">Importa llistes de reproducció d'una altra aplicació</string>
-    <string name="import_data_intro">La importació afegeix llistes de reproducció convertides des de Spotify, Apple Music o una altra aplicació client de YT Music, incloses llistes i àlbums des d'un enllaç de Spotify o Apple Music.\nEina de conversió: https://www.simpmusic.org/tools\nA Waven només es poden importar fitxers de llistes de reproducció en el nostre propi format</string>
+    <string name="import_data_intro">La importació afegeix llistes de reproducció convertides des de Spotify, Apple Music o una altra aplicació client de YT Music, incloses llistes i àlbums des d'un enllaç de Spotify o Apple Music.\nEina de conversió: __PLAYLIST_CONVERTER__\nA Waven només es poden importar fitxers de llistes de reproducció en el nostre propi format</string>
     <string name="import_reading_file">S'està llegint el fitxer…</string>
     <string name="import_progress_matching">Cercant cançons a YouTube Music: %1$d de %2$d</string>
     <string name="import_progress_songs">%1$d de %2$d cançons</string>
@@ -796,7 +796,7 @@
     <string name="import_result_not_found">No s'han trobat %1$d cançons a YouTube Music i s'han omès.</string>
     <string name="import_result_skipped">S'han omès %1$d entrades perquè la cançó no era al fitxer.</string>
     <string name="import_failed">La importació ha fallat</string>
-    <string name="import_invalid_file">Aquest fitxer no és un fitxer d'importació vàlid de Waven. Converteixi primer la biblioteca a simpmusic.org.</string>
+    <string name="import_invalid_file">Aquest fitxer no és un fitxer d'importació vàlid de Waven.</string>
     <string name="analytics">Estadístiques</string>
     <string name="select_all">Selecciona-ho tot</string>
     <string name="n_selected">%1$d seleccionats</string>
@@ -951,7 +951,7 @@
     <string name="login_sync_open_settings">Obre la configuració</string>
     <string name="login_sync_no_camera">No hi ha cap càmera disponible per escanejar el codi.</string>
     <string name="modified_build_title">Aplicació no oficial</string>
-    <string name="modified_build_message">Està utilitzant una còpia no oficial de Waven que algú altre ha modificat o reempaquetat. No es pot utilitzar. Baixi la versió oficial des de simpmusic.org.</string>
+    <string name="modified_build_message">Està utilitzant una còpia no oficial de Waven que algú altre ha modificat o reempaquetat. No es pot utilitzar. Baixi la versió oficial des de github.com/Ph4nkh/Waven/releases.</string>
     <string name="taste_title">Quin és el seu gust musical?</string>
     <string name="taste_invite">Deixi que la IA llegeixi els últims 12 mesos del que ha escoltat i li ho expliqui.</string>
     <string name="taste_loading_title">S'està llegint el seu gust musical…</string>

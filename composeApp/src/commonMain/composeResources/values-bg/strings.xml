@@ -601,14 +601,14 @@
     <string name="contributor_name">Име на сътрудника</string>
     <string name="contributor_email">Имейл на сътрудника</string>
     <string name="anonymous">Анонимен</string>
-    <string name="simpmusic_lyrics">SimpMusic Lyrics</string>
-    <string name="lyrics_provider_simpmusic">Текст от SimpMusic Lyrics</string>
+    <string name="simpmusic_lyrics">Waven Lyrics</string>
+    <string name="lyrics_provider_simpmusic">Текст от Waven Lyrics</string>
     <string name="backup_in_progress">Създаване на резервно копие</string>
     <string name="restore_in_progress">Възстановяване</string>
     <string name="backup_downloaded">Резервно копие на изтеглените данни</string>
     <string name="backup_downloaded_description">Резервно копие на данните на всички изтеглени песни</string>
     <string name="auto_backup">Автоматично резервно копие</string>
-    <string name="auto_backup_description">Автоматично прави резервно копие на данните ти в папка Downloads/SimpMusic</string>
+    <string name="auto_backup_description">Автоматично прави резервно копие на данните ти в папка Downloads</string>
     <string name="backup_frequency">Честота на резервните копия</string>
     <string name="daily">Ежедневно</string>
     <string name="weekly">Ежеседмично</string>
@@ -788,7 +788,7 @@
     <string name="audio_output_hdmi">HDMI</string>
     <string name="import_data">Импортиране на плейлисти</string>
     <string name="import_playlists_from_other_apps">Импортирай плейлисти от друго приложение</string>
-    <string name="import_data_intro">Импортирането добавя плейлисти, преобразувани от Spotify, Apple Music или друго клиентско приложение за YT Music, включително плейлисти и албуми от връзка към Spotify или Apple Music.\nИнструмент за преобразуване: https://www.simpmusic.org/tools\nВ Waven могат да се импортират само файлове с плейлисти в нашия собствен формат</string>
+    <string name="import_data_intro">Импортирането добавя плейлисти, преобразувани от Spotify, Apple Music или друго клиентско приложение за YT Music, включително плейлисти и албуми от връзка към Spotify или Apple Music.\nИнструмент за преобразуване: __PLAYLIST_CONVERTER__\nВ Waven могат да се импортират само файлове с плейлисти в нашия собствен формат</string>
     <string name="import_reading_file">Четене на файла…</string>
     <string name="import_progress_matching">Търсене на песни в YouTube Music: %1$d от %2$d</string>
     <string name="import_progress_songs">%1$d от %2$d песни</string>
@@ -796,7 +796,7 @@
     <string name="import_result_not_found">%1$d песни не бяха намерени в YouTube Music и са пропуснати.</string>
     <string name="import_result_skipped">%1$d записа са пропуснати, защото песента им липсва във файла.</string>
     <string name="import_failed">Импортирането не успя</string>
-    <string name="import_invalid_file">Този файл не е валиден файл за импортиране в Waven. Първо преобразувай библиотеката си на simpmusic.org.</string>
+    <string name="import_invalid_file">Този файл не е валиден файл за импортиране в Waven.</string>
     <string name="analytics">Статистика</string>
     <string name="select_all">Избери всички</string>
     <string name="n_selected">%1$d избрани</string>
@@ -951,7 +951,7 @@
     <string name="login_sync_open_settings">Отвори настройките</string>
     <string name="login_sync_no_camera">Няма налична камера за сканиране на кода.</string>
     <string name="modified_build_title">Неофициално приложение</string>
-    <string name="modified_build_message">Използваш неофициално копие на Waven, променено или препакетирано от някой друг. То не може да се използва. Изтегли официалната версия от simpmusic.org.</string>
+    <string name="modified_build_message">Използваш неофициално копие на Waven, променено или препакетирано от някой друг. То не може да се използва. Изтегли официалната версия от github.com/Ph4nkh/Waven/releases.</string>
     <string name="taste_title">Какъв е музикалният ти вкус?</string>
     <string name="taste_invite">Нека ИИ прочете слушането ти за последните 12 месеца и ти каже.</string>
     <string name="taste_loading_title">Разчитане на музикалния ти вкус…</string>

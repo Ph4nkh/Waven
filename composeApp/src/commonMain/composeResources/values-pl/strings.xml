@@ -794,7 +794,7 @@
     <string name="audio_output_hdmi">HDMI</string>
     <string name="import_data">Importuj playlisty</string>
     <string name="import_playlists_from_other_apps">Importuj playlisty z innej aplikacji</string>
-    <string name="import_data_intro">Import wprowadza playlisty skonwertowane ze Spotify, Apple Music lub innego klienta YT Music, w tym playlisty i albumy z linku do Spotify lub Apple Music.\nNarzędzie do konwersji: https://www.simpmusic.org/tools\nW Waven można importować tylko pliki playlist w naszym własnym formacie</string>
+    <string name="import_data_intro">Import wprowadza playlisty skonwertowane ze Spotify, Apple Music lub innego klienta YT Music, w tym playlisty i albumy z linku do Spotify lub Apple Music.\nNarzędzie do konwersji: __PLAYLIST_CONVERTER__\nW Waven można importować tylko pliki playlist w naszym własnym formacie</string>
     <string name="import_reading_file">Odczytywanie pliku...</string>
     <string name="import_progress_matching">Wyszukiwanie utworów w YouTube Music: %1$d z %2$d</string>
     <string name="import_progress_songs">​%1$d z %2$d utworów</string>
@@ -802,7 +802,7 @@
     <string name="import_result_not_found">Nie znaleziono %1$d utworów w YouTube Music, więc zostały pominięte.</string>
     <string name="import_result_skipped">%1$d pozycje zostały pominięte, ponieważ w pliku brakowało odpowiadającego im utworu.</string>
     <string name="import_failed">Import nie powiódł się</string>
-    <string name="import_invalid_file">Ten plik nie jest prawidłowym plikiem importu Waven. Najpierw skonwertuj swoją bibliotekę na simpmusic.org.</string>
+    <string name="import_invalid_file">Ten plik nie jest prawidłowym plikiem importu Waven.</string>
     <string name="analytics">​Analityka</string>
     <string name="select_all">Zaznacz wszystko</string>
     <string name="n_selected">Zaznaczono: %1$d</string>
@@ -957,7 +957,7 @@
     <string name="login_sync_open_settings">Otwórz ustawienia</string>
     <string name="login_sync_no_camera">Brak dostępnego aparatu do zeskanowania kodu.</string>
     <string name="modified_build_title">Nieoficjalna aplikacja</string>
-    <string name="modified_build_message">Używasz nieoficjalnej kopii Waven, która została zmodyfikowana lub przepakowana przez kogoś innego. Nie można jej używać. Pobierz oficjalną wersję ze strony simpmusic.org.</string>
+    <string name="modified_build_message">Używasz nieoficjalnej kopii Waven, która została zmodyfikowana lub przepakowana przez kogoś innego. Nie można jej używać. Pobierz oficjalną wersję ze strony github.com/Ph4nkh/Waven/releases.</string>
     <string name="taste_title">Jaki jest Twój gust muzyczny?</string>
     <string name="taste_invite">Pozwól sztucznej inteligencji przeanalizować Twoje odsłuchy z ostatnich 12 miesięcy i przedstawić Ci wyniki.</string>
     <string name="taste_loading_title">Odczytywanie Twojego gustu muzycznego...</string>

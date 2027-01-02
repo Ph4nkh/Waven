@@ -608,13 +608,13 @@
     <string name="contributor_email">Електронна пошта учасника</string>
     <string name="anonymous">Анонімно</string>
     <string name="simpmusic_lyrics">Тексти пісень Waven</string>
-    <string name="lyrics_provider_simpmusic">Тексти пісень надано SimpMusic Lyrics</string>
+    <string name="lyrics_provider_simpmusic">Тексти пісень надано Waven Lyrics</string>
     <string name="backup_in_progress">Виконується резервне копіювання</string>
     <string name="restore_in_progress">Виконується відновлення</string>
     <string name="backup_downloaded">Резервне копіювання завантажених даних</string>
     <string name="backup_downloaded_description">Резервне копіювання всіх завантажених даних композицій</string>
     <string name="auto_backup">Автоматичне резервне копіювання</string>
-    <string name="auto_backup_description">Автоматичне резервне копіювання даних у папку Downloads/SimpMusic</string>
+    <string name="auto_backup_description">Автоматичне резервне копіювання даних у папку Downloads</string>
     <string name="backup_frequency">Частота резервного копіювання</string>
     <string name="daily">Щодня</string>
     <string name="weekly">Щотижня</string>
@@ -794,7 +794,7 @@
     <string name="audio_output_hdmi">HDMI</string>
     <string name="import_data">Імпорт плейлиста</string>
     <string name="import_playlists_from_other_apps">Імпортувати плейлісти з іншого додатка</string>
-    <string name="import_data_intro">Функція імпорту додає плейлисти, конвертовані зі Spotify, Apple Music або іншого клієнта YT Music, зокрема плейлисти й альбоми за посиланням Spotify чи Apple Music.\nІнструмент для конвертації: https://www.simpmusic.org/tools\nУ Waven можна імпортувати лише файли плейлистів у нашому власному форматі</string>
+    <string name="import_data_intro">Функція імпорту додає плейлисти, конвертовані зі Spotify, Apple Music або іншого клієнта YT Music, зокрема плейлисти й альбоми за посиланням Spotify чи Apple Music.\nІнструмент для конвертації: __PLAYLIST_CONVERTER__\nУ Waven можна імпортувати лише файли плейлистів у нашому власному форматі</string>
     <string name="import_reading_file">Читання файлу…</string>
     <string name="import_progress_matching">Пошук пісень у YouTube Music: %1$d з %2$d</string>
     <string name="import_progress_songs">%1$d з %2$d пісень</string>
@@ -802,7 +802,7 @@
     <string name="import_result_not_found">%1$d пісень не знайдено в YouTube Music, їх пропущено.</string>
     <string name="import_result_skipped">%1$d записів було пропущено, оскільки відповідні пісні були відсутні у файлі.</string>
     <string name="import_failed">Помилка імпорту</string>
-    <string name="import_invalid_file">Цей файл не є дійсним файлом для імпорту в Waven. Спочатку перетворіть свою бібліотеку на сайті simpmusic.org.</string>
+    <string name="import_invalid_file">Цей файл не є дійсним файлом для імпорту в Waven.</string>
     <string name="analytics">Аналітика</string>
     <string name="select_all">Вибрати все</string>
     <string name="n_selected">%1$d обрано</string>
@@ -957,7 +957,7 @@
     <string name="login_sync_open_settings">Відкрити налаштування</string>
     <string name="login_sync_no_camera">Немає камери для сканування коду.</string>
     <string name="modified_build_title">Неофіційний додаток</string>
-    <string name="modified_build_message">Ви використовуєте неофіційну копію Waven яка була модифікована або перепакована кимось іншим. Неможливо використовувати. Завантажте офіційну версію з simpmusic.org.</string>
+    <string name="modified_build_message">Ви використовуєте неофіційну копію Waven яка була модифікована або перепакована кимось іншим. Неможливо використовувати. Завантажте офіційну версію з github.com/Ph4nkh/Waven/releases.</string>
     <string name="taste_title">Які у Вас музичні вподобання?</string>
     <string name="taste_invite">Нехай ШІ проаналізує ваші музичні вподобання за останні 12 місяців і скаже вам.</string>
     <string name="taste_loading_title">Читання Ваших музичних смаків…</string>
